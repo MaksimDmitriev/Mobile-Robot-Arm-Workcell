@@ -1,0 +1,84 @@
+####################################
+# Android / Gradle
+####################################
+.gradle/
+build/
+**/build/
+
+# Local SDK configuration
+local.properties
+
+# Gradle cache
+.gradle-cache/
+
+####################################
+# Kotlin / JVM
+####################################
+*.class
+*.log
+
+####################################
+# Android Studio / IntelliJ IDEA
+####################################
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Android Studio navigation/editor state
+.navigation/
+captures/
+
+# External native build artifacts
+.externalNativeBuild/
+.cxx/
+
+####################################
+# Jetpack Compose
+####################################
+# Compose preview tooling
+.compose/
+
+####################################
+# Kotlin Multiplatform / KSP / KAPT
+####################################
+ksp/
+kapt/
+**/ksp/
+**/kapt/
+
+####################################
+# Debug / Release artifacts
+####################################
+*.apk
+*.aab
+
+####################################
+# macOS
+####################################
+.DS_Store
+.AppleDouble
+.LSOverride
+
+####################################
+# Logs / temp
+####################################
+*.tmp
+*.swp
+*.swo
+*.bak
+
+####################################
+# Secrets / env
+####################################
+.env
+.env.*
+*.keystore
+*.jks
+
+####################################
+# Optional: local device/emulator state
+####################################
+device.json
+emulator.json
+
