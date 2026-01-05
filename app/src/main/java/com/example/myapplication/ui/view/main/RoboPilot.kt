@@ -14,7 +14,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.myapplication.nav.AppNavHost
 import com.example.myapplication.nav.NavRoutes
 import com.example.myapplication.ui.view.RoboPilotViewModel
@@ -23,8 +22,7 @@ import kotlinx.coroutines.launch
 @SuppressLint("ContextCastToActivity")
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
-fun RoboPilot() {
-    val vm: RoboPilotViewModel = hiltViewModel()
+fun RoboPilot(vm: RoboPilotViewModel) {
     val ui by vm.ui.collectAsState()
 
     val activity = LocalContext.current as Activity

@@ -2,9 +2,17 @@
 package com.example.myapplication
 
 import android.app.Application
-import dagger.hilt.android.HiltAndroidApp
+import com.example.myapplication.di.AppComponent
+import com.example.myapplication.di.DaggerAppComponent
 
 const val TAG = "RoboPilot"
 
-@HiltAndroidApp
-class MyApp : Application()
+class MyApp : Application() {
+    lateinit var appComponent: AppComponent
+
+    override fun onCreate() {
+        super.onCreate()
+        appComponent = DaggerAppComponent.factory().create(this)
+    }
+}
+

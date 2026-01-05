@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.example.myapplication.domain.RobotRepository
 import com.example.myapplication.domain.RobotState
 import com.example.myapplication.domain.TaskPreset
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,7 +18,6 @@ data class RoboPilotUiState(
     val presets: List<TaskPreset> = emptyList(),
 )
 
-@HiltViewModel
 class RoboPilotViewModel @Inject constructor(
     private val repo: RobotRepository,
 ) : ViewModel() {
@@ -47,3 +45,5 @@ class RoboPilotViewModel @Inject constructor(
         val EMPTY = RoboPilotViewModel(repo = RobotRepository.EMPTY)
     }
 }
+
+
