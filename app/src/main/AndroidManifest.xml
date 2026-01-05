@@ -12,7 +12,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MyApplication">
         <activity
-            android:name="com.example.myapplication.ui.view.main.RoboPilotActivity"
+            android:name="sg.maksim.robot.workcell.ui.view.main.RoboPilotActivity"
             android:exported="true"
             android:theme="@style/Theme.MyApplication">
             <intent-filter>

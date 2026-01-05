@@ -8,13 +8,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.myapplication"
+    namespace = "sg.maksim.robot.workcell"
     compileSdk {
         version = release(36)
     }
 
     defaultConfig {
-        applicationId = "com.example.myapplication"
+        applicationId = "sg.maksim.robot.workcell"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
