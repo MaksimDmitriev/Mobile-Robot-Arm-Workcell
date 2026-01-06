@@ -15,4 +15,3 @@ class MyApp : Application() {
         appComponent = DaggerAppComponent.factory().create(this)
     }
 }
-

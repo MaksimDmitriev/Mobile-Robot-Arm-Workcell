@@ -2,9 +2,9 @@
 package sg.maksim.robot.workcell.di
 
 import android.content.Context
-import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
 import dagger.BindsInstance
 import dagger.Component
+import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
 import javax.inject.Singleton
 
 @Singleton
@@ -14,7 +14,8 @@ interface AppComponent {
 
     @Component.Factory
     interface Factory {
-        fun create(@BindsInstance context: Context): AppComponent
+        fun create(
+            @BindsInstance context: Context,
+        ): AppComponent
     }
 }
-

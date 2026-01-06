@@ -1,8 +1,17 @@
 // ui/view/main/screens/CameraScreen.kt
 package sg.maksim.robot.workcell.ui.view.main.screens
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -11,11 +20,11 @@ import sg.maksim.robot.workcell.ui.view.main.components.DataCard
 @Composable
 fun CameraScreen(
     onCalibrate: () -> Unit,
-    onCapture: () -> Unit
+    onCapture: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         DataCard(title = "Preview (Dummy)") {
             Text("Camera feed placeholder")

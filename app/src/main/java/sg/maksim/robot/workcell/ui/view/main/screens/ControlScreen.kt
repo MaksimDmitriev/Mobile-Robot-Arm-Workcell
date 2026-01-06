@@ -22,15 +22,16 @@ import sg.maksim.robot.workcell.ui.view.main.components.DataCard
 fun ControlScreen(
     ui: RoboPilotUiState,
     onJog: (axis: String, direction: Int) -> Unit,
-    onGripper: (open: Boolean) -> Unit
+    onGripper: (open: Boolean) -> Unit,
 ) {
     val gripperOpen = ui.robot?.gripperOpen ?: true
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         DataCard(title = "Jog") {
             AxisRow("X", onJog)
@@ -50,19 +51,22 @@ fun ControlScreen(
 }
 
 @Composable
-private fun AxisRow(axis: String, onJog: (axis: String, direction: Int) -> Unit) {
+private fun AxisRow(
+    axis: String,
+    onJog: (axis: String, direction: Int) -> Unit,
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         OutlinedButton(
             modifier = Modifier.weight(1f),
-            onClick = { onJog(axis, -1) }
+            onClick = { onJog(axis, -1) },
         ) { Text("$axis -") }
 
         OutlinedButton(
             modifier = Modifier.weight(1f),
-            onClick = { onJog(axis, +1) }
+            onClick = { onJog(axis, +1) },
         ) { Text("$axis +") }
     }
     Spacer(Modifier.height(8.dp))

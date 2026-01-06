@@ -1,7 +1,7 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.gradle.testing.jacoco.plugins.JacocoTaskExtension
 import org.gradle.testing.jacoco.tasks.JacocoCoverageVerification
 import org.gradle.testing.jacoco.tasks.JacocoReport
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
@@ -32,7 +32,7 @@ android {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
         debug {
@@ -80,19 +80,21 @@ tasks.withType<Test>().configureEach {
     }
 }
 
-val jacocoClassDirectories = fileTree(
-    mapOf(
-        "dir" to "$buildDir/tmp/kotlin-classes/debug",
-        "includes" to listOf("**/*.class"),
-        "excludes" to listOf(
-            "**/R.class",
-            "**/R$*.class",
-            "**/BuildConfig.*",
-            "**/Manifest*.*",
-            "**/*Test*.*"
-        )
+val jacocoClassDirectories =
+    fileTree(
+        mapOf(
+            "dir" to "$buildDir/tmp/kotlin-classes/debug",
+            "includes" to listOf("**/*.class"),
+            "excludes" to
+                listOf(
+                    "**/R.class",
+                    "**/R$*.class",
+                    "**/BuildConfig.*",
+                    "**/Manifest*.*",
+                    "**/*Test*.*",
+                ),
+        ),
     )
-)
 
 val jacocoSourceDirectories = files("src/main/java", "src/main/kotlin")
 
@@ -107,12 +109,14 @@ tasks.register<JacocoReport>("jacocoTestReportDebug") {
 
     classDirectories.setFrom(jacocoClassDirectories)
     sourceDirectories.setFrom(jacocoSourceDirectories)
-    executionData.setFrom(fileTree(buildDir) {
-        include(
-            "jacoco/testDebugUnitTest.exec",
-            "outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec"
-        )
-    })
+    executionData.setFrom(
+        fileTree(buildDir) {
+            include(
+                "jacoco/testDebugUnitTest.exec",
+                "outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec",
+            )
+        },
+    )
 }
 
 tasks.register<JacocoCoverageVerification>("jacocoTestCoverageVerificationDebug") {
@@ -120,12 +124,14 @@ tasks.register<JacocoCoverageVerification>("jacocoTestCoverageVerificationDebug"
 
     classDirectories.setFrom(jacocoClassDirectories)
     sourceDirectories.setFrom(jacocoSourceDirectories)
-    executionData.setFrom(fileTree(buildDir) {
-        include(
-            "jacoco/testDebugUnitTest.exec",
-            "outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec"
-        )
-    })
+    executionData.setFrom(
+        fileTree(buildDir) {
+            include(
+                "jacoco/testDebugUnitTest.exec",
+                "outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec",
+            )
+        },
+    )
 
     violationRules {
         rule {

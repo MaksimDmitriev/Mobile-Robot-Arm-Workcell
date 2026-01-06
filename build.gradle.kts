@@ -58,7 +58,7 @@ tasks.register("regularBuild") {
         "detekt",
         "analyzeDebugDependencies",
         "analyzeDebugUnitTestDependencies",
-        ":app:jacocoTestCoverageVerificationDebug"
+        ":app:jacocoTestCoverageVerificationDebug",
     )
 }
 
@@ -74,6 +74,6 @@ tasks.register("mainBuild") {
         "analyzeReleaseUnitTestDependencies",
         ":app:jacocoTestCoverageVerificationRelease",
         ":app:jacocoTestReportRelease",
-        "analyzeReleaseAndroidTestDependencies"
+        "analyzeReleaseAndroidTestDependencies",
     )
 }

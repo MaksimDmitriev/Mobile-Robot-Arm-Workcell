@@ -26,7 +26,7 @@ class RoboPilotActivity : ComponentActivity() {
             RoboPilotTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
+                    color = MaterialTheme.colorScheme.background,
                 ) {
                     RoboPilot(viewModel)
                 }
@@ -34,5 +34,3 @@ class RoboPilotActivity : ComponentActivity() {
         }
     }
 }
-
-

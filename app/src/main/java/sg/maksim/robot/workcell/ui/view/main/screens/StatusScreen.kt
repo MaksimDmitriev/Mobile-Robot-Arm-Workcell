@@ -22,10 +22,11 @@ fun StatusScreen(ui: RoboPilotUiState) {
     val robot = ui.robot
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         DataCard(title = "Connection") {
             StatusIndicator("Connected", if (robot?.connected == true) "Yes" else "No")
@@ -53,8 +54,11 @@ fun StatusScreen(ui: RoboPilotUiState) {
 
         DataCard(title = "Errors") {
             val errors = robot?.errors ?: emptyList()
-            if (errors.isEmpty()) Text("No errors")
-            else errors.forEach { Text("• $it") }
+            if (errors.isEmpty()) {
+                Text("No errors")
+            } else {
+                errors.forEach { Text("• $it") }
+            }
         }
     }
 }

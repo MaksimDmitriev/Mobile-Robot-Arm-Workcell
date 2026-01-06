@@ -6,7 +6,10 @@ data class RobotPosition(val x: Float, val y: Float, val z: Float)
 data class RobotState(
     val connected: Boolean,
     val mode: RobotMode,
-    val joints: List<Float>, // 5 DOF in your React mock, but we’ll allow any length
+    /**
+     * 5 DOF in your React mock, but we’ll allow any length
+     */
+    val joints: List<Float>,
     val position: RobotPosition,
     val gripperOpen: Boolean,
     val errors: List<String>,
