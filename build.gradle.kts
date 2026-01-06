@@ -30,6 +30,14 @@ detekt {
     buildUponDefaultConfig = true
     allRules = false
     autoCorrect = false
+    source.setFrom(
+        files(
+            "app/src/main/java",
+            "app/src/main/kotlin",
+            "app/src/test/java",
+            "app/src/androidTest/java",
+        ),
+    )
 }
 
 // ---- Gradle Doctor (build health) ----
