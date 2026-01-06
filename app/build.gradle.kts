@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     id("jacoco")
+    id("com.autonomousapps.dependency-analysis")
 }
 
 android {
