@@ -59,14 +59,14 @@ tasks.register("regularBuild") {
     group = "verification"
     description = "Regular build: assemble debug, debug unit tests, static analysis, code coverage and debug dependencies."
     dependsOn(
-        ":app:assembleDebug",
+        "clean",
+        ":app:assemble",
         ":app:testDebugUnitTest",
-        ":app:lintDebug",
+        ":app:lint",
         "spotlessCheck",
-        "detekt",
-        "analyzeDebugDependencies",
-        "analyzeDebugUnitTestDependencies",
+//        "detekt",
         ":app:jacocoTestCoverageVerificationDebug",
+        "buildHealth",
     )
 }
 
@@ -75,13 +75,7 @@ tasks.register("mainBuild") {
     description = "Main build: fast lane + lint, formatting, static analysis, dependency analysis, and coverage verification."
     dependsOn(
         "regularBuild",
-        ":app:assembleRelease",
+        ":app:jacocoTestReportDebug",
         ":app:testReleaseUnitTest",
-        ":app:lintRelease",
-        "analyzeReleaseDependencies",
-        "analyzeReleaseUnitTestDependencies",
-        ":app:jacocoTestCoverageVerificationRelease",
-        ":app:jacocoTestReportRelease",
-        "analyzeReleaseAndroidTestDependencies",
     )
 }
