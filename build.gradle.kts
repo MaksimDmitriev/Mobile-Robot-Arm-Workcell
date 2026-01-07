@@ -64,7 +64,7 @@ tasks.register("regularBuild") {
         ":app:testDebugUnitTest",
         ":app:lint",
         "spotlessCheck",
-//        "detekt",
+        "detekt",
         ":app:jacocoTestCoverageVerificationDebug",
         "buildHealth",
     )
