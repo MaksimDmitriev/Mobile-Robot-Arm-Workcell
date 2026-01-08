@@ -17,19 +17,20 @@ data class RoboPilotUiState(
     val presets: List<TaskPreset> = emptyList(),
 )
 
-class RoboPilotViewModel @Inject constructor(private val repo: RobotRepository) : ViewModel() {
+class RoboPilotViewModel
+    @Inject
+    constructor(private val repo: RobotRepository) : ViewModel() {
+        private val _ui = MutableStateFlow(RoboPilotUiState())
+        val ui: StateFlow<RoboPilotUiState> = _ui.asStateFlow()
 
-    private val _ui = MutableStateFlow(RoboPilotUiState())
-    val ui: StateFlow<RoboPilotUiState> = _ui.asStateFlow()
-
-    init {
-        viewModelScope.launch {
-            combine(
-                repo.observeRobotState(),
-                repo.observeTaskPresets(),
-            ) { robot, presets ->
-                RoboPilotUiState(robot = robot, presets = presets)
-            }.collect { _ui.value = it }
+        init {
+            viewModelScope.launch {
+                combine(
+                    repo.observeRobotState(),
+                    repo.observeTaskPresets(),
+                ) { robot, presets ->
+                    RoboPilotUiState(robot = robot, presets = presets)
+                }.collect { _ui.value = it }
+            }
         }
     }
-}

@@ -13,13 +13,13 @@ import androidx.compose.ui.platform.LocalContext
 private val DarkColorScheme =
     darkColorScheme(
         primary = RoboBlue,
-        error = RoboRed
+        error = RoboRed,
     )
 
 private val LightColorScheme =
     lightColorScheme(
         primary = RoboBlue,
-        error = RoboRed
+        error = RoboRed,
     )
 
 @Composable

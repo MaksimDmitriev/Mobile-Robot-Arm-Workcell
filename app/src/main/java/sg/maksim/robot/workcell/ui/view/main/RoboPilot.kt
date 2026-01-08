@@ -53,12 +53,12 @@ fun RoboPilot() {
     if (windowSizeClass.isWidthAtLeastBreakpoint(MEDIUM_SCREEN_MIN_WIDTH)) {
         RoboPilotScreenLarge(
             route = route,
-            snackbarHostState = snackbarHostState
+            snackbarHostState = snackbarHostState,
         )
     } else {
         RoboPilotScreenCompact(
             route = route,
-            snackbarHostState = snackbarHostState
+            snackbarHostState = snackbarHostState,
         )
     }
 }
@@ -66,7 +66,7 @@ fun RoboPilot() {
 @Composable
 fun RoboPilotScreenCompact(
     route: MutableState<NavRoutes>,
-    snackbarHostState: MutableState<SnackbarHostState>
+    snackbarHostState: MutableState<SnackbarHostState>,
 ) {
     Scaffold(
         topBar = {
@@ -108,7 +108,7 @@ fun RoboPilotScreenCompact(
         Box(
             Modifier
                 .padding(inner)
-                .fillMaxSize()
+                .fillMaxSize(),
         ) {
             AppNavHost(route = route.value)
         }
@@ -118,7 +118,7 @@ fun RoboPilotScreenCompact(
 @Composable
 fun RoboPilotScreenLarge(
     route: MutableState<NavRoutes>,
-    snackbarHostState: MutableState<SnackbarHostState>
+    snackbarHostState: MutableState<SnackbarHostState>,
 ) {
     Row(Modifier.fillMaxSize()) {
         NavigationRail(
@@ -155,7 +155,7 @@ fun RoboPilotScreenLarge(
             Box(
                 Modifier
                     .padding(inner)
-                    .fillMaxSize()
+                    .fillMaxSize(),
             ) {
                 AppNavHost(route = route.value)
             }

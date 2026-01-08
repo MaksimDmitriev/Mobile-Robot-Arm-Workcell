@@ -8,10 +8,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class RobotRepositoryImpl @Inject constructor() : RobotRepository {
+class RobotRepositoryImpl
+    @Inject
+    constructor() : RobotRepository {
+        override fun observeRobotState(): Flow<RobotState> = RobotRepository.EMPTY.observeRobotState()
 
-    override fun observeRobotState(): Flow<RobotState> = RobotRepository.EMPTY.observeRobotState()
-
-    override fun observeTaskPresets(): Flow<List<TaskPreset>> =
-        RobotRepository.EMPTY.observeTaskPresets()
-}
+        override fun observeTaskPresets(): Flow<List<TaskPreset>> = RobotRepository.EMPTY.observeTaskPresets()
+    }

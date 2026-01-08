@@ -9,7 +9,6 @@ import javax.inject.Singleton
 @Singleton
 @Component(modules = [NetworkModule::class])
 interface AppComponent {
-
     fun provideRoboPilotViewModel(): RoboPilotViewModel
 
     @Component.Factory
