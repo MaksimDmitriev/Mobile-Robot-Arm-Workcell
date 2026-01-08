@@ -1,4 +1,3 @@
-// ui/view/RoboPilotViewModel.kt
 package sg.maksim.robot.workcell.ui.view
 
 import androidx.lifecycle.ViewModel
@@ -20,9 +19,7 @@ data class RoboPilotUiState(
 
 class RoboPilotViewModel
     @Inject
-    constructor(
-        private val repo: RobotRepository,
-    ) : ViewModel() {
+    constructor(private val repo: RobotRepository) : ViewModel() {
         private val _ui = MutableStateFlow(RoboPilotUiState())
         val ui: StateFlow<RoboPilotUiState> = _ui.asStateFlow()
 
@@ -35,14 +32,5 @@ class RoboPilotViewModel
                     RoboPilotUiState(robot = robot, presets = presets)
                 }.collect { _ui.value = it }
             }
-        }
-
-        fun setGripper(open: Boolean) {
-            val cur = _ui.value.robot ?: return
-            _ui.value = _ui.value.copy(robot = cur.copy(gripperOpen = open))
-        }
-
-        companion object {
-            val EMPTY = RoboPilotViewModel(repo = RobotRepository.EMPTY)
         }
     }

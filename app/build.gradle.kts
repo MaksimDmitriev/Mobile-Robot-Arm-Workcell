@@ -149,6 +149,7 @@ tasks.register<JacocoCoverageVerification>("jacocoTestCoverageVerificationDebug"
 
 dependencies {
     implementation(libs.dagger)
+    implementation(libs.androidx.compose.adaptive)
     ksp(libs.dagger.compiler)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

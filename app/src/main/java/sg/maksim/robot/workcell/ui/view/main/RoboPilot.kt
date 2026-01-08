@@ -1,8 +1,6 @@
-// ui/view/main/RoboPilot.kt
 package sg.maksim.robot.workcell.ui.view.main
 
-import android.annotation.SuppressLint
-import android.app.Activity
+import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,8 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.PhotoCamera
-import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,139 +27,137 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.VerticalDivider
-import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
-import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 import sg.maksim.robot.workcell.nav.AppNavHost
 import sg.maksim.robot.workcell.nav.NavRoutes
-import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
 
-@SuppressLint("ContextCastToActivity")
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3WindowSizeClassApi::class)
+/**
+ * Based on
+ * https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes
+ */
+private const val MEDIUM_SCREEN_MIN_WIDTH = 600
+private const val TAG = "RoboPilot"
+
 @Composable
-fun RoboPilot(vm: RoboPilotViewModel) {
-    val ui by vm.ui.collectAsState()
+fun RoboPilot() {
+    val snackbarHostState = remember { mutableStateOf(SnackbarHostState()) }
+    val route = remember { mutableStateOf(NavRoutes.STATUS) }
 
-    val activity = LocalContext.current as Activity
-    val wsc = calculateWindowSizeClass(activity)
-    val isTablet = wsc.widthSizeClass >= WindowWidthSizeClass.Medium
-
-    var route by remember { mutableStateOf(NavRoutes.STATUS) }
-    val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-
-    fun toast(msg: String) {
-        scope.launch { snackbarHostState.showSnackbar(msg) }
-    }
-
-    if (!isTablet) {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = { Text("Robot Arm · Operator Console") },
-                    actions = {
-                        FilledTonalButton(
-                            onClick = { toast("EMERGENCY STOP (dummy)") },
-                            colors =
-                                ButtonDefaults.filledTonalButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                                ),
-                        ) { Text("E-STOP") }
-                    },
-                )
-            },
-            snackbarHost = { SnackbarHost(snackbarHostState) },
-            bottomBar = {
-                NavigationBar {
-                    NavigationBarItem(
-                        selected = route == NavRoutes.STATUS,
-                        onClick = { route = NavRoutes.STATUS },
-                        icon = { Icon(Icons.Default.Info, null) },
-                        label = { Text("Status") },
-                    )
-                    NavigationBarItem(
-                        selected = route == NavRoutes.CONTROL,
-                        onClick = { route = NavRoutes.CONTROL },
-                        icon = { Icon(Icons.Default.SportsEsports, null) },
-                        label = { Text("Control") },
-                    )
-                    NavigationBarItem(
-                        selected = route == NavRoutes.TASKS,
-                        onClick = { route = NavRoutes.TASKS },
-                        icon = { Icon(Icons.Default.Checklist, null) },
-                        label = { Text("Tasks") },
-                    )
-                    NavigationBarItem(
-                        selected = route == NavRoutes.CAMERA,
-                        onClick = { route = NavRoutes.CAMERA },
-                        icon = { Icon(Icons.Default.PhotoCamera, null) },
-                        label = { Text("Camera") },
-                    )
-                }
-            },
-        ) { inner ->
-            Box(Modifier.padding(inner).fillMaxSize()) {
-                AppNavHost(route = route, ui = ui, vm = vm, onToast = ::toast)
-            }
-        }
+    val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
+    if (windowSizeClass.isWidthAtLeastBreakpoint(MEDIUM_SCREEN_MIN_WIDTH)) {
+        RoboPilotScreenLarge(
+            route = route,
+            snackbarHostState = snackbarHostState,
+        )
     } else {
-        Row(Modifier.fillMaxSize()) {
-            NavigationRail(
-                header = {
-                    Column(Modifier.padding(12.dp)) {
-                        Text("RoboPilot", style = MaterialTheme.typography.titleSmall)
-                        Spacer(Modifier.height(8.dp))
-                        Button(
-                            onClick = { toast("EMERGENCY STOP (dummy)") },
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                        ) { Text("E-STOP") }
-                    }
+        RoboPilotScreenCompact(
+            route = route,
+            snackbarHostState = snackbarHostState,
+        )
+    }
+}
+
+@Composable
+fun RoboPilotScreenCompact(
+    route: MutableState<NavRoutes>,
+    snackbarHostState: MutableState<SnackbarHostState>,
+) {
+    Scaffold(
+        topBar = {
+            @OptIn(ExperimentalMaterial3Api::class)
+            TopAppBar(
+                title = { Text("Robot Arm · Operator Console") },
+                actions = {
+                    FilledTonalButton(
+                        onClick = {
+                            Log.d(TAG, "EMERGENCY STOP pressed (dummy)")
+                        },
+                        colors =
+                            ButtonDefaults.filledTonalButtonColors(
+                                containerColor = MaterialTheme.colorScheme.errorContainer,
+                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                            ),
+                    ) { Text("E-STOP") }
                 },
-            ) {
-                NavigationRailItem(
-                    selected = route == NavRoutes.STATUS,
-                    onClick = { route = NavRoutes.STATUS },
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState.value) },
+        bottomBar = {
+            NavigationBar {
+                NavigationBarItem(
+                    selected = route.value == NavRoutes.STATUS,
+                    onClick = { route.value = NavRoutes.STATUS },
                     icon = { Icon(Icons.Default.Info, null) },
                     label = { Text("Status") },
                 )
-                NavigationRailItem(
-                    selected = route == NavRoutes.CONTROL,
-                    onClick = { route = NavRoutes.CONTROL },
-                    icon = { Icon(Icons.Default.SportsEsports, null) },
-                    label = { Text("Control") },
-                )
-                NavigationRailItem(
-                    selected = route == NavRoutes.TASKS,
-                    onClick = { route = NavRoutes.TASKS },
+                NavigationBarItem(
+                    selected = route.value == NavRoutes.TASKS,
+                    onClick = { route.value = NavRoutes.TASKS },
                     icon = { Icon(Icons.Default.Checklist, null) },
                     label = { Text("Tasks") },
                 )
-                NavigationRailItem(
-                    selected = route == NavRoutes.CAMERA,
-                    onClick = { route = NavRoutes.CAMERA },
-                    icon = { Icon(Icons.Default.PhotoCamera, null) },
-                    label = { Text("Camera") },
-                )
             }
+        },
+    ) { inner ->
+        Box(
+            Modifier
+                .padding(inner)
+                .fillMaxSize(),
+        ) {
+            AppNavHost(route = route.value)
+        }
+    }
+}
 
-            VerticalDivider()
-
-            Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { inner ->
-                Box(Modifier.padding(inner).fillMaxSize()) {
-                    AppNavHost(route = route, ui = ui, vm = vm, onToast = ::toast)
+@Composable
+fun RoboPilotScreenLarge(
+    route: MutableState<NavRoutes>,
+    snackbarHostState: MutableState<SnackbarHostState>,
+) {
+    Row(Modifier.fillMaxSize()) {
+        NavigationRail(
+            header = {
+                Column(Modifier.padding(12.dp)) {
+                    Text("RoboPilot", style = MaterialTheme.typography.titleSmall)
+                    Spacer(Modifier.height(8.dp))
+                    Button(
+                        onClick = {
+                            Log.d(TAG, "EMERGENCY STOP pressed (dummy)")
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                    ) { Text("E-STOP") }
                 }
+            },
+        ) {
+            NavigationRailItem(
+                selected = route.value == NavRoutes.STATUS,
+                onClick = { route.value = NavRoutes.STATUS },
+                icon = { Icon(Icons.Default.Info, null) },
+                label = { Text("Status") },
+            )
+            NavigationRailItem(
+                selected = route.value == NavRoutes.TASKS,
+                onClick = { route.value = NavRoutes.TASKS },
+                icon = { Icon(Icons.Default.Checklist, null) },
+                label = { Text("Tasks") },
+            )
+        }
+
+        VerticalDivider()
+
+        Scaffold(snackbarHost = { SnackbarHost(snackbarHostState.value) }) { inner ->
+            Box(
+                Modifier
+                    .padding(inner)
+                    .fillMaxSize(),
+            ) {
+                AppNavHost(route = route.value)
             }
         }
     }

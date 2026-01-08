@@ -1,4 +1,3 @@
-// ui/view/main/components/DataCard.kt
 package sg.maksim.robot.workcell.ui.view.main.components
 
 import androidx.compose.foundation.layout.Column

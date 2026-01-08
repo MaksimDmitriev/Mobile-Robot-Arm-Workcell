@@ -38,6 +38,7 @@ detekt {
             "app/src/androidTest/java",
         ),
     )
+    config.setFrom(files("$rootDir/detekt.yml"))
 }
 
 // ---- Gradle Doctor (build health) ----

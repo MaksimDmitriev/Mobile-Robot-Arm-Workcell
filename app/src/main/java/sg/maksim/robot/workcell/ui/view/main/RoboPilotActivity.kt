@@ -1,4 +1,3 @@
-// ui/view/main/RoboPilotActivity.kt
 package sg.maksim.robot.workcell.ui.view.main
 
 import android.os.Bundle
@@ -28,7 +27,7 @@ class RoboPilotActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
                 ) {
-                    RoboPilot(viewModel)
+                    RoboPilot()
                 }
             }
         }

@@ -1,4 +1,3 @@
-// MyApp.kt
 package sg.maksim.robot.workcell
 
 import android.app.Application

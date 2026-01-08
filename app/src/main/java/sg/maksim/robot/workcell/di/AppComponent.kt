@@ -1,4 +1,3 @@
-// di/AppComponent.kt
 package sg.maksim.robot.workcell.di
 
 import android.content.Context

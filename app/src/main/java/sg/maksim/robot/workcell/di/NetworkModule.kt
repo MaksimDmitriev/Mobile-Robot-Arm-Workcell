@@ -1,4 +1,3 @@
-// di/NetworkModule.kt
 package sg.maksim.robot.workcell.di
 
 import dagger.Binds
