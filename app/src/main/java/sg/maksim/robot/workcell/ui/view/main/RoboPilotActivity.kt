@@ -12,6 +12,7 @@ import sg.maksim.robot.workcell.ui.theme.RoboPilotTheme
 import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
 
 class RoboPilotActivity : ComponentActivity() {
+
     private lateinit var viewModel: RoboPilotViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -27,7 +28,7 @@ class RoboPilotActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
                 ) {
-                    RoboPilot(viewModel)
+                    RoboPilot()
                 }
             }
         }
