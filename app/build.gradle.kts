@@ -84,7 +84,7 @@ tasks.withType<Test>().configureEach {
 val jacocoClassDirectories =
     fileTree(
         mapOf(
-            "dir" to "$buildDir/tmp/kotlin-classes/debug",
+            "dir" to "${layout.buildDirectory}/tmp/kotlin-classes/debug",
             "includes" to listOf("**/*.class"),
             "excludes" to
                 listOf(
@@ -111,7 +111,7 @@ tasks.register<JacocoReport>("jacocoTestReportDebug") {
     classDirectories.setFrom(jacocoClassDirectories)
     sourceDirectories.setFrom(jacocoSourceDirectories)
     executionData.setFrom(
-        fileTree(buildDir) {
+        fileTree(layout.buildDirectory.asFile) {
             include(
                 "jacoco/testDebugUnitTest.exec",
                 "outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec",
@@ -126,7 +126,7 @@ tasks.register<JacocoCoverageVerification>("jacocoTestCoverageVerificationDebug"
     classDirectories.setFrom(jacocoClassDirectories)
     sourceDirectories.setFrom(jacocoSourceDirectories)
     executionData.setFrom(
-        fileTree(buildDir) {
+        fileTree(layout.buildDirectory.asFile) {
             include(
                 "jacoco/testDebugUnitTest.exec",
                 "outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec",
