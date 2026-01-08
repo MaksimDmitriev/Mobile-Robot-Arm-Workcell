@@ -1,4 +1,3 @@
-// di/AppComponent.kt
 package sg.maksim.robot.workcell.di
 
 import android.content.Context
@@ -10,6 +9,7 @@ import javax.inject.Singleton
 @Singleton
 @Component(modules = [NetworkModule::class])
 interface AppComponent {
+
     fun provideRoboPilotViewModel(): RoboPilotViewModel
 
     @Component.Factory

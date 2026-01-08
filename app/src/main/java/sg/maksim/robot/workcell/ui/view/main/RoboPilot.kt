@@ -1,4 +1,3 @@
-// ui/view/main/RoboPilot.kt
 package sg.maksim.robot.workcell.ui.view.main
 
 import android.annotation.SuppressLint
@@ -13,8 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.PhotoCamera
-import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -94,28 +91,20 @@ fun RoboPilot(vm: RoboPilotViewModel) {
                         label = { Text("Status") },
                     )
                     NavigationBarItem(
-                        selected = route == NavRoutes.CONTROL,
-                        onClick = { route = NavRoutes.CONTROL },
-                        icon = { Icon(Icons.Default.SportsEsports, null) },
-                        label = { Text("Control") },
-                    )
-                    NavigationBarItem(
                         selected = route == NavRoutes.TASKS,
                         onClick = { route = NavRoutes.TASKS },
                         icon = { Icon(Icons.Default.Checklist, null) },
                         label = { Text("Tasks") },
                     )
-                    NavigationBarItem(
-                        selected = route == NavRoutes.CAMERA,
-                        onClick = { route = NavRoutes.CAMERA },
-                        icon = { Icon(Icons.Default.PhotoCamera, null) },
-                        label = { Text("Camera") },
-                    )
                 }
             },
         ) { inner ->
-            Box(Modifier.padding(inner).fillMaxSize()) {
-                AppNavHost(route = route, ui = ui, vm = vm, onToast = ::toast)
+            Box(
+                Modifier
+                    .padding(inner)
+                    .fillMaxSize()
+            ) {
+                AppNavHost(route = route)
             }
         }
     } else {
@@ -139,30 +128,22 @@ fun RoboPilot(vm: RoboPilotViewModel) {
                     label = { Text("Status") },
                 )
                 NavigationRailItem(
-                    selected = route == NavRoutes.CONTROL,
-                    onClick = { route = NavRoutes.CONTROL },
-                    icon = { Icon(Icons.Default.SportsEsports, null) },
-                    label = { Text("Control") },
-                )
-                NavigationRailItem(
                     selected = route == NavRoutes.TASKS,
                     onClick = { route = NavRoutes.TASKS },
                     icon = { Icon(Icons.Default.Checklist, null) },
                     label = { Text("Tasks") },
-                )
-                NavigationRailItem(
-                    selected = route == NavRoutes.CAMERA,
-                    onClick = { route = NavRoutes.CAMERA },
-                    icon = { Icon(Icons.Default.PhotoCamera, null) },
-                    label = { Text("Camera") },
                 )
             }
 
             VerticalDivider()
 
             Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { inner ->
-                Box(Modifier.padding(inner).fillMaxSize()) {
-                    AppNavHost(route = route, ui = ui, vm = vm, onToast = ::toast)
+                Box(
+                    Modifier
+                        .padding(inner)
+                        .fillMaxSize()
+                ) {
+                    AppNavHost(route = route)
                 }
             }
         }

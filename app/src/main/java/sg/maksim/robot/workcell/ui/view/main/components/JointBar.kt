@@ -1,4 +1,3 @@
-// ui/view/main/components/JointBar.kt
 package sg.maksim.robot.workcell.ui.view.main.components
 
 import androidx.compose.foundation.layout.Arrangement
@@ -27,7 +26,9 @@ fun JointBar(
         }
         Spacer(Modifier.height(6.dp))
         LinearProgressIndicator(
-            progress = ((degrees - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f),
+            progress = {
+                ((degrees - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
+            },
             modifier = Modifier.fillMaxWidth(),
         )
     }
