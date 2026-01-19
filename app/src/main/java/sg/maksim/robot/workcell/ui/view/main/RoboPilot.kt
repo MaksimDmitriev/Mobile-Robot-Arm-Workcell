@@ -8,9 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Checklist
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -113,7 +110,7 @@ private fun RoboPilotScreenCompactBottomBar(route: MutableState<NavRoutes>) {
                 icon = {
                     Icon(
                         if (selected) item.selectedIcon else item.unselectedIcon,
-                        contentDescription = item.label
+                        contentDescription = item.label,
                     )
                 },
                 label = { Text(item.label) },
@@ -150,7 +147,7 @@ fun RoboPilotScreenLarge(
                     icon = {
                         Icon(
                             if (selected) item.selectedIcon else item.unselectedIcon,
-                            contentDescription = item.label
+                            contentDescription = item.label,
                         )
                     },
                     label = { Text(item.label) },

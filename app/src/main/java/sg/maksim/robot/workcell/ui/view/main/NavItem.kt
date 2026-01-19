@@ -16,12 +16,13 @@ data class NavItem(
     val route: NavRoutes,
     val label: String,
     val selectedIcon: ImageVector,
-    val unselectedIcon: ImageVector
+    val unselectedIcon: ImageVector,
 )
 
-val navItems = listOf(
-    NavItem(NavRoutes.CONTROL, "Control", Icons.Filled.SportsEsports, Icons.Outlined.SportsEsports),
-    NavItem(NavRoutes.STATUS, "Status", Icons.Filled.Speed, Icons.Outlined.Speed),
-    NavItem(NavRoutes.CAMERA, "Camera", Icons.Filled.Videocam, Icons.Outlined.Videocam),
-    NavItem(NavRoutes.SETTINGS, "Settings", Icons.Filled.Settings, Icons.Outlined.Settings),
-)
+val navItems =
+    listOf(
+        NavItem(NavRoutes.CONTROL, "Control", Icons.Filled.SportsEsports, Icons.Outlined.SportsEsports),
+        NavItem(NavRoutes.STATUS, "Status", Icons.Filled.Speed, Icons.Outlined.Speed),
+        NavItem(NavRoutes.CAMERA, "Camera", Icons.Filled.Videocam, Icons.Outlined.Videocam),
+        NavItem(NavRoutes.SETTINGS, "Settings", Icons.Filled.Settings, Icons.Outlined.Settings),
+    )

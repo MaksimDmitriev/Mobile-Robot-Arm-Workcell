@@ -4,5 +4,5 @@ enum class NavRoutes {
     CONTROL,
     STATUS,
     SETTINGS,
-    CAMERA
+    CAMERA,
 }
