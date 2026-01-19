@@ -89,20 +89,7 @@ fun RoboPilotScreenCompact(
         },
         snackbarHost = { SnackbarHost(snackbarHostState.value) },
         bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = route.value == NavRoutes.STATUS,
-                    onClick = { route.value = NavRoutes.STATUS },
-                    icon = { Icon(Icons.Default.Info, null) },
-                    label = { Text("Status") },
-                )
-                NavigationBarItem(
-                    selected = route.value == NavRoutes.TASKS,
-                    onClick = { route.value = NavRoutes.TASKS },
-                    icon = { Icon(Icons.Default.Checklist, null) },
-                    label = { Text("Tasks") },
-                )
-            }
+            RoboPilotScreenCompactBottomBar(route)
         },
     ) { inner ->
         Box(
@@ -111,6 +98,26 @@ fun RoboPilotScreenCompact(
                 .fillMaxSize(),
         ) {
             AppNavHost(route = route.value)
+        }
+    }
+}
+
+@Composable
+private fun RoboPilotScreenCompactBottomBar(route: MutableState<NavRoutes>) {
+    NavigationBar {
+        navItems.forEach { item ->
+            val selected = route.value == item.route
+            NavigationBarItem(
+                selected = selected,
+                onClick = { route.value = item.route },
+                icon = {
+                    Icon(
+                        if (selected) item.selectedIcon else item.unselectedIcon,
+                        contentDescription = item.label
+                    )
+                },
+                label = { Text(item.label) },
+            )
         }
     }
 }
@@ -135,18 +142,20 @@ fun RoboPilotScreenLarge(
                 }
             },
         ) {
-            NavigationRailItem(
-                selected = route.value == NavRoutes.STATUS,
-                onClick = { route.value = NavRoutes.STATUS },
-                icon = { Icon(Icons.Default.Info, null) },
-                label = { Text("Status") },
-            )
-            NavigationRailItem(
-                selected = route.value == NavRoutes.TASKS,
-                onClick = { route.value = NavRoutes.TASKS },
-                icon = { Icon(Icons.Default.Checklist, null) },
-                label = { Text("Tasks") },
-            )
+            navItems.forEach { item ->
+                val selected = route.value == item.route
+                NavigationRailItem(
+                    selected = selected,
+                    onClick = { route.value = item.route },
+                    icon = {
+                        Icon(
+                            if (selected) item.selectedIcon else item.unselectedIcon,
+                            contentDescription = item.label
+                        )
+                    },
+                    label = { Text(item.label) },
+                )
+            }
         }
 
         VerticalDivider()

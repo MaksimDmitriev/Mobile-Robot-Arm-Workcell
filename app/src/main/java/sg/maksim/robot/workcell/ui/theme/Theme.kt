@@ -10,16 +10,48 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
-private val DarkColorScheme =
-    darkColorScheme(
-        primary = RoboBlue,
-        error = RoboRed,
-    )
+private val DarkColorScheme = darkColorScheme(
+    primary = Cyan500,
+    onPrimary = Slate950,
+    primaryContainer = Cyan700,
+    onPrimaryContainer = Slate50,
+
+    secondary = Slate400,
+    onSecondary = Slate950,
+
+    background = Slate950,
+    onBackground = Slate50,
+
+    surface = Slate900,
+    onSurface = Slate50,
+    surfaceVariant = Slate800,
+    onSurfaceVariant = Slate400,
+
+    error = Red500,
+    onError = Slate50,
+)
+
 
 private val LightColorScheme =
     lightColorScheme(
-        primary = RoboBlue,
-        error = RoboRed,
+        primary = Cyan500,
+        onPrimary = Slate950,
+        primaryContainer = Cyan700,
+        onPrimaryContainer = Slate50,
+
+        secondary = Slate400,
+        onSecondary = Slate950,
+
+        background = Slate950,
+        onBackground = Slate50,
+
+        surface = Slate900,
+        onSurface = Slate50,
+        surfaceVariant = Slate800,
+        onSurfaceVariant = Slate400,
+
+        error = Red500,
+        onError = Slate50,
     )
 
 @Composable
