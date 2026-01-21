@@ -70,7 +70,7 @@ fun RoboPilotScreenCompact(
         topBar = {
             @OptIn(ExperimentalMaterial3Api::class)
             TopAppBar(
-                title = { Text("Robot Arm · Operator Console") },
+                title = { Text("Robotic Arm Operator Console") },
                 actions = {
                     FilledTonalButton(
                         onClick = {
