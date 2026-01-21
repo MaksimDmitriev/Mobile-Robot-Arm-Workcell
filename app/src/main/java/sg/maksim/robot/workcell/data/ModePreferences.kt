@@ -1,0 +1,34 @@
+package sg.maksim.robot.workcell.data
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import sg.maksim.robot.workcell.domain.OperationMode
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class ModePreferences @Inject constructor(
+    private val dataStore: DataStore<Preferences>,
+) {
+
+    val mode: Flow<OperationMode> =
+        dataStore.data.map { prefs ->
+            prefs[MODE_KEY]?.let { stored ->
+                runCatching { OperationMode.valueOf(stored) }.getOrDefault(OperationMode.MANUAL)
+            } ?: OperationMode.MANUAL
+        }
+
+    suspend fun setMode(mode: OperationMode) {
+        dataStore.edit { prefs ->
+            prefs[MODE_KEY] = mode.name
+        }
+    }
+
+    private companion object {
+        val MODE_KEY = stringPreferencesKey("robot_mode")
+    }
+}

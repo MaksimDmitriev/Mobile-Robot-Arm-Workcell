@@ -77,10 +77,10 @@ fun RoboPilotScreenCompact(
                             Log.d(TAG, "EMERGENCY STOP pressed (dummy)")
                         },
                         colors =
-                            ButtonDefaults.filledTonalButtonColors(
-                                containerColor = MaterialTheme.colorScheme.errorContainer,
-                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                            ),
+                        ButtonDefaults.filledTonalButtonColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        ),
                     ) { Text("E-STOP") }
                 },
             )

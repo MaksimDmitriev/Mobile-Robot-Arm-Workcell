@@ -6,28 +6,32 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.ViewModelProvider
 import sg.maksim.robot.workcell.MyApp
+import sg.maksim.robot.workcell.ui.base.LocalViewModelFactory
 import sg.maksim.robot.workcell.ui.theme.RoboPilotTheme
-import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
+import javax.inject.Inject
 
 class RoboPilotActivity : ComponentActivity() {
-    private lateinit var viewModel: RoboPilotViewModel
+
+    @Inject
+    lateinit var viewModelFactory: ViewModelProvider.Factory
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        (application as MyApp).appComponent.inject(this)
         super.onCreate(savedInstanceState)
 
-        // Get the app component and inject the ViewModel
-        val appComponent = (application as MyApp).appComponent
-        viewModel = appComponent.provideRoboPilotViewModel()
-
         setContent {
-            RoboPilotTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background,
-                ) {
-                    RoboPilot()
+            CompositionLocalProvider(LocalViewModelFactory provides viewModelFactory) {
+                RoboPilotTheme {
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = MaterialTheme.colorScheme.background,
+                    ) {
+                        RoboPilot()
+                    }
                 }
             }
         }

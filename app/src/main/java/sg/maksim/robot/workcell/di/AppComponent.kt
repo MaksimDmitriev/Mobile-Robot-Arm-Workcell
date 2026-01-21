@@ -7,7 +7,7 @@ import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
 import javax.inject.Singleton
 
 @Singleton
-@Component(modules = [NetworkModule::class])
+@Component(modules = [NetworkModule::class, PreferencesModule::class])
 interface AppComponent {
     fun provideRoboPilotViewModel(): RoboPilotViewModel
 

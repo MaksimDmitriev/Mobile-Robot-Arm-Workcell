@@ -9,12 +9,20 @@ interface RobotRepository {
 
     fun observeTaskPresets(): Flow<List<TaskPreset>>
 
+    fun observeMode(): Flow<OperationMode>
+
+    suspend fun setMode(mode: OperationMode)
+
     companion object {
         val EMPTY =
             object : RobotRepository {
                 override fun observeRobotState(): Flow<RobotState> = emptyFlow()
 
                 override fun observeTaskPresets(): Flow<List<TaskPreset>> = flowOf(emptyList())
+
+                override fun observeMode(): Flow<OperationMode> = flowOf(OperationMode.MANUAL)
+
+                override suspend fun setMode(mode: OperationMode) {}
             }
     }
 }
