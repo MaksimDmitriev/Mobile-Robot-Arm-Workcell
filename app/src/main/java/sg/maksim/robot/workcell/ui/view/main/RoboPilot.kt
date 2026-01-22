@@ -1,17 +1,12 @@
 package sg.maksim.robot.workcell.ui.view.main
 
-import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -68,22 +63,13 @@ fun RoboPilotScreenCompact(
 ) {
     Scaffold(
         topBar = {
-            @OptIn(ExperimentalMaterial3Api::class)
-            TopAppBar(
-                title = { Text("Robotic Arm Operator Console") },
-                actions = {
-                    FilledTonalButton(
-                        onClick = {
-                            Log.d(TAG, "EMERGENCY STOP pressed (dummy)")
-                        },
-                        colors =
-                            ButtonDefaults.filledTonalButtonColors(
-                                containerColor = MaterialTheme.colorScheme.errorContainer,
-                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                            ),
-                    ) { Text("E-STOP") }
-                },
-            )
+            Column {
+                @OptIn(ExperimentalMaterial3Api::class)
+                TopAppBar(
+                    title = { Text("Robotic Arm Operator Console") },
+                )
+                HorizontalDivider()
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState.value) },
         bottomBar = {
@@ -137,13 +123,6 @@ fun RoboPilotScreenLarge(
             header = {
                 Column(Modifier.padding(12.dp)) {
                     Text("RoboPilot", style = MaterialTheme.typography.titleSmall)
-                    Spacer(Modifier.height(8.dp))
-                    Button(
-                        onClick = {
-                            Log.d(TAG, "EMERGENCY STOP pressed (dummy)")
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                    ) { Text("E-STOP") }
                 }
             },
         ) {

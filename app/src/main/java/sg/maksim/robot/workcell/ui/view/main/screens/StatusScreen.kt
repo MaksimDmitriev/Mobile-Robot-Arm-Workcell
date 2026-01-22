@@ -5,5 +5,5 @@ import androidx.compose.runtime.Composable
 
 @Composable
 fun ControlScreen() {
-    Text(text = "Status")
+    Text(text = "Control")
 }
