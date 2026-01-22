@@ -5,7 +5,7 @@ data class RobotPosition(val x: Float, val y: Float, val z: Float)
 data class RobotState(
     val connected: Boolean,
     val position: RobotPosition,
-    val gripperOpen: Boolean
+    val gripperOpen: Boolean,
 )
 
 data class TaskPreset(

@@ -11,24 +11,25 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class ModePreferences @Inject constructor(
-    private val dataStore: DataStore<Preferences>,
-) {
+class ModePreferences
+    @Inject
+    constructor(
+        private val dataStore: DataStore<Preferences>,
+    ) {
+        val mode: Flow<OperationMode> =
+            dataStore.data.map { prefs ->
+                prefs[MODE_KEY]?.let { stored ->
+                    runCatching { OperationMode.valueOf(stored) }.getOrDefault(OperationMode.MANUAL)
+                } ?: OperationMode.MANUAL
+            }
 
-    val mode: Flow<OperationMode> =
-        dataStore.data.map { prefs ->
-            prefs[MODE_KEY]?.let { stored ->
-                runCatching { OperationMode.valueOf(stored) }.getOrDefault(OperationMode.MANUAL)
-            } ?: OperationMode.MANUAL
+        suspend fun setMode(mode: OperationMode) {
+            dataStore.edit { prefs ->
+                prefs[MODE_KEY] = mode.name
+            }
         }
 
-    suspend fun setMode(mode: OperationMode) {
-        dataStore.edit { prefs ->
-            prefs[MODE_KEY] = mode.name
+        private companion object {
+            val MODE_KEY = stringPreferencesKey("robot_mode")
         }
     }
-
-    private companion object {
-        val MODE_KEY = stringPreferencesKey("robot_mode")
-    }
-}

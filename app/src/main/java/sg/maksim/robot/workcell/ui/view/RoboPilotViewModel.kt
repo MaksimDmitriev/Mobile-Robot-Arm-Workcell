@@ -20,29 +20,28 @@ data class RoboPilotUiState(
 )
 
 class RoboPilotViewModel
-@Inject
-constructor(
-    private val repo: RobotRepository,
-) : ViewModel() {
+    @Inject
+    constructor(
+        private val repo: RobotRepository,
+    ) : ViewModel() {
+        private val _ui = MutableStateFlow(RoboPilotUiState())
+        val ui: StateFlow<RoboPilotUiState> = _ui.asStateFlow()
 
-    private val _ui = MutableStateFlow(RoboPilotUiState())
-    val ui: StateFlow<RoboPilotUiState> = _ui.asStateFlow()
+        init {
+            viewModelScope.launch {
+                combine(
+                    repo.observeRobotState(),
+                    repo.observeTaskPresets(),
+                    repo.observeMode(),
+                ) { robot, presets, mode ->
+                    RoboPilotUiState(robot = robot, presets = presets, selectedMode = mode)
+                }.collect { _ui.value = it }
+            }
+        }
 
-    init {
-        viewModelScope.launch {
-            combine(
-                repo.observeRobotState(),
-                repo.observeTaskPresets(),
-                repo.observeMode(),
-            ) { robot, presets, mode ->
-                RoboPilotUiState(robot = robot, presets = presets, selectedMode = mode)
-            }.collect { _ui.value = it }
+        fun setMode(mode: OperationMode) {
+            viewModelScope.launch {
+                repo.setMode(mode)
+            }
         }
     }
-
-    fun setMode(mode: OperationMode) {
-        viewModelScope.launch {
-            repo.setMode(mode)
-        }
-    }
-}

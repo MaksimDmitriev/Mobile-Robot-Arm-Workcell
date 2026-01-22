@@ -10,16 +10,15 @@ import javax.inject.Singleton
 
 @Singleton
 class RobotRepositoryImpl
-@Inject
-constructor(private val modePreferences: ModePreferences) : RobotRepository {
-    override fun observeRobotState(): Flow<RobotState> = RobotRepository.EMPTY.observeRobotState()
+    @Inject
+    constructor(private val modePreferences: ModePreferences) : RobotRepository {
+        override fun observeRobotState(): Flow<RobotState> = RobotRepository.EMPTY.observeRobotState()
 
-    override fun observeTaskPresets(): Flow<List<TaskPreset>> =
-        RobotRepository.EMPTY.observeTaskPresets()
+        override fun observeTaskPresets(): Flow<List<TaskPreset>> = RobotRepository.EMPTY.observeTaskPresets()
 
-    override fun observeMode(): Flow<OperationMode> = modePreferences.mode
+        override fun observeMode(): Flow<OperationMode> = modePreferences.mode
 
-    override suspend fun setMode(mode: OperationMode) {
-        modePreferences.setMode(mode)
+        override suspend fun setMode(mode: OperationMode) {
+            modePreferences.setMode(mode)
+        }
     }
-}

@@ -9,7 +9,6 @@ import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
 
 @Module
 abstract class ViewModelModule {
-
     @Binds
     abstract fun bindViewModelFactory(factory: ViewModelFactory): ViewModelProvider.Factory
 

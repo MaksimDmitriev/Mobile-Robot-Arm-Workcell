@@ -12,15 +12,12 @@ import androidx.lifecycle.ViewModelProvider
 import sg.maksim.robot.workcell.MyApp
 import sg.maksim.robot.workcell.ui.base.LocalViewModelFactory
 import sg.maksim.robot.workcell.ui.theme.RoboPilotTheme
-import javax.inject.Inject
 
 class RoboPilotActivity : ComponentActivity() {
-
-    @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        (application as MyApp).appComponent.inject(this)
+        viewModelFactory = (application as MyApp).appComponent.viewModelFactory()
         super.onCreate(savedInstanceState)
 
         setContent {

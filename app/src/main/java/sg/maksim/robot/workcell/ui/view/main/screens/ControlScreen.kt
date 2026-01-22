@@ -31,7 +31,7 @@ fun StatusScreen() {
     Column {
         OperationModeSelector(
             selectedMode = selectedMode,
-            onModeChange = { mode -> viewModel.setMode(mode) }
+            onModeChange = { mode -> viewModel.setMode(mode) },
         )
         Text(text = "other content")
     }
@@ -41,18 +41,18 @@ fun StatusScreen() {
 fun OperationModeSelector(
     modifier: Modifier = Modifier,
     selectedMode: OperationMode,
-    onModeChange: (OperationMode) -> Unit
+    onModeChange: (OperationMode) -> Unit,
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         OperationMode.entries.forEach { mode ->
             ModeButton(
                 mode = mode,
                 isSelected = selectedMode == mode,
                 onClick = { onModeChange(mode) },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
         }
     }
@@ -63,47 +63,50 @@ private fun ModeButton(
     mode: OperationMode,
     isSelected: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-    val backgroundColor = if (isSelected) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant
-    }
+    val backgroundColor =
+        if (isSelected) {
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant
+        }
 
-    val borderColor = if (isSelected) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.outline
-    }
+    val borderColor =
+        if (isSelected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.outline
+        }
 
-    val contentColor = if (isSelected) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val contentColor =
+        if (isSelected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        }
 
     Surface(
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
         color = backgroundColor,
-        border = BorderStroke(1.dp, borderColor)
+        border = BorderStroke(1.dp, borderColor),
     ) {
         Column(
             modifier = Modifier.padding(vertical = 12.dp, horizontal = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 text = mode.label,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = contentColor
+                color = contentColor,
             )
             Text(
                 text = mode.description,
                 style = MaterialTheme.typography.labelSmall,
-                color = contentColor.copy(alpha = 0.7f)
+                color = contentColor.copy(alpha = 0.7f),
             )
         }
     }
@@ -114,6 +117,6 @@ private fun ModeButton(
 fun StatusScreenPreview() {
     OperationModeSelector(
         selectedMode = OperationMode.MANUAL,
-        onModeChange = {}
+        onModeChange = {},
     )
 }
