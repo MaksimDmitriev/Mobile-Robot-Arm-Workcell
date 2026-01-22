@@ -15,9 +15,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.domain.OperationMode
 import sg.maksim.robot.workcell.ui.base.daggerViewModel
 import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
@@ -33,7 +35,7 @@ fun StatusScreen() {
             selectedMode = selectedMode,
             onModeChange = { mode -> viewModel.setMode(mode) },
         )
-        Text(text = "other content")
+        Text(text = stringResource(R.string.status_other_content))
     }
 }
 
@@ -98,13 +100,13 @@ private fun ModeButton(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = mode.label,
+                text = stringResource(mode.label),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = contentColor,
             )
             Text(
-                text = mode.description,
+                text = stringResource(mode.description),
                 style = MaterialTheme.typography.labelSmall,
                 color = contentColor.copy(alpha = 0.7f),
             )

@@ -26,7 +26,9 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.nav.AppNavHost
 import sg.maksim.robot.workcell.nav.NavRoutes
 
@@ -35,7 +37,6 @@ import sg.maksim.robot.workcell.nav.NavRoutes
  * https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes
  */
 private const val MEDIUM_SCREEN_MIN_WIDTH = 600
-private const val TAG = "RoboPilot"
 
 @Composable
 fun RoboPilot() {
@@ -66,7 +67,7 @@ fun RoboPilotScreenCompact(
             Column {
                 @OptIn(ExperimentalMaterial3Api::class)
                 TopAppBar(
-                    title = { Text("Robotic Arm Operator Console") },
+                    title = { Text(stringResource(R.string.robo_pilot_top_bar_title)) },
                 )
                 HorizontalDivider()
             }
@@ -97,10 +98,10 @@ private fun RoboPilotScreenCompactBottomBar(route: MutableState<NavRoutes>) {
                 icon = {
                     Icon(
                         if (selected) item.selectedIcon else item.unselectedIcon,
-                        contentDescription = item.label,
+                        contentDescription = stringResource(item.labelRes),
                     )
                 },
-                label = { Text(item.label) },
+                label = { Text(stringResource(item.labelRes)) },
                 colors =
                     NavigationBarItemDefaults.colors(
                         selectedIconColor = MaterialTheme.colorScheme.primary,
@@ -122,7 +123,7 @@ fun RoboPilotScreenLarge(
         NavigationRail(
             header = {
                 Column(Modifier.padding(12.dp)) {
-                    Text("RoboPilot", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.robo_pilot_rail_header), style = MaterialTheme.typography.titleSmall)
                 }
             },
         ) {
@@ -134,10 +135,10 @@ fun RoboPilotScreenLarge(
                     icon = {
                         Icon(
                             if (selected) item.selectedIcon else item.unselectedIcon,
-                            contentDescription = item.label,
+                            contentDescription = stringResource(item.labelRes),
                         )
                     },
-                    label = { Text(item.label) },
+                    label = { Text(stringResource(item.labelRes)) },
                 )
             }
         }

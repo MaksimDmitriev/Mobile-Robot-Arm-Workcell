@@ -1,3 +1,22 @@
 <resources>
     <string name="app_name">Robot Arm Workcell</string>
+
+    <!-- App chrome -->
+    <string name="robo_pilot_top_bar_title">Robotic Arm Operator Console</string>
+    <string name="robo_pilot_rail_header">RoboPilot</string>
+
+    <!-- Navigation -->
+    <string name="nav_control">Control</string>
+    <string name="nav_status">Status</string>
+    <string name="nav_camera">Camera</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Screens (placeholders) -->
+    <string name="status_other_content">other content</string>
+
+    <!-- Operation modes -->
+    <string name="operation_mode_manual_label">Manual</string>
+    <string name="operation_mode_manual_description">Direct control</string>
+    <string name="operation_mode_auto_label">Auto</string>
+    <string name="operation_mode_auto_description">Run programs</string>
 </resources>
