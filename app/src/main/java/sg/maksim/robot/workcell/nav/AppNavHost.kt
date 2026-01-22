@@ -13,7 +13,7 @@ import sg.maksim.robot.workcell.ui.view.main.screens.StatusScreen
 @Composable
 fun AppNavHost(route: NavRoutes) {
     Box(
-        modifier = Modifier.padding(16.dp),
+        modifier = Modifier.padding(12.dp),
     ) {
         when (route) {
             NavRoutes.STATUS -> StatusScreen()
