@@ -30,6 +30,7 @@ class ModePreferences
         }
 
         private companion object {
-            val MODE_KEY = stringPreferencesKey("robot_mode")
+            private const val MODE_KEY_NAME = "robot_mode"
+            val MODE_KEY = stringPreferencesKey(MODE_KEY_NAME)
         }
     }

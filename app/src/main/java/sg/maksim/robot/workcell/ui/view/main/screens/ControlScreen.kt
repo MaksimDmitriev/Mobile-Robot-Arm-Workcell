@@ -24,6 +24,10 @@ import sg.maksim.robot.workcell.ui.base.daggerViewModel
 import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
 
+private const val MODE_BUTTON_WEIGHT = 1f
+private const val SELECTED_BACKGROUND_ALPHA = 0.2f
+private const val SUPPORTING_TEXT_ALPHA = 0.7f
+
 @Composable
 fun StatusScreen() {
     val viewModel: RoboPilotViewModel = daggerViewModel()
@@ -35,6 +39,7 @@ fun StatusScreen() {
             selectedMode = selectedMode,
             onModeChange = { mode -> viewModel.setMode(mode) },
         )
+
         Text(text = stringResource(R.string.status_other_content))
     }
 }
@@ -54,7 +59,7 @@ fun OperationModeSelector(
                 mode = mode,
                 isSelected = selectedMode == mode,
                 onClick = { onModeChange(mode) },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(MODE_BUTTON_WEIGHT),
             )
         }
     }
@@ -69,7 +74,7 @@ private fun ModeButton(
 ) {
     val backgroundColor =
         if (isSelected) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+            MaterialTheme.colorScheme.primary.copy(alpha = SELECTED_BACKGROUND_ALPHA)
         } else {
             MaterialTheme.colorScheme.surfaceVariant
         }
@@ -109,7 +114,7 @@ private fun ModeButton(
             Text(
                 text = stringResource(mode.description),
                 style = MaterialTheme.typography.labelSmall,
-                color = contentColor.copy(alpha = 0.7f),
+                color = contentColor.copy(alpha = SUPPORTING_TEXT_ALPHA),
             )
         }
     }
