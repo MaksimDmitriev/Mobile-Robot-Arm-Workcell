@@ -1,3 +1,25 @@
 <resources>
     <string name="app_name">Robot Arm Workcell</string>
+
+    <!-- App chrome -->
+    <string name="robo_pilot_top_bar_title">Robotic Arm Operator Console</string>
+    <string name="robo_pilot_rail_header">RoboPilot</string>
+
+    <!-- Navigation -->
+    <string name="nav_control">Control</string>
+    <string name="nav_status">Status</string>
+    <string name="nav_camera">Camera</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Joints -->
+    <string name="joint_base">Base</string>
+    <string name="joint_shoulder">Shoulder</string>
+    <string name="joint_elbow">Elbow</string>
+    <string name="joint_wrist_1">Wrist 1</string>
+
+    <!-- Operation modes -->
+    <string name="operation_mode_manual_label">Manual</string>
+    <string name="operation_mode_manual_description">Direct control</string>
+    <string name="operation_mode_auto_label">Auto</string>
+    <string name="operation_mode_auto_description">Run programs</string>
 </resources>
