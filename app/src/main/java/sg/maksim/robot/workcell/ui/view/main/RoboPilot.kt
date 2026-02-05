@@ -28,10 +28,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.nav.AppNavHost
 import sg.maksim.robot.workcell.nav.NavRoutes
+import sg.maksim.robot.workcell.ui.theme.Dimens
 
 /**
  * Based on
@@ -123,7 +123,7 @@ fun RoboPilotScreenLarge(
     Row(Modifier.fillMaxSize()) {
         NavigationRail(
             header = {
-                Column(Modifier.padding(12.dp)) {
+                Column(Modifier.padding(Dimens.paddingMedium)) {
                     Text(stringResource(R.string.robo_pilot_rail_header), style = MaterialTheme.typography.titleSmall)
                 }
             },

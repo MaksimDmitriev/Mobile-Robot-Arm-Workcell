@@ -18,10 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.domain.OperationMode
 import sg.maksim.robot.workcell.ui.base.daggerViewModel
+import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
 
 @Composable
@@ -47,7 +47,7 @@ fun OperationModeSelector(
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.paddingSmall),
     ) {
         OperationMode.entries.forEach { mode ->
             ModeButton(
@@ -91,12 +91,13 @@ private fun ModeButton(
     Surface(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
         color = backgroundColor,
-        border = BorderStroke(1.dp, borderColor),
+        border = BorderStroke(Dimens.borderThin, borderColor),
     ) {
         Column(
-            modifier = Modifier.padding(vertical = 12.dp, horizontal = 16.dp),
+            // Keep touch targets comfortable while staying on the 8dp grid.
+            modifier = Modifier.padding(vertical = Dimens.paddingSmall, horizontal = Dimens.paddingMedium),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
