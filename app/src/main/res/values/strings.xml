@@ -11,8 +11,11 @@
     <string name="nav_camera">Camera</string>
     <string name="nav_settings">Settings</string>
 
-    <!-- Screens (placeholders) -->
-    <string name="status_other_content">other content</string>
+    <!-- Joints -->
+    <string name="joint_base">Base</string>
+    <string name="joint_shoulder">Shoulder</string>
+    <string name="joint_elbow">Elbow</string>
+    <string name="joint_wrist_1">Wrist 1</string>
 
     <!-- Operation modes -->
     <string name="operation_mode_manual_label">Manual</string>
