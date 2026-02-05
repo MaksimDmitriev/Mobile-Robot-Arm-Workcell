@@ -22,4 +22,9 @@
     <string name="operation_mode_manual_description">Direct control</string>
     <string name="operation_mode_auto_label">Auto</string>
     <string name="operation_mode_auto_description">Run programs</string>
+
+    <!-- Emergency stop -->
+    <string name="emergency_stop_button_label">Stop</string>
+    <string name="emergency_stop_button_content_description">Emergency stop</string>
+    <string name="emergency_stop_triggered_snackbar">Emergency stop triggered</string>
 </resources>

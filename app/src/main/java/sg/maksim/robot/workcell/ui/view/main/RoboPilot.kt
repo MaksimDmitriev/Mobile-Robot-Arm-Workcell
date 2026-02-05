@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -26,12 +27,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.capitalize
+import kotlinx.coroutines.launch
 import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.nav.AppNavHost
 import sg.maksim.robot.workcell.nav.NavRoutes
+import sg.maksim.robot.workcell.ui.base.daggerViewModel
 import sg.maksim.robot.workcell.ui.theme.Dimens
+import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
+import sg.maksim.robot.workcell.ui.view.main.components.EmergencyStopFab
+import java.util.Locale
 
 /**
  * Based on
@@ -63,6 +73,14 @@ fun RoboPilotScreenCompact(
     route: MutableState<NavRoutes>,
     snackbarHostState: MutableState<SnackbarHostState>,
 ) {
+    val viewModel: RoboPilotViewModel = daggerViewModel()
+    val scope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
+    val stopLabel =
+        stringResource(R.string.emergency_stop_button_label).uppercase(Locale.getDefault())
+    val stopContentDescription = stringResource(R.string.emergency_stop_button_content_description)
+    val snackbarMessage = stringResource(R.string.emergency_stop_triggered_snackbar)
+
     Scaffold(
         topBar = {
             Column {
@@ -74,6 +92,21 @@ fun RoboPilotScreenCompact(
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState.value) },
+        floatingActionButton = {
+            EmergencyStopFab(
+                label = stopLabel,
+                contentDescription = stopContentDescription,
+                onClick = {
+                    // "Industrial thud" feedback
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    viewModel.emergencyStop()
+                    scope.launch {
+                        snackbarHostState.value.showSnackbar(snackbarMessage)
+                    }
+                },
+            )
+        },
+        floatingActionButtonPosition = FabPosition.End,
         bottomBar = {
             RoboPilotScreenCompactBottomBar(route)
         },
@@ -120,11 +153,22 @@ fun RoboPilotScreenLarge(
     route: MutableState<NavRoutes>,
     snackbarHostState: MutableState<SnackbarHostState>,
 ) {
+    val viewModel: RoboPilotViewModel = daggerViewModel()
+    val scope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
+    val stopLabel =
+        stringResource(R.string.emergency_stop_button_label).uppercase(Locale.getDefault())
+    val stopContentDescription = stringResource(R.string.emergency_stop_button_content_description)
+    val snackbarMessage = stringResource(R.string.emergency_stop_triggered_snackbar)
+
     Row(Modifier.fillMaxSize()) {
         NavigationRail(
             header = {
                 Column(Modifier.padding(Dimens.paddingMedium)) {
-                    Text(stringResource(R.string.robo_pilot_rail_header), style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        stringResource(R.string.robo_pilot_rail_header),
+                        style = MaterialTheme.typography.titleSmall
+                    )
                 }
             },
         ) {
@@ -153,7 +197,23 @@ fun RoboPilotScreenLarge(
 
         VerticalDivider()
 
-        Scaffold(snackbarHost = { SnackbarHost(snackbarHostState.value) }) { inner ->
+        Scaffold(
+            snackbarHost = { SnackbarHost(snackbarHostState.value) },
+            floatingActionButton = {
+                EmergencyStopFab(
+                    label = stopLabel,
+                    contentDescription = stopContentDescription,
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        viewModel.emergencyStop()
+                        scope.launch {
+                            snackbarHostState.value.showSnackbar(snackbarMessage)
+                        }
+                    },
+                )
+            },
+            floatingActionButtonPosition = FabPosition.End,
+        ) { inner ->
             Box(
                 Modifier
                     .padding(inner)
