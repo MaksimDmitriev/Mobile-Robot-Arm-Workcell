@@ -13,13 +13,6 @@ interface RobotRepository {
 
     suspend fun setMode(mode: OperationMode)
 
-    /**
-     * Immediately stop robot motion (best-effort).
-     *
-     * Note: current implementation is a placeholder until the real robot control layer is wired in.
-     */
-    suspend fun emergencyStop()
-
     companion object {
         val EMPTY =
             object : RobotRepository {
@@ -30,8 +23,6 @@ interface RobotRepository {
                 override fun observeMode(): Flow<OperationMode> = flowOf(OperationMode.MANUAL)
 
                 override suspend fun setMode(mode: OperationMode) {}
-
-                override suspend fun emergencyStop() {}
             }
     }
 }

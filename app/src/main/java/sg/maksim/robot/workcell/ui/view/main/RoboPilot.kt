@@ -26,18 +26,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import kotlinx.coroutines.launch
 import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.nav.AppNavHost
 import sg.maksim.robot.workcell.nav.NavRoutes
-import sg.maksim.robot.workcell.ui.base.daggerViewModel
 import sg.maksim.robot.workcell.ui.theme.Dimens
-import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
-import sg.maksim.robot.workcell.ui.view.main.components.EmergencyStopButton
 
 /**
  * Based on
@@ -69,10 +63,6 @@ fun RoboPilotScreenCompact(
     route: MutableState<NavRoutes>,
     snackbarHostState: MutableState<SnackbarHostState>,
 ) {
-    val viewModel: RoboPilotViewModel = daggerViewModel()
-    val scope = rememberCoroutineScope()
-    val snackbarMessage = stringResource(R.string.emergency_stop_triggered_snackbar)
-    val stopContentDescription = stringResource(R.string.emergency_stop_button_content_description)
     Scaffold(
         topBar = {
             Column {
@@ -94,23 +84,6 @@ fun RoboPilotScreenCompact(
                 .fillMaxSize(),
         ) {
             AppNavHost(route = route.value)
-
-            EmergencyStopButton(
-                text = stringResource(R.string.emergency_stop_button_label),
-                contentDescription = stopContentDescription,
-                onClick = {
-                    viewModel.emergencyStop()
-                    scope.launch {
-                        snackbarHostState.value.showSnackbar(
-                            message = snackbarMessage,
-                        )
-                    }
-                },
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(Dimens.paddingLarge),
-            )
         }
     }
 }
@@ -147,10 +120,6 @@ fun RoboPilotScreenLarge(
     route: MutableState<NavRoutes>,
     snackbarHostState: MutableState<SnackbarHostState>,
 ) {
-    val viewModel: RoboPilotViewModel = daggerViewModel()
-    val scope = rememberCoroutineScope()
-    val snackbarMessage = stringResource(R.string.emergency_stop_triggered_snackbar)
-    val stopContentDescription = stringResource(R.string.emergency_stop_button_content_description)
     Row(Modifier.fillMaxSize()) {
         NavigationRail(
             header = {
@@ -191,23 +160,6 @@ fun RoboPilotScreenLarge(
                     .fillMaxSize(),
             ) {
                 AppNavHost(route = route.value)
-
-                EmergencyStopButton(
-                    text = stringResource(R.string.emergency_stop_button_label),
-                    contentDescription = stopContentDescription,
-                    onClick = {
-                        viewModel.emergencyStop()
-                        scope.launch {
-                            snackbarHostState.value.showSnackbar(
-                                message = snackbarMessage,
-                            )
-                        }
-                    },
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(Dimens.paddingLarge),
-                )
             }
         }
     }
