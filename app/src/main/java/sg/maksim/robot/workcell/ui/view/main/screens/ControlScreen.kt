@@ -1,9 +1,10 @@
 package sg.maksim.robot.workcell.ui.view.main.screens
 
+import android.util.Log
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -29,6 +30,7 @@ import sg.maksim.robot.workcell.ui.base.daggerViewModel
 import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
 
+private const val TAG = "StatusScreen"
 private const val MODE_BUTTON_WEIGHT = 1f
 private const val SELECTED_BACKGROUND_ALPHA = 0.2f
 private const val SUPPORTING_TEXT_ALPHA = 0.7f
@@ -56,26 +58,26 @@ fun StatusScreen() {
             JointControlRow(
                 jointId = JOINT_ID_J1,
                 jointNameRes = R.string.joint_base,
-                onDecrease = { /* TODO: wire to robot control */ },
-                onIncrease = { /* TODO: wire to robot control */ },
+                onDecrease = { Log.d(TAG, "Robot control: $JOINT_ID_J1 decrease") },
+                onIncrease = { Log.d(TAG, "Robot control: $JOINT_ID_J1 increase") },
             )
             JointControlRow(
                 jointId = JOINT_ID_J2,
                 jointNameRes = R.string.joint_shoulder,
-                onDecrease = { /* TODO: wire to robot control */ },
-                onIncrease = { /* TODO: wire to robot control */ },
+                onDecrease = { Log.d(TAG, "Robot control: $JOINT_ID_J2 decrease") },
+                onIncrease = { Log.d(TAG, "Robot control: $JOINT_ID_J2 increase") },
             )
             JointControlRow(
                 jointId = JOINT_ID_J3,
                 jointNameRes = R.string.joint_elbow,
-                onDecrease = { /* TODO: wire to robot control */ },
-                onIncrease = { /* TODO: wire to robot control */ },
+                onDecrease = { Log.d(TAG, "Robot control: $JOINT_ID_J3 decrease") },
+                onIncrease = { Log.d(TAG, "Robot control: $JOINT_ID_J3 increase") },
             )
             JointControlRow(
                 jointId = JOINT_ID_J4,
                 jointNameRes = R.string.joint_wrist_1,
-                onDecrease = { /* TODO: wire to robot control */ },
-                onIncrease = { /* TODO: wire to robot control */ },
+                onDecrease = { Log.d(TAG, "Robot control: $JOINT_ID_J4 decrease") },
+                onIncrease = { Log.d(TAG, "Robot control: $JOINT_ID_J4 increase") },
             )
         }
     }
