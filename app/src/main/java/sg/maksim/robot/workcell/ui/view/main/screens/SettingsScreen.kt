@@ -1,6 +1,7 @@
 package sg.maksim.robot.workcell.ui.view.main.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import sg.maksim.robot.workcell.BuildConfig
 import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.ui.theme.CapsLetterSpacing
@@ -30,9 +30,10 @@ private const val DEBUG = "debug"
 
 @Composable
 fun SettingsScreen() {
-    Column {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium),
+    ) {
         SystemCard()
-        // TODO: 4dp padding and add more cards
     }
 }
 
@@ -41,29 +42,31 @@ fun SystemCard() {
     SettingsCard(
         title = stringResource(R.string.settings_system_section_title).uppercase(Locale.getDefault()),
         content = {
-            val appVersion = StringBuilder()
-                .append(stringResource(R.string.settings_app_version))
-                .append(SPACE)
-                .append(BuildConfig.VERSION_NAME)
-                .apply {
-                    if (BuildConfig.DEBUG) {
-                        append(SPACE)
-                        append(LEFT_PARENTHESIS)
-                        append(DEBUG)
-                        append(RIGHT_PARENTHESIS)
+            val appVersion =
+                StringBuilder()
+                    .append(stringResource(R.string.settings_app_version))
+                    .append(SPACE)
+                    .append(BuildConfig.VERSION_NAME)
+                    .apply {
+                        if (BuildConfig.DEBUG) {
+                            append(SPACE)
+                            append(LEFT_PARENTHESIS)
+                            append(DEBUG)
+                            append(RIGHT_PARENTHESIS)
+                        }
                     }
-                }
-                .toString()
+                    .toString()
             Text(
                 text = appVersion,
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontFamily = FontFamily.Monospace
-                ),
+                style =
+                    MaterialTheme.typography.labelSmall.copy(
+                        fontFamily = FontFamily.Monospace,
+                    ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
-        }
+        },
     )
 }
 
@@ -71,23 +74,24 @@ fun SystemCard() {
 private fun SettingsCard(
     title: String,
     content: @Composable () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            Dimens.borderThin,
-            MaterialTheme.colorScheme.outline.copy(alpha = CARD_BORDER_STROKE_ALPHA)
-        )
+        border =
+            BorderStroke(
+                Dimens.borderThin,
+                MaterialTheme.colorScheme.outline.copy(alpha = CARD_BORDER_STROKE_ALPHA),
+            ),
     ) {
         Column(modifier = Modifier.padding(Dimens.paddingMedium)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                letterSpacing = CapsLetterSpacing
+                letterSpacing = CapsLetterSpacing,
             )
             Spacer(modifier = Modifier.height(Dimens.paddingMedium))
             content()
