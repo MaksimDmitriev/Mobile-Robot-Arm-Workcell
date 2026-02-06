@@ -21,4 +21,10 @@ class RobotRepositoryImpl
         override suspend fun setMode(mode: OperationMode) {
             modePreferences.setMode(mode)
         }
+
+        override suspend fun emergencyStop() {
+            // Best-effort safe fallback: drop back to MANUAL mode.
+            // When robot control is implemented, this should call the controller's stop endpoint.
+            modePreferences.setMode(OperationMode.MANUAL)
+        }
     }

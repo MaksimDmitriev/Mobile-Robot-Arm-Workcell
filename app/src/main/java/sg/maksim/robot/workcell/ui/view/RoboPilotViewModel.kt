@@ -44,4 +44,10 @@ class RoboPilotViewModel
                 repo.setMode(mode)
             }
         }
+
+        fun emergencyStop() {
+            viewModelScope.launch {
+                repo.emergencyStop()
+            }
+        }
     }
