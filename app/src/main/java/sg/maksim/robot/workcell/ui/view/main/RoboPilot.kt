@@ -205,8 +205,7 @@ fun RoboPilotScreenLarge(
 }
 
 @Composable
-private fun getStopLabel(): String =
-    stringResource(R.string.emergency_stop_button_label).uppercase(Locale.getDefault())
+private fun getStopLabel(): String = stringResource(R.string.emergency_stop_button_label).uppercase(Locale.getDefault())
 
 @Composable
 private fun NavigationRailContent(route: MutableState<NavRoutes>) {
