@@ -27,4 +27,8 @@
     <string name="emergency_stop_button_label">Stop</string>
     <string name="emergency_stop_button_content_description">Emergency stop</string>
     <string name="emergency_stop_triggered_snackbar">Emergency stop triggered</string>
+
+    <!-- Settings -->
+    <string name="settings_system_section_title">System</string>
+    <string name="settings_app_version">App Version</string>
 </resources>
