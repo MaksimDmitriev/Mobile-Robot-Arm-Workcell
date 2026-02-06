@@ -10,6 +10,8 @@ private val BodyLargeFontSize = 16.sp
 private val BodyLargeLineHeight = 24.sp
 private val BodyLargeLetterSpacing = 0.5.sp
 
+val CapsLetterSpacing = 1.sp
+
 // Set of Material typography styles to start with
 val Typography =
     Typography(

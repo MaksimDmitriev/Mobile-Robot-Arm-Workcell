@@ -1,7 +1,6 @@
 package sg.maksim.robot.workcell.ui.theme
 
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 object Dimens {
     // Spacing scale (8dp grid, with 4dp for tiny tweaks)
@@ -18,10 +17,4 @@ object Dimens {
     val cornerRadiusSmall = 8.dp
     val cornerRadiusMedium = 12.dp
     val borderThin = 1.dp
-
-    // Icon sizing
-    val iconSizeSmall = 16.dp
-
-    // Typography-related dimensions
-    val letterSpacingCaps = 1.sp
 }

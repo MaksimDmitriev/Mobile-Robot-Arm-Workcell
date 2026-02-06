@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import sg.maksim.robot.workcell.BuildConfig
 import sg.maksim.robot.workcell.R
+import sg.maksim.robot.workcell.ui.theme.CapsLetterSpacing
 import sg.maksim.robot.workcell.ui.theme.Dimens
 import java.util.Locale
 
@@ -31,30 +32,15 @@ private const val DEBUG = "debug"
 fun SettingsScreen() {
     Column {
         SystemCard()
+        // TODO: 4dp padding and add more cards
     }
 }
 
-@Preview
 @Composable
-fun Dummy() {
-    SystemCard()
-}
-
-@Composable
-fun SystemCard(
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            Dimens.borderThin,
-            MaterialTheme.colorScheme.outline.copy(alpha = CARD_BORDER_STROKE_ALPHA)
-        )
-    ) {
-        Column(modifier = Modifier.padding(Dimens.paddingMedium)) {
-            // Title
+fun SystemCard() {
+    SettingsCard(
+        title = stringResource(R.string.settings_system_section_title).uppercase(Locale.getDefault()),
+        content = {
             val appVersion = StringBuilder()
                 .append(stringResource(R.string.settings_app_version))
                 .append(SPACE)
@@ -69,16 +55,6 @@ fun SystemCard(
                 }
                 .toString()
             Text(
-                text = stringResource(R.string.settings_system_section_title).uppercase(Locale.getDefault()),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                letterSpacing = Dimens.letterSpacingCaps
-            )
-
-            Spacer(modifier = Modifier.height(Dimens.paddingMedium))
-
-            // App Version
-            Text(
                 text = appVersion,
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontFamily = FontFamily.Monospace
@@ -87,6 +63,34 @@ fun SystemCard(
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center
             )
+        }
+    )
+}
+
+@Composable
+private fun SettingsCard(
+    title: String,
+    content: @Composable () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(
+            Dimens.borderThin,
+            MaterialTheme.colorScheme.outline.copy(alpha = CARD_BORDER_STROKE_ALPHA)
+        )
+    ) {
+        Column(modifier = Modifier.padding(Dimens.paddingMedium)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                letterSpacing = CapsLetterSpacing
+            )
+            Spacer(modifier = Modifier.height(Dimens.paddingMedium))
+            content()
         }
     }
 }
