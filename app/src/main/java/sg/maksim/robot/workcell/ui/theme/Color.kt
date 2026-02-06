@@ -2,17 +2,29 @@ package sg.maksim.robot.workcell.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
+const val CARD_BORDER_ALPHA = 0.35f
+
 // Primary (Cyan)
 val Cyan500 = Color(0xFF06B6D4)
 val Cyan400 = Color(0xFF22D3EE)
 val Cyan700 = Color(0xFF0891B2)
 
 // Neutrals
-val Slate950 = Color(0xFF020617) // Background
-val Slate900 = Color(0xFF0F172A) // Card/Surface
-val Slate800 = Color(0xFF1E293B) // Surface variant
+// NOTE: These are intentionally *not* pure blacks.
+// Slightly lifting the background makes cards read better and feels more "pro tool" than "OLED black".
+val Slate950 = Color(0xFF0F1419) // App background
+val Slate900 = Color(0xFF161C22) // Card/Surface
+val Slate800 = Color(0xFF1F2832) // Surface variant / controls
+val Slate700 = Color(0xFF222A33) // Outline variant
+val Slate600 = Color(0xFF2A3440) // Outline
+
 val Slate400 = Color(0xFF94A3B8) // Muted text
+val Slate200 = Color(0xFFB7C3D0) // Secondary text
 val Slate50 = Color(0xFFF8FAFC) // Primary text
+
+// Disabled
+val DisabledContainer = Color(0xFF2A323B)
+val DisabledContent = Color(0xFF6B7480)
 
 // Semantic
 val Green500 = Color(0xFF22C55E) // Success
