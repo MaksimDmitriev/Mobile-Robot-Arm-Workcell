@@ -26,12 +26,15 @@ import sg.maksim.robot.workcell.AppLog
 import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.domain.OperationMode
 import sg.maksim.robot.workcell.ui.base.daggerViewModel
+import sg.maksim.robot.workcell.ui.theme.CARD_BORDER_ALPHA
 import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
 
 private const val TAG = "ControlScreen"
 private const val MODE_BUTTON_WEIGHT = 1f
-private const val SELECTED_BACKGROUND_ALPHA = 0.2f
+
+// Lower alpha reads more "tool-like" and keeps cyan reserved for truly active states.
+private const val SELECTED_BACKGROUND_ALPHA = 0.12f
 private const val SUPPORTING_TEXT_ALPHA = 0.7f
 
 private const val JOINT_ID_J1 = "J1"
@@ -107,6 +110,11 @@ private fun JointControlRow(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
         color = MaterialTheme.colorScheme.surface,
+        border =
+            BorderStroke(
+                Dimens.borderThin,
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = CARD_BORDER_ALPHA),
+            ),
     ) {
         Row(
             modifier = Modifier.padding(Dimens.paddingMedium),
@@ -152,6 +160,11 @@ private fun JointStepButton(
         modifier = modifier.size(JOINT_BUTTON_SIZE),
         shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
         color = MaterialTheme.colorScheme.surfaceVariant,
+        border =
+            BorderStroke(
+                width = Dimens.borderThin,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = CARD_BORDER_ALPHA),
+            ),
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(
@@ -203,7 +216,7 @@ private fun ModeButton(
         if (isSelected) {
             MaterialTheme.colorScheme.primary
         } else {
-            MaterialTheme.colorScheme.outline
+            MaterialTheme.colorScheme.outlineVariant
         }
 
     val contentColor =

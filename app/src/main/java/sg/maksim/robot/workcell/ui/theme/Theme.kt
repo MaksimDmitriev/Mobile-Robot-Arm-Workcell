@@ -20,6 +20,8 @@ private val DarkColorScheme =
         onSurface = Slate50,
         surfaceVariant = Slate800,
         onSurfaceVariant = Slate400,
+        outline = Slate600,
+        outlineVariant = Slate700,
         error = Red500,
         onError = Slate50,
     )
@@ -38,6 +40,8 @@ private val LightColorScheme =
         onSurface = Slate50,
         surfaceVariant = Slate800,
         onSurfaceVariant = Slate400,
+        outline = Slate600,
+        outlineVariant = Slate700,
         error = Red500,
         onError = Slate50,
     )

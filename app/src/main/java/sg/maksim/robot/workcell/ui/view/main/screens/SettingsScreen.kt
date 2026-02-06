@@ -18,11 +18,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import sg.maksim.robot.workcell.BuildConfig
 import sg.maksim.robot.workcell.R
+import sg.maksim.robot.workcell.ui.theme.CARD_BORDER_ALPHA
 import sg.maksim.robot.workcell.ui.theme.CapsLetterSpacing
 import sg.maksim.robot.workcell.ui.theme.Dimens
 import java.util.Locale
 
-private const val CARD_BORDER_STROKE_ALPHA = 0.2f
 private const val SPACE = ' '
 private const val LEFT_PARENTHESIS = '('
 private const val RIGHT_PARENTHESIS = ')'
@@ -83,7 +83,7 @@ private fun SettingsCard(
         border =
             BorderStroke(
                 Dimens.borderThin,
-                MaterialTheme.colorScheme.outline.copy(alpha = CARD_BORDER_STROKE_ALPHA),
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = CARD_BORDER_ALPHA),
             ),
     ) {
         Column(modifier = Modifier.padding(Dimens.paddingMedium)) {
