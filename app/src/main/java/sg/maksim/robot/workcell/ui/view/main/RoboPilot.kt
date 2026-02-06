@@ -75,8 +75,7 @@ fun RoboPilotScreenCompact(
     val viewModel: RoboPilotViewModel = daggerViewModel()
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
-    val stopLabel =
-        stringResource(R.string.emergency_stop_button_label).uppercase(Locale.getDefault())
+    val stopLabel = getStopLabel()
     val stopContentDescription = stringResource(R.string.emergency_stop_button_content_description)
     val snackbarMessage = stringResource(R.string.emergency_stop_triggered_snackbar)
 
@@ -155,8 +154,7 @@ fun RoboPilotScreenLarge(
     val viewModel: RoboPilotViewModel = daggerViewModel()
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
-    val stopLabel =
-        stringResource(R.string.emergency_stop_button_label).uppercase(Locale.getDefault())
+    val stopLabel = getStopLabel()
     val stopContentDescription = stringResource(R.string.emergency_stop_button_content_description)
     val snackbarMessage = stringResource(R.string.emergency_stop_triggered_snackbar)
 
@@ -203,6 +201,9 @@ fun RoboPilotScreenLarge(
         }
     }
 }
+
+@Composable
+private fun getStopLabel(): String = stringResource(R.string.emergency_stop_button_label).uppercase(Locale.getDefault())
 
 @Composable
 private fun NavigationRailContent(route: MutableState<NavRoutes>) {
