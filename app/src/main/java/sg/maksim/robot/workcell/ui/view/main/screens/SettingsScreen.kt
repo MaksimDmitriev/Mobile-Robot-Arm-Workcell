@@ -21,10 +21,16 @@ import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.ui.theme.Dimens
 import java.util.Locale
 
+private const val CARD_BORDER_STROKE_ALPHA = 0.2f
+private const val SPACE = ' '
+private const val LEFT_PARENTHESIS = '('
+private const val RIGHT_PARENTHESIS = ')'
+private const val DEBUG = "debug"
+
 @Composable
 fun SettingsScreen() {
     Column {
-//        SystemCard()
+        SystemCard()
     }
 }
 
@@ -44,18 +50,21 @@ fun SystemCard(
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(
             Dimens.borderThin,
-            MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
+            MaterialTheme.colorScheme.outline.copy(alpha = CARD_BORDER_STROKE_ALPHA)
         )
     ) {
         Column(modifier = Modifier.padding(Dimens.paddingMedium)) {
             // Title
             val appVersion = StringBuilder()
                 .append(stringResource(R.string.settings_app_version))
-                .append(" ")
+                .append(SPACE)
                 .append(BuildConfig.VERSION_NAME)
                 .apply {
                     if (BuildConfig.DEBUG) {
-                        append(" (debug)")
+                        append(SPACE)
+                        append(LEFT_PARENTHESIS)
+                        append(DEBUG)
+                        append(RIGHT_PARENTHESIS)
                     }
                 }
                 .toString()
