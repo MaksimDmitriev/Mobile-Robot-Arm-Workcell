@@ -1,6 +1,5 @@
 package sg.maksim.robot.workcell.ui.view.main.screens
 
-import android.util.Log
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import sg.maksim.robot.workcell.AppLog
 import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.domain.OperationMode
 import sg.maksim.robot.workcell.ui.base.daggerViewModel
@@ -58,26 +58,26 @@ fun StatusScreen() {
             JointControlRow(
                 jointId = JOINT_ID_J1,
                 jointNameRes = R.string.joint_base,
-                onDecrease = { Log.d(TAG, "Robot control: $JOINT_ID_J1 decrease") },
-                onIncrease = { Log.d(TAG, "Robot control: $JOINT_ID_J1 increase") },
+                onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J1 decrease") },
+                onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J1 increase") },
             )
             JointControlRow(
                 jointId = JOINT_ID_J2,
                 jointNameRes = R.string.joint_shoulder,
-                onDecrease = { Log.d(TAG, "Robot control: $JOINT_ID_J2 decrease") },
-                onIncrease = { Log.d(TAG, "Robot control: $JOINT_ID_J2 increase") },
+                onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J2 decrease") },
+                onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J2 increase") },
             )
             JointControlRow(
                 jointId = JOINT_ID_J3,
                 jointNameRes = R.string.joint_elbow,
-                onDecrease = { Log.d(TAG, "Robot control: $JOINT_ID_J3 decrease") },
-                onIncrease = { Log.d(TAG, "Robot control: $JOINT_ID_J3 increase") },
+                onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J3 decrease") },
+                onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J3 increase") },
             )
             JointControlRow(
                 jointId = JOINT_ID_J4,
                 jointNameRes = R.string.joint_wrist_1,
-                onDecrease = { Log.d(TAG, "Robot control: $JOINT_ID_J4 decrease") },
-                onIncrease = { Log.d(TAG, "Robot control: $JOINT_ID_J4 increase") },
+                onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J4 decrease") },
+                onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J4 increase") },
             )
         }
     }
@@ -223,7 +223,11 @@ private fun ModeButton(
     ) {
         Column(
             // Keep touch targets comfortable while staying on the 8dp grid.
-            modifier = Modifier.padding(vertical = Dimens.paddingSmall, horizontal = Dimens.paddingMedium),
+            modifier =
+                Modifier.padding(
+                    vertical = Dimens.paddingSmall,
+                    horizontal = Dimens.paddingMedium,
+                ),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(

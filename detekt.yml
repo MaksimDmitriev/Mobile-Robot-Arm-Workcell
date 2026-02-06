@@ -8,3 +8,22 @@ style:
   MagicNumber:
     active: true
     excludes: ['**/ui/theme/**']
+
+  # Enforce: don't use android.util.Log directly anywhere except our wrapper.
+  ForbiddenImport:
+    active: true
+    imports:
+      - 'android.util.Log'
+    excludes: ['**/AppLog.kt']
+
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - 'android.util.Log.v'
+      - 'android.util.Log.d'
+      - 'android.util.Log.i'
+      - 'android.util.Log.w'
+      - 'android.util.Log.e'
+      - 'android.util.Log.wtf'
+      - 'android.util.Log.println'
+    excludes: ['**/AppLog.kt']
