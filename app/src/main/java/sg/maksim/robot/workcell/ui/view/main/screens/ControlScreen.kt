@@ -21,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import sg.maksim.robot.workcell.AppLog
 import sg.maksim.robot.workcell.R
@@ -30,7 +29,7 @@ import sg.maksim.robot.workcell.ui.base.daggerViewModel
 import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
 
-private const val TAG = "StatusScreen"
+private const val TAG = "ControlScreen"
 private const val MODE_BUTTON_WEIGHT = 1f
 private const val SELECTED_BACKGROUND_ALPHA = 0.2f
 private const val SUPPORTING_TEXT_ALPHA = 0.7f
@@ -43,7 +42,7 @@ private const val JOINT_ID_J4 = "J4"
 private val JOINT_BUTTON_SIZE = 72.dp
 
 @Composable
-fun StatusScreen() {
+fun ControlScreen() {
     val viewModel: RoboPilotViewModel = daggerViewModel()
     val uiState by viewModel.ui.collectAsState()
     val selectedMode = uiState.selectedMode
@@ -243,13 +242,4 @@ private fun ModeButton(
             )
         }
     }
-}
-
-@Composable
-@Preview
-fun StatusScreenPreview() {
-    OperationModeSelector(
-        selectedMode = OperationMode.MANUAL,
-        onModeChange = {},
-    )
 }

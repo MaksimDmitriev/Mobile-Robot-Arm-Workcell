@@ -51,7 +51,7 @@ private const val MEDIUM_SCREEN_MIN_WIDTH = 600
 @Composable
 fun RoboPilot() {
     val snackbarHostState = remember { mutableStateOf(SnackbarHostState()) }
-    val route = remember { mutableStateOf(NavRoutes.STATUS) }
+    val route = remember { mutableStateOf(NavRoutes.CONTROL) }
 
     val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
     if (windowSizeClass.isWidthAtLeastBreakpoint(MEDIUM_SCREEN_MIN_WIDTH)) {
