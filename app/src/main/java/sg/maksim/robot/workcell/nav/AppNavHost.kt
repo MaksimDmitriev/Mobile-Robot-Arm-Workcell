@@ -2,8 +2,10 @@ package sg.maksim.robot.workcell.nav
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import sg.maksim.robot.workcell.AppLog
 import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.ui.view.main.screens.CameraScreen
 import sg.maksim.robot.workcell.ui.view.main.screens.ControlScreen
@@ -15,6 +17,25 @@ fun AppNavHost(route: NavRoutes) {
         // Screen edge padding
         modifier = Modifier.padding(Dimens.paddingMedium),
     ) {
+        val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
+
+        val isExpanded = windowSizeClass.isWidthAtLeastBreakpoint(Dimens.WIDTH_BREAKPOINT_EXPANDED)
+
+        val screenEdgePadding =
+            when {
+                isExpanded -> {
+                    AppLog.d("AppNavHost" ,"expanded")
+                    Dimens.screenEdgePaddingExpanded
+                }
+                windowSizeClass.isWidthAtLeastBreakpoint(Dimens.WIDTH_BREAKPOINT_MEDIUM) -> {
+                    AppLog.d("AppNavHost" ,"medium")
+                    Dimens.screenEdgePaddingMedium
+                }
+                else -> {
+                    AppLog.d("AppNavHost" ,"compact")
+                    Dimens.screenEdgePaddingCompact
+                }
+            }
         when (route) {
             NavRoutes.CONTROL -> ControlScreen()
             NavRoutes.CAMERA -> CameraScreen()
