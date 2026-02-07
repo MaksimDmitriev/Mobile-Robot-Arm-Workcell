@@ -8,7 +8,6 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import sg.maksim.robot.workcell.AppLog
 import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.ui.view.main.screens.CameraScreen
 import sg.maksim.robot.workcell.ui.view.main.screens.ControlScreen
@@ -21,18 +20,9 @@ fun AppNavHost(route: NavRoutes) {
     val isExpanded = windowSizeClass.isWidthAtLeastBreakpoint(Dimens.widthBreakpointExpanded)
     val screenEdgePadding =
         when {
-            isExpanded -> {
-                AppLog.d("AppNavHost" ,"expanded")
-                Dimens.screenEdgePaddingExpanded
-            }
-            windowSizeClass.isWidthAtLeastBreakpoint(Dimens.widthBreakpointMedium) -> {
-                AppLog.d("AppNavHost" ,"medium")
-                Dimens.screenEdgePaddingMedium
-            }
-            else -> {
-                AppLog.d("AppNavHost" ,"compact")
-                Dimens.screenEdgePaddingCompact
-            }
+            isExpanded -> Dimens.screenEdgePaddingExpanded
+            windowSizeClass.isWidthAtLeastBreakpoint(Dimens.widthBreakpointMedium) -> Dimens.screenEdgePaddingMedium
+            else -> Dimens.screenEdgePaddingCompact
         }
 
     @Composable
