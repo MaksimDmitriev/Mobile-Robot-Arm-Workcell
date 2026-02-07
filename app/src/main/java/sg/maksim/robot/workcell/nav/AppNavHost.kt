@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import sg.maksim.robot.workcell.AppLog
 import sg.maksim.robot.workcell.ui.theme.Dimens
-import sg.maksim.robot.workcell.ui.view.main.screens.CameraScreen
 import sg.maksim.robot.workcell.ui.view.main.screens.ControlScreen
 import sg.maksim.robot.workcell.ui.view.main.screens.SettingsScreen
 
@@ -40,7 +39,6 @@ fun AppNavHost(route: NavRoutes) {
             }
         when (route) {
             NavRoutes.CONTROL -> ControlScreen()
-            NavRoutes.CAMERA -> CameraScreen()
             NavRoutes.SETTINGS -> SettingsScreen()
         }
     }

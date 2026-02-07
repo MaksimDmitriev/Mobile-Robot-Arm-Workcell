@@ -7,7 +7,6 @@
 
     <!-- Navigation -->
     <string name="nav_control">Control</string>
-    <string name="nav_camera">Camera</string>
     <string name="nav_settings">Settings</string>
 
     <!-- Joints -->
