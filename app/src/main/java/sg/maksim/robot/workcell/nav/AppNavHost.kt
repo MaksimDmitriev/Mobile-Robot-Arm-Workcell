@@ -11,6 +11,8 @@ import sg.maksim.robot.workcell.ui.view.main.screens.CameraScreen
 import sg.maksim.robot.workcell.ui.view.main.screens.ControlScreen
 import sg.maksim.robot.workcell.ui.view.main.screens.SettingsScreen
 
+private const val TAG = "AppNavHost"
+
 @Composable
 fun AppNavHost(route: NavRoutes) {
     Box(
@@ -24,15 +26,15 @@ fun AppNavHost(route: NavRoutes) {
         val screenEdgePadding =
             when {
                 isExpanded -> {
-                    AppLog.d("AppNavHost" ,"expanded")
+                    AppLog.d(TAG, "expanded")
                     Dimens.screenEdgePaddingExpanded
                 }
                 windowSizeClass.isWidthAtLeastBreakpoint(Dimens.WIDTH_BREAKPOINT_MEDIUM) -> {
-                    AppLog.d("AppNavHost" ,"medium")
+                    AppLog.d(TAG, "medium")
                     Dimens.screenEdgePaddingMedium
                 }
                 else -> {
-                    AppLog.d("AppNavHost" ,"compact")
+                    AppLog.d(TAG, "compact")
                     Dimens.screenEdgePaddingCompact
                 }
             }

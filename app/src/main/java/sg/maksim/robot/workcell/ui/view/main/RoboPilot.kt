@@ -33,7 +33,9 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.launch
+import sg.maksim.robot.workcell.AppLog
 import sg.maksim.robot.workcell.R
+import sg.maksim.robot.workcell.TAG
 import sg.maksim.robot.workcell.nav.AppNavHost
 import sg.maksim.robot.workcell.nav.NavRoutes
 import sg.maksim.robot.workcell.ui.base.daggerViewModel
@@ -193,6 +195,7 @@ fun RoboPilotScreenLarge(
             },
             floatingActionButtonPosition = FabPosition.End,
         ) { inner ->
+            AppLog.d(TAG, "inner paddings: $inner")
             Box(
                 Modifier
                     .padding(inner)
