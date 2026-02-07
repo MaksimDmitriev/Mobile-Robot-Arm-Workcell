@@ -46,13 +46,15 @@ import java.util.Locale
  * Based on
  * https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes
  */
+private const val MEDIUM_SCREEN_MIN_WIDTH = 600
+
 @Composable
 fun RoboPilot() {
     val snackbarHostState = remember { mutableStateOf(SnackbarHostState()) }
     val route = remember { mutableStateOf(NavRoutes.CONTROL) }
 
     val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
-    if (windowSizeClass.isWidthAtLeastBreakpoint(Dimens.widthBreakpointMedium)) {
+    if (windowSizeClass.isWidthAtLeastBreakpoint(MEDIUM_SCREEN_MIN_WIDTH)) {
         RoboPilotScreenLarge(
             route = route,
             snackbarHostState = snackbarHostState,
