@@ -19,19 +19,23 @@ fun AppNavHost(route: NavRoutes) {
         modifier = Modifier.padding(Dimens.paddingMedium),
     ) {
         val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
-
-        val isExpanded = windowSizeClass.isWidthAtLeastBreakpoint(Dimens.WIDTH_BREAKPOINT_EXPANDED)
+        val isWidthExpanded =
+            windowSizeClass.isWidthAtLeastBreakpoint(Dimens.WIDTH_BREAKPOINT_EXPANDED)
+        val isHeightMedium =
+            windowSizeClass.isHeightAtLeastBreakpoint(Dimens.HEIGHT_BREAKPOINT_MEDIUM)
 
         val screenEdgePadding =
             when {
-                isExpanded -> {
-                    AppLog.d(TAG, "expanded")
+                isWidthExpanded && !isHeightMedium -> {
+                    AppLog.d(TAG, "expanded width, compact height")
                     Dimens.screenEdgePaddingExpanded
                 }
+
                 windowSizeClass.isWidthAtLeastBreakpoint(Dimens.WIDTH_BREAKPOINT_MEDIUM) -> {
                     AppLog.d(TAG, "medium")
                     Dimens.screenEdgePaddingMedium
                 }
+
                 else -> {
                     AppLog.d(TAG, "compact")
                     Dimens.screenEdgePaddingCompact
