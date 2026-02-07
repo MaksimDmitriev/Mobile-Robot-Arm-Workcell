@@ -30,7 +30,19 @@ private const val DEBUG = "debug"
 
 @Composable
 fun SettingsScreen() {
+    SettingsContent()
+}
+
+/**
+ * Reusable settings UI that can be shown as a full screen (SingleColumn)
+ * or as a side panel (TwoColumns).
+ */
+@Composable
+fun SettingsContent(
+    modifier: Modifier = Modifier,
+) {
     Column(
+        modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium),
     ) {
         SystemCard()
