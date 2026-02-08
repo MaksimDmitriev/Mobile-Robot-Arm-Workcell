@@ -2,6 +2,7 @@ package sg.maksim.robot.workcell.ui.view.main
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -65,6 +66,7 @@ fun RoboPilot() {
                 route = route,
                 snackbarHostState = snackbarHostState,
             )
+
         ScreenDisplayArea.TWO_COLUMNS ->
             RoboPilotScreenTwoColumns(
                 route = route,
@@ -190,65 +192,74 @@ fun RoboPilotScreenTwoColumns(
         },
         floatingActionButtonPosition = FabPosition.End,
     ) { inner ->
+        RoboPilotScreenTwoColumnsContent(inner, route)
+    }
+}
+
+@Composable
+private fun RoboPilotScreenTwoColumnsContent(
+    inner: PaddingValues,
+    route: MutableState<NavRoutes>
+) {
+    Row(
+        modifier =
+            Modifier
+                .padding(inner)
+                .fillMaxSize(),
+    ) {
+        // Left: navigation + main content
         Row(
             modifier =
                 Modifier
-                    .padding(inner)
-                    .fillMaxSize(),
+                    .weight(0.65f)
+                    .fillMaxHeight(),
         ) {
-            // Left: navigation + main content
-            Row(
-                modifier =
-                    Modifier
-                        .weight(0.65f)
-                        .fillMaxHeight(),
+            NavigationRail(
+                header = {
+                    Column(Modifier.padding(Dimens.paddingMedium)) {
+                        Text(
+                            stringResource(R.string.robo_pilot_rail_header),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                    }
+                },
             ) {
-                NavigationRail(
-                    header = {
-                        Column(Modifier.padding(Dimens.paddingMedium)) {
-                            Text(
-                                stringResource(R.string.robo_pilot_rail_header),
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                        }
-                    },
-                ) {
-                    NavigationRailContent(
-                        route = route,
-                        items = navItemsFor(ScreenDisplayArea.TWO_COLUMNS),
-                    )
-                }
-
-                VerticalDivider()
-
-                Box(
-                    modifier =
-                        Modifier
-                            .padding(Dimens.paddingMedium)
-                            .fillMaxSize(),
-                ) {
-                    AppNavHost(route = route.value)
-                }
+                NavigationRailContent(
+                    route = route,
+                    items = navItemsFor(ScreenDisplayArea.TWO_COLUMNS),
+                )
             }
 
             VerticalDivider()
 
-            // Right: always-visible settings panel (no Settings nav item in TwoColumns)
             Box(
                 modifier =
                     Modifier
-                        .weight(0.35f)
-                        .fillMaxHeight()
-                        .padding(Dimens.paddingMedium),
+                        .padding(Dimens.paddingMedium)
+                        .fillMaxSize(),
             ) {
-                SettingsContent()
+                AppNavHost(route = route.value)
             }
+        }
+
+        VerticalDivider()
+
+        // Right: always-visible settings panel (no Settings nav item in TwoColumns)
+        Box(
+            modifier =
+                Modifier
+                    .weight(0.35f)
+                    .fillMaxHeight()
+                    .padding(Dimens.paddingMedium),
+        ) {
+            SettingsContent()
         }
     }
 }
 
 @Composable
-private fun getStopLabel(): String = stringResource(R.string.emergency_stop_button_label).uppercase(Locale.getDefault())
+private fun getStopLabel(): String =
+    stringResource(R.string.emergency_stop_button_label).uppercase(Locale.getDefault())
 
 @Composable
 private fun NavigationRailContent(
