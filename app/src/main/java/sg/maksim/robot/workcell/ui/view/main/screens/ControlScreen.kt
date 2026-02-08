@@ -41,51 +41,7 @@ private const val JOINT_ID_J4 = "J4"
 private val JOINT_BUTTON_SIZE = 72.dp
 
 @Composable
-fun ManualControlScreen() {
-    ControlScreen(desiredMode = OperationMode.MANUAL) {
-        Column(verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium)) {
-            JointControlsSection {
-                JointControlRow(
-                    jointId = JOINT_ID_J1,
-                    jointNameRes = R.string.joint_base,
-                    onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J1 decrease") },
-                    onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J1 increase") },
-                )
-                JointControlRow(
-                    jointId = JOINT_ID_J2,
-                    jointNameRes = R.string.joint_shoulder,
-                    onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J2 decrease") },
-                    onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J2 increase") },
-                )
-                JointControlRow(
-                    jointId = JOINT_ID_J3,
-                    jointNameRes = R.string.joint_elbow,
-                    onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J3 decrease") },
-                    onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J3 increase") },
-                )
-                JointControlRow(
-                    jointId = JOINT_ID_J4,
-                    jointNameRes = R.string.joint_wrist_1,
-                    onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J4 decrease") },
-                    onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J4 increase") },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun AutoControlScreen() {
-    ControlScreen(desiredMode = OperationMode.AUTO) {
-        Text(text = "auto")
-    }
-}
-
-@Composable
-private fun ControlScreen(
-    desiredMode: OperationMode,
-    content: @Composable () -> Unit,
-) {
+fun ControlScreen(desiredMode: OperationMode) {
     val viewModel: RoboPilotViewModel = daggerViewModel()
     val uiState by viewModel.ui.collectAsState()
     val selectedMode = uiState.selectedMode
@@ -97,7 +53,47 @@ private fun ControlScreen(
         }
     }
 
-    content()
+    when (desiredMode) {
+        OperationMode.MANUAL -> ManualControlScreen()
+        OperationMode.AUTO -> AutoControlScreen()
+    }
+}
+
+@Composable
+private fun AutoControlScreen() {
+    Text(text = "auto")
+}
+
+@Composable
+private fun ManualControlScreen() {
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium)) {
+        JointControlsSection {
+            JointControlRow(
+                jointId = JOINT_ID_J1,
+                jointNameRes = R.string.joint_base,
+                onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J1 decrease") },
+                onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J1 increase") },
+            )
+            JointControlRow(
+                jointId = JOINT_ID_J2,
+                jointNameRes = R.string.joint_shoulder,
+                onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J2 decrease") },
+                onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J2 increase") },
+            )
+            JointControlRow(
+                jointId = JOINT_ID_J3,
+                jointNameRes = R.string.joint_elbow,
+                onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J3 decrease") },
+                onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J3 increase") },
+            )
+            JointControlRow(
+                jointId = JOINT_ID_J4,
+                jointNameRes = R.string.joint_wrist_1,
+                onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J4 decrease") },
+                onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J4 increase") },
+            )
+        }
+    }
 }
 
 @Composable

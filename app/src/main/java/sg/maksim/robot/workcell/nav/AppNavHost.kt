@@ -1,15 +1,15 @@
 package sg.maksim.robot.workcell.nav
 
 import androidx.compose.runtime.Composable
-import sg.maksim.robot.workcell.ui.view.main.screens.AutoControlScreen
-import sg.maksim.robot.workcell.ui.view.main.screens.ManualControlScreen
+import sg.maksim.robot.workcell.domain.OperationMode
+import sg.maksim.robot.workcell.ui.view.main.screens.ControlScreen
 import sg.maksim.robot.workcell.ui.view.main.screens.SettingsScreen
 
 @Composable
 fun AppNavHost(route: NavRoutes) {
     when (route) {
-        NavRoutes.MANUAL_CONTROL -> ManualControlScreen()
-        NavRoutes.AUTO_CONTROL -> AutoControlScreen()
+        NavRoutes.MANUAL_CONTROL -> ControlScreen(desiredMode = OperationMode.MANUAL)
+        NavRoutes.AUTO_CONTROL -> ControlScreen(desiredMode = OperationMode.AUTO)
         NavRoutes.SETTINGS -> SettingsScreen()
     }
 }
