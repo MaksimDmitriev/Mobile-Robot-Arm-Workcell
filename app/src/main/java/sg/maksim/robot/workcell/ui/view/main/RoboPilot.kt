@@ -47,8 +47,8 @@ import sg.maksim.robot.workcell.ui.view.main.components.EmergencyStopFab
 import sg.maksim.robot.workcell.ui.view.main.screens.SettingsContent
 import java.util.Locale
 
-private const val TWO_COLUMNS_MAIN_CONTENT_WEIGHT = 0.65f
-private const val TWO_COLUMNS_SETTINGS_WEIGHT = 0.35f
+private const val TWO_COLUMNS_MAIN_CONTENT_WEIGHT = 0.54f
+private const val TWO_COLUMNS_SETTINGS_WEIGHT = 0.46f
 
 @Composable
 fun RoboPilot() {
