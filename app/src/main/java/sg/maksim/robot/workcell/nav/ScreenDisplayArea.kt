@@ -22,17 +22,24 @@ enum class ScreenDisplayArea {
 @Composable
 fun rememberScreenDisplayArea(): ScreenDisplayArea {
     val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
-
     return remember(windowSizeClass) {
-        if (
-            windowSizeClass.isWidthAtLeastBreakpoint(Dimens.WIDTH_BREAKPOINT_EXPANDED) &&
-                !windowSizeClass.isHeightAtLeastBreakpoint(Dimens.HEIGHT_BREAKPOINT_MEDIUM)
-        ) {
-            AppLog.d("ScreenDisplayArea", "SINGLE_COLUMN")
-            ScreenDisplayArea.SINGLE_COLUMN
-        } else {
-            AppLog.d("ScreenDisplayArea", "TWO_COLUMNS")
-            ScreenDisplayArea.TWO_COLUMNS
+        val isWidthExpanded =
+            windowSizeClass.isWidthAtLeastBreakpoint(Dimens.WIDTH_BREAKPOINT_EXPANDED)
+        val isHeightMedium =
+            windowSizeClass.isHeightAtLeastBreakpoint(Dimens.HEIGHT_BREAKPOINT_MEDIUM)
+
+        when {
+            isWidthExpanded && !isHeightMedium -> {
+                ScreenDisplayArea.SINGLE_COLUMN
+            }
+
+            windowSizeClass.isWidthAtLeastBreakpoint(Dimens.WIDTH_BREAKPOINT_MEDIUM) -> {
+                ScreenDisplayArea.TWO_COLUMNS
+            }
+
+            else -> {
+                ScreenDisplayArea.SINGLE_COLUMN
+            }
         }
     }
 }
