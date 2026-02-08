@@ -38,9 +38,7 @@ fun SettingsScreen() {
  * or as a side panel (TwoColumns).
  */
 @Composable
-fun SettingsContent(
-    modifier: Modifier = Modifier,
-) {
+fun SettingsContent(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium),

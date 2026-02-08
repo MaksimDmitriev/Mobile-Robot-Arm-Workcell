@@ -7,7 +7,7 @@ import sg.maksim.robot.workcell.ui.theme.Dimens
 
 enum class ScreenDisplayArea {
     SINGLE_COLUMN,
-    TWO_COLUMNS
+    TWO_COLUMNS,
 }
 
 /**

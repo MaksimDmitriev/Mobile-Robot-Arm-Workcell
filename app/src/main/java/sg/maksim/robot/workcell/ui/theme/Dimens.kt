@@ -3,7 +3,6 @@ package sg.maksim.robot.workcell.ui.theme
 import androidx.compose.ui.unit.dp
 
 object Dimens {
-
     const val WIDTH_BREAKPOINT_MEDIUM = 600
     const val HEIGHT_BREAKPOINT_MEDIUM = 480
     const val WIDTH_BREAKPOINT_EXPANDED = 840

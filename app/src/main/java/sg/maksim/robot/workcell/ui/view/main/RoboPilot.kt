@@ -47,6 +47,9 @@ import sg.maksim.robot.workcell.ui.view.main.components.EmergencyStopFab
 import sg.maksim.robot.workcell.ui.view.main.screens.SettingsContent
 import java.util.Locale
 
+private const val TWO_COLUMNS_MAIN_CONTENT_WEIGHT = 0.65f
+private const val TWO_COLUMNS_SETTINGS_WEIGHT = 0.35f
+
 @Composable
 fun RoboPilot() {
     val snackbarHostState = remember { mutableStateOf(SnackbarHostState()) }
@@ -199,7 +202,7 @@ fun RoboPilotScreenTwoColumns(
 @Composable
 private fun RoboPilotScreenTwoColumnsContent(
     inner: PaddingValues,
-    route: MutableState<NavRoutes>
+    route: MutableState<NavRoutes>,
 ) {
     Row(
         modifier =
@@ -211,7 +214,7 @@ private fun RoboPilotScreenTwoColumnsContent(
         Row(
             modifier =
                 Modifier
-                    .weight(0.65f)
+                    .weight(TWO_COLUMNS_MAIN_CONTENT_WEIGHT)
                     .fillMaxHeight(),
         ) {
             NavigationRail(
@@ -248,7 +251,7 @@ private fun RoboPilotScreenTwoColumnsContent(
         Box(
             modifier =
                 Modifier
-                    .weight(0.35f)
+                    .weight(TWO_COLUMNS_SETTINGS_WEIGHT)
                     .fillMaxHeight()
                     .padding(Dimens.paddingMedium),
         ) {
@@ -258,8 +261,7 @@ private fun RoboPilotScreenTwoColumnsContent(
 }
 
 @Composable
-private fun getStopLabel(): String =
-    stringResource(R.string.emergency_stop_button_label).uppercase(Locale.getDefault())
+private fun getStopLabel(): String = stringResource(R.string.emergency_stop_button_label).uppercase(Locale.getDefault())
 
 @Composable
 private fun NavigationRailContent(
