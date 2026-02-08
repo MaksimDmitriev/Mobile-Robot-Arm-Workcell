@@ -210,11 +210,11 @@ private fun RoboPilotScreenTwoColumnsContent(
                 .padding(inner)
                 .fillMaxSize(),
     ) {
-        // Left: navigation + main content
+        // Left: RoboPilot rail + settings panel
         Row(
             modifier =
                 Modifier
-                    .weight(TWO_COLUMNS_MAIN_CONTENT_WEIGHT)
+                    .weight(TWO_COLUMNS_SETTINGS_WEIGHT)
                     .fillMaxHeight(),
         ) {
             NavigationRail(
@@ -241,21 +241,21 @@ private fun RoboPilotScreenTwoColumnsContent(
                         .padding(Dimens.paddingMedium)
                         .fillMaxSize(),
             ) {
-                AppNavHost(route = route.value)
+                SettingsContent()
             }
         }
 
         VerticalDivider()
 
-        // Right: always-visible settings panel (no Settings nav item in TwoColumns)
+        // Right: main content
         Box(
             modifier =
                 Modifier
-                    .weight(TWO_COLUMNS_SETTINGS_WEIGHT)
+                    .weight(TWO_COLUMNS_MAIN_CONTENT_WEIGHT)
                     .fillMaxHeight()
                     .padding(Dimens.paddingMedium),
         ) {
-            SettingsContent()
+            AppNavHost(route = route.value)
         }
     }
 }
