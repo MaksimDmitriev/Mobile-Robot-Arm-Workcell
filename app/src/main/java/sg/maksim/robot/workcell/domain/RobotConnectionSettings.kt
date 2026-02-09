@@ -8,4 +8,3 @@ data class RobotConnectionSettings(
         val DEFAULT = RobotConnectionSettings(ipAddress = "192.168.1.100", port = 30002)
     }
 }
-

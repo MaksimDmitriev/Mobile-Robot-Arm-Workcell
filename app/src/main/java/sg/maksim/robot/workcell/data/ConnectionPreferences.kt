@@ -39,4 +39,3 @@ class ConnectionPreferences
             val PORT_KEY = intPreferencesKey(PORT_KEY_NAME)
         }
     }
-

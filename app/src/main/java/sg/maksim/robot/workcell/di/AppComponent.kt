@@ -7,7 +7,14 @@ import dagger.Component
 import javax.inject.Singleton
 
 @Singleton
-@Component(modules = [NetworkModule::class, PreferencesModule::class, ViewModelModule::class])
+@Component(
+    modules = [
+        NetworkModule::class,
+        PreferencesModule::class,
+        ValidationModule::class,
+        ViewModelModule::class,
+    ],
+)
 interface AppComponent {
     fun viewModelFactory(): ViewModelProvider.Factory
 

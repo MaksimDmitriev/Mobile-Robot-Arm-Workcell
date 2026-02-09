@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Wifi
@@ -33,7 +34,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.foundation.text.KeyboardOptions
 import sg.maksim.robot.workcell.BuildConfig
 import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.domain.RobotConnectionSettings
@@ -74,6 +74,8 @@ fun SettingsContent(modifier: Modifier = Modifier) {
         ConnectionCard(
             initialSettings = uiState.connection,
             onConnect = viewModel::setConnectionSettings,
+            isValidIpAddress = viewModel::isValidIpAddress,
+            parsePort = viewModel::parsePort,
         )
         SystemCard()
     }
@@ -83,22 +85,42 @@ fun SettingsContent(modifier: Modifier = Modifier) {
 private fun ConnectionCard(
     initialSettings: RobotConnectionSettings,
     onConnect: (RobotConnectionSettings) -> Unit,
+    isValidIpAddress: (String) -> Boolean,
+    parsePort: (String) -> Int?,
     modifier: Modifier = Modifier,
 ) {
-    var ipAddress by rememberSaveable(initialSettings.ipAddress) { mutableStateOf(initialSettings.ipAddress) }
-    var portText by rememberSaveable(initialSettings.port.toString()) { mutableStateOf(initialSettings.port.toString()) }
+    var ipAddress by rememberSaveable(initialSettings.ipAddress) {
+        mutableStateOf(initialSettings.ipAddress)
+    }
+    var portText by rememberSaveable(initialSettings.port.toString()) {
+        mutableStateOf(initialSettings.port.toString())
+    }
     var showErrors by rememberSaveable { mutableStateOf(false) }
 
     val trimmedIp = remember(ipAddress) { ipAddress.trim() }
     val trimmedPort = remember(portText) { portText.trim() }
 
-    val isIpValid = isValidIpv4(trimmedIp)
+    val isIpValid = isValidIpAddress(trimmedIp)
     val parsedPort = parsePort(trimmedPort)
     val isPortValid = parsedPort != null
 
     val canConnect = isIpValid && isPortValid
     val ipIsError = showErrors && !isIpValid
     val portIsError = showErrors && !isPortValid
+    val onConnectClick = onConnectClick@{
+        showErrors = true
+        val port = parsedPort ?: return@onConnectClick
+        if (!isIpValid) return@onConnectClick
+        onConnect(RobotConnectionSettings(ipAddress = trimmedIp, port = port))
+    }
+    val formState =
+        ConnectionFormState(
+            ipAddress = ipAddress,
+            portText = portText,
+            ipIsError = ipIsError,
+            portIsError = portIsError,
+            canConnect = canConnect,
+        )
 
     SettingsCard(
         modifier = modifier,
@@ -106,65 +128,119 @@ private fun ConnectionCard(
             stringResource(R.string.settings_connection_section_title)
                 .uppercase(Locale.getDefault()),
         content = {
-            OutlinedTextField(
-                value = ipAddress,
-                onValueChange = { ipAddress = it },
-                label = { Text(stringResource(R.string.settings_robot_ip_address_label)) },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                isError = ipIsError,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                supportingText = {
-                    if (ipIsError) {
-                        Text(stringResource(R.string.settings_ip_address_error_invalid))
-                    }
-                },
+            ConnectionCardForm(
+                state = formState,
+                onIpAddressChange = { ipAddress = it },
+                onPortTextChange = { portText = it },
+                onConnectClick = onConnectClick,
             )
+        },
+    )
+}
 
-            Spacer(modifier = Modifier.height(Dimens.paddingMedium))
+private data class ConnectionFormState(
+    val ipAddress: String,
+    val portText: String,
+    val ipIsError: Boolean,
+    val portIsError: Boolean,
+    val canConnect: Boolean,
+)
 
-            OutlinedTextField(
-                value = portText,
-                onValueChange = { portText = it },
-                label = { Text(stringResource(R.string.settings_robot_port_label)) },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                isError = portIsError,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                supportingText = {
-                    if (portIsError) {
-                        Text(stringResource(R.string.settings_port_error_invalid))
-                    }
-                },
-            )
+@Composable
+private fun ConnectionCardForm(
+    state: ConnectionFormState,
+    onIpAddressChange: (String) -> Unit,
+    onPortTextChange: (String) -> Unit,
+    onConnectClick: () -> Unit,
+) {
+    ConnectionIpAddressField(
+        value = state.ipAddress,
+        onValueChange = onIpAddressChange,
+        isError = state.ipIsError,
+    )
 
-            Spacer(modifier = Modifier.height(Dimens.paddingMedium))
+    Spacer(modifier = Modifier.height(Dimens.paddingMedium))
 
-            Button(
-                onClick = {
-                    showErrors = true
-                    val port = parsedPort ?: return@Button
-                    if (!isIpValid) return@Button
-                    onConnect(RobotConnectionSettings(ipAddress = trimmedIp, port = port))
-                },
-                enabled = canConnect,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.paddingSmall)) {
-                    Icon(
-                        imageVector = Icons.Outlined.Wifi,
-                        contentDescription =
-                            stringResource(R.string.settings_connect_button_content_description),
-                    )
-                    Text(
-                        text = stringResource(R.string.settings_connect_button_label),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+    ConnectionPortField(
+        value = state.portText,
+        onValueChange = onPortTextChange,
+        isError = state.portIsError,
+    )
+
+    Spacer(modifier = Modifier.height(Dimens.paddingMedium))
+
+    ConnectionConnectButton(
+        enabled = state.canConnect,
+        onClick = onConnectClick,
+    )
+}
+
+@Composable
+private fun ConnectionIpAddressField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    isError: Boolean,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(stringResource(R.string.settings_robot_ip_address_label)) },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        isError = isError,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        supportingText = {
+            if (isError) {
+                Text(stringResource(R.string.settings_ip_address_error_invalid))
             }
         },
     )
+}
+
+@Composable
+private fun ConnectionPortField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    isError: Boolean,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(stringResource(R.string.settings_robot_port_label)) },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        isError = isError,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        supportingText = {
+            if (isError) {
+                Text(stringResource(R.string.settings_port_error_invalid))
+            }
+        },
+    )
+}
+
+@Composable
+private fun ConnectionConnectButton(
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.paddingSmall)) {
+            Icon(
+                imageVector = Icons.Outlined.Wifi,
+                contentDescription = stringResource(R.string.settings_connect_button_content_description),
+            )
+            Text(
+                text = stringResource(R.string.settings_connect_button_label),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
 }
 
 @Composable
@@ -198,22 +274,6 @@ fun SystemCard() {
             )
         },
     )
-}
-
-private fun isValidIpv4(ip: String): Boolean {
-    val parts = ip.split('.')
-    if (parts.size != 4) return false
-    return parts.all { part ->
-        if (part.isEmpty()) return@all false
-        if (part.length > 1 && part.startsWith('0')) return@all false
-        val n = part.toIntOrNull() ?: return@all false
-        n in 0..255
-    }
-}
-
-private fun parsePort(portText: String): Int? {
-    val port = portText.toIntOrNull() ?: return null
-    return port.takeIf { it in 1..65535 }
 }
 
 @Composable

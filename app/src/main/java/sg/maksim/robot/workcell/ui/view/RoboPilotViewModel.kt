@@ -12,6 +12,7 @@ import sg.maksim.robot.workcell.domain.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.RobotRepository
 import sg.maksim.robot.workcell.domain.RobotState
 import sg.maksim.robot.workcell.domain.TaskPreset
+import sg.maksim.robot.workcell.domain.validation.ConnectionSettingsValidator
 import javax.inject.Inject
 
 data class RoboPilotUiState(
@@ -25,6 +26,7 @@ class RoboPilotViewModel
     @Inject
     constructor(
         private val repo: RobotRepository,
+        private val connectionSettingsValidator: ConnectionSettingsValidator,
     ) : ViewModel() {
         private val _ui = MutableStateFlow(RoboPilotUiState())
         val ui: StateFlow<RoboPilotUiState> = _ui.asStateFlow()
@@ -64,4 +66,8 @@ class RoboPilotViewModel
                 repo.setConnectionSettings(settings)
             }
         }
+
+        fun isValidIpAddress(ipAddress: String): Boolean = connectionSettingsValidator.isValidIpv4(ipAddress)
+
+        fun parsePort(portText: String): Int? = connectionSettingsValidator.parsePort(portText)
     }
