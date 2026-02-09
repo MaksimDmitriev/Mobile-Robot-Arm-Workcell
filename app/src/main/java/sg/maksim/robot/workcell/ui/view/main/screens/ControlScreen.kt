@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -31,11 +32,6 @@ import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
 
 private const val TAG = "ControlScreen"
-private const val MODE_BUTTON_WEIGHT = 1f
-
-// Lower alpha reads more "tool-like" and keeps cyan reserved for truly active states.
-private const val SELECTED_BACKGROUND_ALPHA = 0.12f
-private const val SUPPORTING_TEXT_ALPHA = 0.7f
 
 private const val JOINT_ID_J1 = "J1"
 private const val JOINT_ID_J2 = "J2"
@@ -45,17 +41,32 @@ private const val JOINT_ID_J4 = "J4"
 private val JOINT_BUTTON_SIZE = 72.dp
 
 @Composable
-fun ControlScreen() {
+fun ControlScreen(desiredMode: OperationMode) {
     val viewModel: RoboPilotViewModel = daggerViewModel()
     val uiState by viewModel.ui.collectAsState()
     val selectedMode = uiState.selectedMode
 
-    Column(verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium)) {
-        OperationModeSelector(
-            selectedMode = selectedMode,
-            onModeChange = { mode -> viewModel.setMode(mode) },
-        )
+    // Keep the repository / VM mode aligned with the selected destination.
+    LaunchedEffect(desiredMode, selectedMode) {
+        if (selectedMode != desiredMode) {
+            viewModel.setMode(desiredMode)
+        }
+    }
 
+    when (desiredMode) {
+        OperationMode.MANUAL -> ManualControlScreen()
+        OperationMode.AUTO -> AutoControlScreen()
+    }
+}
+
+@Composable
+private fun AutoControlScreen() {
+    Text(text = "auto")
+}
+
+@Composable
+private fun ManualControlScreen() {
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium)) {
         JointControlsSection {
             JointControlRow(
                 jointId = JOINT_ID_J1,
@@ -172,86 +183,6 @@ private fun JointStepButton(
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-    }
-}
-
-@Composable
-fun OperationModeSelector(
-    modifier: Modifier = Modifier,
-    selectedMode: OperationMode,
-    onModeChange: (OperationMode) -> Unit,
-) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.paddingSmall),
-    ) {
-        OperationMode.entries.forEach { mode ->
-            ModeButton(
-                mode = mode,
-                isSelected = selectedMode == mode,
-                onClick = { onModeChange(mode) },
-                modifier = Modifier.weight(MODE_BUTTON_WEIGHT),
-            )
-        }
-    }
-}
-
-@Composable
-private fun ModeButton(
-    mode: OperationMode,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val backgroundColor =
-        if (isSelected) {
-            MaterialTheme.colorScheme.primary.copy(alpha = SELECTED_BACKGROUND_ALPHA)
-        } else {
-            MaterialTheme.colorScheme.surfaceVariant
-        }
-
-    val borderColor =
-        if (isSelected) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.outlineVariant
-        }
-
-    val contentColor =
-        if (isSelected) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        }
-
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
-        color = backgroundColor,
-        border = BorderStroke(Dimens.borderThin, borderColor),
-    ) {
-        Column(
-            // Keep touch targets comfortable while staying on the 8dp grid.
-            modifier =
-                Modifier.padding(
-                    vertical = Dimens.paddingSmall,
-                    horizontal = Dimens.paddingMedium,
-                ),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = stringResource(mode.label),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = contentColor,
-            )
-            Text(
-                text = stringResource(mode.description),
-                style = MaterialTheme.typography.labelSmall,
-                color = contentColor.copy(alpha = SUPPORTING_TEXT_ALPHA),
             )
         }
     }

@@ -1,7 +1,7 @@
 package sg.maksim.robot.workcell.nav
 
 enum class NavRoutes {
-    CONTROL,
+    MANUAL_CONTROL,
+    AUTO_CONTROL,
     SETTINGS,
-    CAMERA,
 }

@@ -2,7 +2,9 @@ package sg.maksim.robot.workcell.ui.view.main
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -22,8 +24,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.VerticalDivider
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,39 +38,48 @@ import kotlinx.coroutines.launch
 import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.nav.AppNavHost
 import sg.maksim.robot.workcell.nav.NavRoutes
+import sg.maksim.robot.workcell.nav.ScreenDisplayArea
+import sg.maksim.robot.workcell.nav.rememberScreenDisplayArea
 import sg.maksim.robot.workcell.ui.base.daggerViewModel
 import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
 import sg.maksim.robot.workcell.ui.view.main.components.EmergencyStopFab
+import sg.maksim.robot.workcell.ui.view.main.screens.SettingsContent
 import java.util.Locale
 
-/**
- * Based on
- * https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes
- */
-private const val MEDIUM_SCREEN_MIN_WIDTH = 600
+private const val TWO_COLUMNS_MAIN_CONTENT_WEIGHT = 0.54f
+private const val TWO_COLUMNS_SETTINGS_WEIGHT = 0.46f
 
 @Composable
 fun RoboPilot() {
     val snackbarHostState = remember { mutableStateOf(SnackbarHostState()) }
-    val route = remember { mutableStateOf(NavRoutes.CONTROL) }
+    val route = remember { mutableStateOf(NavRoutes.MANUAL_CONTROL) }
+    val displayArea = rememberScreenDisplayArea()
 
-    val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
-    if (windowSizeClass.isWidthAtLeastBreakpoint(MEDIUM_SCREEN_MIN_WIDTH)) {
-        RoboPilotScreenLarge(
-            route = route,
-            snackbarHostState = snackbarHostState,
-        )
-    } else {
-        RoboPilotScreenCompact(
-            route = route,
-            snackbarHostState = snackbarHostState,
-        )
+    // If we switch into a two-column layout, Settings becomes a side panel (not a route).
+    LaunchedEffect(displayArea) {
+        if (displayArea == ScreenDisplayArea.TWO_COLUMNS && route.value == NavRoutes.SETTINGS) {
+            route.value = NavRoutes.MANUAL_CONTROL
+        }
+    }
+
+    when (displayArea) {
+        ScreenDisplayArea.SINGLE_COLUMN ->
+            RoboPilotScreenSingleColumn(
+                route = route,
+                snackbarHostState = snackbarHostState,
+            )
+
+        ScreenDisplayArea.TWO_COLUMNS ->
+            RoboPilotScreenTwoColumns(
+                route = route,
+                snackbarHostState = snackbarHostState,
+            )
     }
 }
 
 @Composable
-fun RoboPilotScreenCompact(
+fun RoboPilotScreenSingleColumn(
     route: MutableState<NavRoutes>,
     snackbarHostState: MutableState<SnackbarHostState>,
 ) {
@@ -107,12 +118,16 @@ fun RoboPilotScreenCompact(
         },
         floatingActionButtonPosition = FabPosition.End,
         bottomBar = {
-            RoboPilotScreenCompactBottomBar(route)
+            RoboPilotScreenBottomBar(
+                route = route,
+                items = navItemsFor(ScreenDisplayArea.SINGLE_COLUMN),
+            )
         },
     ) { inner ->
         Box(
             Modifier
                 .padding(inner)
+                .padding(Dimens.paddingMedium)
                 .fillMaxSize(),
         ) {
             AppNavHost(route = route.value)
@@ -121,9 +136,12 @@ fun RoboPilotScreenCompact(
 }
 
 @Composable
-private fun RoboPilotScreenCompactBottomBar(route: MutableState<NavRoutes>) {
+private fun RoboPilotScreenBottomBar(
+    route: MutableState<NavRoutes>,
+    items: List<NavItem>,
+) {
     NavigationBar {
-        navItems.forEach { item ->
+        items.forEach { item ->
             val selected = route.value == item.route
             NavigationBarItem(
                 selected = selected,
@@ -148,58 +166,96 @@ private fun RoboPilotScreenCompactBottomBar(route: MutableState<NavRoutes>) {
 }
 
 @Composable
-fun RoboPilotScreenLarge(
+fun RoboPilotScreenTwoColumns(
     route: MutableState<NavRoutes>,
     snackbarHostState: MutableState<SnackbarHostState>,
 ) {
     val viewModel: RoboPilotViewModel = daggerViewModel()
 
-    Row(Modifier.fillMaxSize()) {
-        NavigationRail(
-            header = {
-                Column(Modifier.padding(Dimens.paddingMedium)) {
-                    Text(
-                        stringResource(R.string.robo_pilot_rail_header),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                }
-            },
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState.value) },
+        floatingActionButton = {
+            val scope = rememberCoroutineScope()
+            val haptics = LocalHapticFeedback.current
+            val stopLabel = getStopLabel()
+            val stopContentDescription =
+                stringResource(R.string.emergency_stop_button_content_description)
+            val snackbarMessage = stringResource(R.string.emergency_stop_triggered_snackbar)
+            EmergencyStopFab(
+                label = stopLabel,
+                contentDescription = stopContentDescription,
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    viewModel.emergencyStop()
+                    scope.launch {
+                        snackbarHostState.value.showSnackbar(snackbarMessage)
+                    }
+                },
+            )
+        },
+        floatingActionButtonPosition = FabPosition.End,
+    ) { inner ->
+        RoboPilotScreenTwoColumnsContent(inner, route)
+    }
+}
+
+@Composable
+private fun RoboPilotScreenTwoColumnsContent(
+    inner: PaddingValues,
+    route: MutableState<NavRoutes>,
+) {
+    Row(
+        modifier =
+            Modifier
+                .padding(inner)
+                .fillMaxSize(),
+    ) {
+        // Left: RoboPilot rail + settings panel
+        Row(
+            modifier =
+                Modifier
+                    .weight(TWO_COLUMNS_SETTINGS_WEIGHT)
+                    .fillMaxHeight(),
         ) {
-            NavigationRailContent(route)
+            NavigationRail(
+                header = {
+                    Column(Modifier.padding(Dimens.paddingMedium)) {
+                        Text(
+                            stringResource(R.string.robo_pilot_rail_header),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                    }
+                },
+            ) {
+                NavigationRailContent(
+                    route = route,
+                    items = navItemsFor(ScreenDisplayArea.TWO_COLUMNS),
+                )
+            }
+
+            VerticalDivider()
+
+            Box(
+                modifier =
+                    Modifier
+                        .padding(Dimens.paddingMedium)
+                        .fillMaxSize(),
+            ) {
+                SettingsContent()
+            }
         }
 
         VerticalDivider()
 
-        Scaffold(
-            snackbarHost = { SnackbarHost(snackbarHostState.value) },
-            floatingActionButton = {
-                val scope = rememberCoroutineScope()
-                val haptics = LocalHapticFeedback.current
-                val stopLabel = getStopLabel()
-                val stopContentDescription =
-                    stringResource(R.string.emergency_stop_button_content_description)
-                val snackbarMessage = stringResource(R.string.emergency_stop_triggered_snackbar)
-                EmergencyStopFab(
-                    label = stopLabel,
-                    contentDescription = stopContentDescription,
-                    onClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        viewModel.emergencyStop()
-                        scope.launch {
-                            snackbarHostState.value.showSnackbar(snackbarMessage)
-                        }
-                    },
-                )
-            },
-            floatingActionButtonPosition = FabPosition.End,
-        ) { inner ->
-            Box(
+        // Right: main content
+        Box(
+            modifier =
                 Modifier
-                    .padding(inner)
-                    .fillMaxSize(),
-            ) {
-                AppNavHost(route = route.value)
-            }
+                    .weight(TWO_COLUMNS_MAIN_CONTENT_WEIGHT)
+                    .fillMaxHeight()
+                    .padding(Dimens.paddingMedium),
+        ) {
+            AppNavHost(route = route.value)
         }
     }
 }
@@ -208,8 +264,11 @@ fun RoboPilotScreenLarge(
 private fun getStopLabel(): String = stringResource(R.string.emergency_stop_button_label).uppercase(Locale.getDefault())
 
 @Composable
-private fun NavigationRailContent(route: MutableState<NavRoutes>) {
-    navItems.forEach { item ->
+private fun NavigationRailContent(
+    route: MutableState<NavRoutes>,
+    items: List<NavItem>,
+) {
+    items.forEach { item ->
         val selected = route.value == item.route
         NavigationRailItem(
             selected = selected,
