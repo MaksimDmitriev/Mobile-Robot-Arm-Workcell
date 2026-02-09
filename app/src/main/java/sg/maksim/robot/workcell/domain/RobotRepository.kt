@@ -11,7 +11,11 @@ interface RobotRepository {
 
     fun observeMode(): Flow<OperationMode>
 
+    fun observeConnectionSettings(): Flow<RobotConnectionSettings>
+
     suspend fun setMode(mode: OperationMode)
+
+    suspend fun setConnectionSettings(settings: RobotConnectionSettings)
 
     /**
      * Immediately stop robot motion (best-effort).
@@ -29,7 +33,12 @@ interface RobotRepository {
 
                 override fun observeMode(): Flow<OperationMode> = flowOf(OperationMode.MANUAL)
 
+                override fun observeConnectionSettings(): Flow<RobotConnectionSettings> =
+                    flowOf(RobotConnectionSettings.DEFAULT)
+
                 override suspend fun setMode(mode: OperationMode) {}
+
+                override suspend fun setConnectionSettings(settings: RobotConnectionSettings) {}
 
                 override suspend fun emergencyStop() {}
             }
