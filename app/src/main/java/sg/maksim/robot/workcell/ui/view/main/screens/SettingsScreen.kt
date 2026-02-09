@@ -30,7 +30,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -77,7 +76,7 @@ fun SettingsContent(modifier: Modifier = Modifier) {
             isValidIpAddress = viewModel::isValidIpAddress,
             parsePort = viewModel::parsePort,
         )
-        SystemCard()
+        AboutCard()
     }
 }
 
@@ -244,9 +243,9 @@ private fun ConnectionConnectButton(
 }
 
 @Composable
-fun SystemCard() {
+fun AboutCard() {
     SettingsCard(
-        title = stringResource(R.string.settings_system_section_title).uppercase(Locale.getDefault()),
+        title = stringResource(R.string.settings_about_section_title).uppercase(Locale.getDefault()),
         content = {
             val appVersion =
                 StringBuilder()
@@ -264,10 +263,7 @@ fun SystemCard() {
                     .toString()
             Text(
                 text = appVersion,
-                style =
-                    MaterialTheme.typography.labelSmall.copy(
-                        fontFamily = FontFamily.Monospace,
-                    ),
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,

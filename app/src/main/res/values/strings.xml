@@ -34,6 +34,6 @@
     <string name="settings_connect_button_content_description">Connect to robot</string>
     <string name="settings_ip_address_error_invalid">Enter a valid IPv4 address (e.g., 192.168.1.100)</string>
     <string name="settings_port_error_invalid">Enter a valid port (1–65535)</string>
-    <string name="settings_system_section_title">System</string>
+    <string name="settings_about_section_title">About</string>
     <string name="settings_app_version">App Version</string>
 </resources>
