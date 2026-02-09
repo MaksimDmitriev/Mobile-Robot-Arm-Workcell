@@ -84,21 +84,38 @@ tasks.withType<Test>().configureEach {
     }
 }
 
-val jacocoClassDirectories =
-    fileTree(
-        mapOf(
-            "dir" to "${layout.buildDirectory}/tmp/kotlin-classes/debug",
-            "includes" to listOf("**/*.class"),
-            "excludes" to
-                listOf(
-                    "**/R.class",
-                    "**/R$*.class",
-                    "**/BuildConfig.*",
-                    "**/Manifest*.*",
-                    "**/*Test*.*",
-                ),
-        ),
+val jacocoExcludes =
+    listOf(
+        "**/R.class",
+        "**/R$*.class",
+        "**/BuildConfig.*",
+        "**/Manifest*.*",
+        "**/*Test*.*",
+        // Exclude UI layer (Compose screens, theme, etc.) from coverage
+        "**/sg/maksim/robot/workcell/ui/**",
+        // Exclude DI wiring and navigation layer from coverage
+        "**/sg/maksim/robot/workcell/di/**",
+        "**/sg/maksim/robot/workcell/nav/**",
     )
+
+// With recent Android Gradle Plugin versions, compiled app bytecode is packaged into jars in
+// `build/intermediates/*_app_classes_jar/.../classes.jar` rather than exposed as .class directories.
+val debugCompileClassesJar =
+    layout.buildDirectory.file(
+        "intermediates/compile_app_classes_jar/debug/bundleDebugClassesToCompileJar/classes.jar",
+    )
+val debugRuntimeClassesJar =
+    layout.buildDirectory.file(
+        "intermediates/runtime_app_classes_jar/debug/bundleDebugClassesToRuntimeJar/classes.jar",
+    )
+
+val jacocoClassDirectories =
+    files(
+            zipTree(debugCompileClassesJar.get().asFile),
+            zipTree(debugRuntimeClassesJar.get().asFile),
+        )
+        .asFileTree
+        .matching { exclude(jacocoExcludes) }
 
 val jacocoSourceDirectories = files("src/main/java", "src/main/kotlin")
 
