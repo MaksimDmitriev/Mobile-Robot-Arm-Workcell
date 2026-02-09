@@ -22,7 +22,6 @@ enum class ScreenDisplayArea {
 fun rememberScreenDisplayArea(): ScreenDisplayArea {
     val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
     return remember(windowSizeClass) {
-
         val isWidthAtLeastExpanded =
             windowSizeClass.isWidthAtLeastBreakpoint(Dimens.WIDTH_BREAKPOINT_EXPANDED)
         val isHeightAtLeastMedium =
