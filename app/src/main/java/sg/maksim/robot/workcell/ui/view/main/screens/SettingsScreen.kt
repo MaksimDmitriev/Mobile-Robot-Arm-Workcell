@@ -90,7 +90,6 @@ private fun ConnectionCard(
     var portText by rememberSaveable(initialSettings.port.toString()) {
         mutableStateOf(initialSettings.port.toString())
     }
-    var showErrors by rememberSaveable { mutableStateOf(false) }
 
     val trimmedIp = remember(ipAddress) { ipAddress.trim() }
     val trimmedPort = remember(portText) { portText.trim() }
@@ -100,10 +99,7 @@ private fun ConnectionCard(
     val isPortValid = parsedPort != null
 
     val canConnect = isIpValid && isPortValid
-    val ipIsError = showErrors && !isIpValid
-    val portIsError = showErrors && !isPortValid
     val onConnectClick = onConnectClick@{
-        showErrors = true
         val port = parsedPort ?: return@onConnectClick
         if (!isIpValid) return@onConnectClick
         onConnect(RobotConnectionSettings(ipAddress = trimmedIp, port = port))
@@ -112,8 +108,6 @@ private fun ConnectionCard(
         ConnectionFormState(
             ipAddress = ipAddress,
             portText = portText,
-            ipIsError = ipIsError,
-            portIsError = portIsError,
             canConnect = canConnect,
         )
 
@@ -136,8 +130,6 @@ private fun ConnectionCard(
 private data class ConnectionFormState(
     val ipAddress: String,
     val portText: String,
-    val ipIsError: Boolean,
-    val portIsError: Boolean,
     val canConnect: Boolean,
 )
 
@@ -151,7 +143,6 @@ private fun ConnectionCardForm(
     ConnectionIpAddressField(
         value = state.ipAddress,
         onValueChange = onIpAddressChange,
-        isError = state.ipIsError,
     )
 
     Spacer(modifier = Modifier.height(Dimens.paddingMedium))
@@ -159,7 +150,6 @@ private fun ConnectionCardForm(
     ConnectionPortField(
         value = state.portText,
         onValueChange = onPortTextChange,
-        isError = state.portIsError,
     )
 
     Spacer(modifier = Modifier.height(Dimens.paddingMedium))
@@ -174,7 +164,6 @@ private fun ConnectionCardForm(
 private fun ConnectionIpAddressField(
     value: String,
     onValueChange: (String) -> Unit,
-    isError: Boolean,
 ) {
     OutlinedTextField(
         value = value,
@@ -182,13 +171,7 @@ private fun ConnectionIpAddressField(
         label = { Text(stringResource(R.string.settings_robot_ip_address_label)) },
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
-        isError = isError,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        supportingText = {
-            if (isError) {
-                Text(stringResource(R.string.settings_ip_address_error_invalid))
-            }
-        },
     )
 }
 
@@ -196,7 +179,6 @@ private fun ConnectionIpAddressField(
 private fun ConnectionPortField(
     value: String,
     onValueChange: (String) -> Unit,
-    isError: Boolean,
 ) {
     OutlinedTextField(
         value = value,
@@ -204,13 +186,7 @@ private fun ConnectionPortField(
         label = { Text(stringResource(R.string.settings_robot_port_label)) },
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
-        isError = isError,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        supportingText = {
-            if (isError) {
-                Text(stringResource(R.string.settings_port_error_invalid))
-            }
-        },
     )
 }
 
