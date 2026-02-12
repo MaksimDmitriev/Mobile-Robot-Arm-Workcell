@@ -2,10 +2,10 @@ package sg.maksim.robot.workcell.di
 
 import dagger.Binds
 import dagger.Module
-import sg.maksim.robot.workcell.data.ConnectionPreferences
-import sg.maksim.robot.workcell.data.ConnectionPreferencesImpl
-import sg.maksim.robot.workcell.data.ModePreferences
-import sg.maksim.robot.workcell.data.ModePreferencesImpl
+import sg.maksim.robot.workcell.data.preferences.ConnectionPreferences
+import sg.maksim.robot.workcell.data.preferences.ConnectionPreferencesImpl
+import sg.maksim.robot.workcell.data.preferences.ModePreferences
+import sg.maksim.robot.workcell.data.preferences.ModePreferencesImpl
 import javax.inject.Singleton
 
 @Module

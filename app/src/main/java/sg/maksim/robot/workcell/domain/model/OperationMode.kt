@@ -1,4 +1,4 @@
-package sg.maksim.robot.workcell.domain
+package sg.maksim.robot.workcell.domain.model
 
 import androidx.annotation.StringRes
 import sg.maksim.robot.workcell.R

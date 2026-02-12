@@ -28,7 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import sg.maksim.robot.workcell.AppLog
 import sg.maksim.robot.workcell.R
-import sg.maksim.robot.workcell.domain.OperationMode
+import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.ui.base.daggerViewModel
 import sg.maksim.robot.workcell.ui.theme.CARD_BORDER_ALPHA
 import sg.maksim.robot.workcell.ui.theme.Dimens

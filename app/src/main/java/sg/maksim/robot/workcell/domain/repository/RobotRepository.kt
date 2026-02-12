@@ -1,9 +1,13 @@
-package sg.maksim.robot.workcell.domain
+package sg.maksim.robot.workcell.domain.repository
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.onStart
+import sg.maksim.robot.workcell.domain.model.OperationMode
+import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
+import sg.maksim.robot.workcell.domain.model.RobotState
+import sg.maksim.robot.workcell.domain.model.TaskPreset
 
 interface RobotRepository {
     fun observeRobotState(): Flow<RobotState>
@@ -34,8 +38,7 @@ interface RobotRepository {
 
                 override fun observeMode(): Flow<OperationMode> = flowOf(OperationMode.MANUAL)
 
-                override fun observeConnectionSettings(): Flow<RobotConnectionSettings> =
-                    flowOf(RobotConnectionSettings.DEFAULT)
+                override fun observeConnectionSettings(): Flow<RobotConnectionSettings> = flowOf(RobotConnectionSettings.DEFAULT)
 
                 override suspend fun setMode(mode: OperationMode) {}
 

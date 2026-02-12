@@ -7,11 +7,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
-import sg.maksim.robot.workcell.domain.OperationMode
-import sg.maksim.robot.workcell.domain.RobotConnectionSettings
-import sg.maksim.robot.workcell.domain.RobotRepository
-import sg.maksim.robot.workcell.domain.RobotState
-import sg.maksim.robot.workcell.domain.TaskPreset
+import sg.maksim.robot.workcell.domain.model.OperationMode
+import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
+import sg.maksim.robot.workcell.domain.model.RobotState
+import sg.maksim.robot.workcell.domain.model.TaskPreset
+import sg.maksim.robot.workcell.domain.repository.RobotRepository
 import sg.maksim.robot.workcell.domain.validation.ConnectionSettingsValidator
 import javax.inject.Inject
 

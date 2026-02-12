@@ -16,6 +16,7 @@ spotless = "6.25.0"
 detekt = "1.23.7"
 gradleDoctor = "0.10.0"
 adaptive = "1.2.0"
+kover = "0.9.6"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -46,3 +47,4 @@ dependency-analysis = { id = "com.autonomousapps.dependency-analysis", version.r
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 gradle-doctor = { id = "com.osacky.doctor", version.ref = "gradleDoctor" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }

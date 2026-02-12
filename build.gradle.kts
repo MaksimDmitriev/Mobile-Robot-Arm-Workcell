@@ -66,7 +66,7 @@ tasks.register("regularBuild") {
         ":app:lint",
         "spotlessCheck",
         "detekt",
-        ":app:jacocoTestCoverageVerificationDebug",
+        ":app:koverVerifyDebug",
         "buildHealth",
     )
 }
@@ -76,7 +76,8 @@ tasks.register("mainBuild") {
     description = "Main build: fast lane + lint, formatting, static analysis, dependency analysis, and coverage verification."
     dependsOn(
         "regularBuild",
-        ":app:jacocoTestReportDebug",
+        ":app:koverXmlReportDebug",
+        ":app:koverHtmlReportDebug",
         ":app:testReleaseUnitTest",
     )
 }

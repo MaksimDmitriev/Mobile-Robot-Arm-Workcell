@@ -31,7 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import sg.maksim.robot.workcell.BuildConfig
 import sg.maksim.robot.workcell.R
-import sg.maksim.robot.workcell.domain.RobotConnectionSettings
+import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.ui.base.daggerViewModel
 import sg.maksim.robot.workcell.ui.theme.CARD_BORDER_ALPHA
 import sg.maksim.robot.workcell.ui.theme.CapsLetterSpacing

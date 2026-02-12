@@ -3,11 +3,13 @@ package sg.maksim.robot.workcell.data
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.onStart
-import sg.maksim.robot.workcell.domain.OperationMode
-import sg.maksim.robot.workcell.domain.RobotConnectionSettings
-import sg.maksim.robot.workcell.domain.RobotRepository
-import sg.maksim.robot.workcell.domain.RobotState
-import sg.maksim.robot.workcell.domain.TaskPreset
+import sg.maksim.robot.workcell.data.preferences.ConnectionPreferences
+import sg.maksim.robot.workcell.data.preferences.ModePreferences
+import sg.maksim.robot.workcell.domain.model.OperationMode
+import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
+import sg.maksim.robot.workcell.domain.model.RobotState
+import sg.maksim.robot.workcell.domain.model.TaskPreset
+import sg.maksim.robot.workcell.domain.repository.RobotRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 

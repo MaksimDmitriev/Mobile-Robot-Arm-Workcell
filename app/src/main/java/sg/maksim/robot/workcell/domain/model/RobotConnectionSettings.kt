@@ -1,4 +1,4 @@
-package sg.maksim.robot.workcell.domain
+package sg.maksim.robot.workcell.domain.model
 
 data class RobotConnectionSettings(
     val ipAddress: String,

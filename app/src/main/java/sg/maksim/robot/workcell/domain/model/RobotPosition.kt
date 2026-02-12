@@ -1,4 +1,4 @@
-package sg.maksim.robot.workcell.domain
+package sg.maksim.robot.workcell.domain.model
 
 data class RobotPosition(val x: Float, val y: Float, val z: Float) {
     companion object {
