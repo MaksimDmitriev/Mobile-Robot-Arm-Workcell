@@ -11,12 +11,6 @@ import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import javax.inject.Inject
 import javax.inject.Singleton
 
-interface ConnectionPreferences {
-    val connection: Flow<RobotConnectionSettings>
-
-    suspend fun setConnection(settings: RobotConnectionSettings)
-}
-
 @Singleton
 class ConnectionPreferencesImpl
     @Inject

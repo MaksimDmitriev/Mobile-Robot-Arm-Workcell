@@ -10,12 +10,6 @@ import sg.maksim.robot.workcell.domain.model.OperationMode
 import javax.inject.Inject
 import javax.inject.Singleton
 
-interface ModePreferences {
-    val mode: Flow<OperationMode>
-
-    suspend fun setMode(mode: OperationMode)
-}
-
 @Singleton
 class ModePreferencesImpl
     @Inject

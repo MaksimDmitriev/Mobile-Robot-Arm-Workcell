@@ -79,13 +79,6 @@ kover {
                     "sg.maksim.robot.workcell.ui.*",
                     "sg.maksim.robot.workcell.di.*",
                     "sg.maksim.robot.workcell.nav.*",
-                    "sg.maksim.robot.workcell.domain.*Mode",
-                    "sg.maksim.robot.workcell.domain.*Position",
-                    "sg.maksim.robot.workcell.domain.*Preset",
-                    "sg.maksim.robot.workcell.domain.*Repository",
-                    "sg.maksim.robot.workcell.domain.*Settings",
-                    "sg.maksim.robot.workcell.domain.*State",
-                    "sg.maksim.robot.workcell.data.*Preferences",
                 )
             }
         }
@@ -98,6 +91,7 @@ kover {
 }
 
 dependencies {
+    implementation(project(":contracts"))
     implementation(libs.dagger)
     implementation(libs.androidx.compose.adaptive)
     implementation(libs.androidx.datastore.preferences)
