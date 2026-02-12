@@ -10,20 +10,26 @@ import sg.maksim.robot.workcell.domain.OperationMode
 import javax.inject.Inject
 import javax.inject.Singleton
 
+interface ModePreferences {
+    val mode: Flow<OperationMode>
+
+    suspend fun setMode(mode: OperationMode)
+}
+
 @Singleton
-class ModePreferences
+class ModePreferencesImpl
     @Inject
     constructor(
         private val dataStore: DataStore<Preferences>,
-    ) {
-        val mode: Flow<OperationMode> =
+    ) : ModePreferences {
+        override val mode: Flow<OperationMode> =
             dataStore.data.map { prefs ->
                 prefs[MODE_KEY]?.let { stored ->
                     runCatching { OperationMode.valueOf(stored) }.getOrDefault(OperationMode.MANUAL)
                 } ?: OperationMode.MANUAL
             }
 
-        suspend fun setMode(mode: OperationMode) {
+        override suspend fun setMode(mode: OperationMode) {
             dataStore.edit { prefs ->
                 prefs[MODE_KEY] = mode.name
             }

@@ -3,6 +3,7 @@ package sg.maksim.robot.workcell.domain
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.onStart
 
 interface RobotRepository {
     fun observeRobotState(): Flow<RobotState>
@@ -27,9 +28,9 @@ interface RobotRepository {
     companion object {
         val EMPTY =
             object : RobotRepository {
-                override fun observeRobotState(): Flow<RobotState> = emptyFlow()
+                override fun observeRobotState(): Flow<RobotState> = emptyRobotStateFlow()
 
-                override fun observeTaskPresets(): Flow<List<TaskPreset>> = flowOf(emptyList())
+                override fun observeTaskPresets(): Flow<List<TaskPreset>> = emptyTaskPresetsFlow()
 
                 override fun observeMode(): Flow<OperationMode> = flowOf(OperationMode.MANUAL)
 
@@ -41,6 +42,18 @@ interface RobotRepository {
                 override suspend fun setConnectionSettings(settings: RobotConnectionSettings) {}
 
                 override suspend fun emergencyStop() {}
+
+                private fun emptyRobotStateFlow(): Flow<RobotState> =
+                    emptyFlow<RobotState>()
+                        .onStart {
+                            emit(RobotState.EMPTY)
+                        }
+
+                private fun emptyTaskPresetsFlow(): Flow<List<TaskPreset>> =
+                    emptyFlow<List<TaskPreset>>()
+                        .onStart {
+                            emit(emptyList())
+                        }
             }
     }
 }

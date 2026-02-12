@@ -111,9 +111,9 @@ val debugRuntimeClassesJar =
 
 val jacocoClassDirectories =
     files(
-            zipTree(debugCompileClassesJar.get().asFile),
-            zipTree(debugRuntimeClassesJar.get().asFile),
-        )
+        zipTree(debugCompileClassesJar.get().asFile),
+        zipTree(debugRuntimeClassesJar.get().asFile),
+    )
         .asFileTree
         .matching { exclude(jacocoExcludes) }
 

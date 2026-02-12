@@ -1,6 +1,8 @@
 package sg.maksim.robot.workcell.data
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.onStart
 import sg.maksim.robot.workcell.domain.OperationMode
 import sg.maksim.robot.workcell.domain.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.RobotRepository
@@ -16,9 +18,13 @@ class RobotRepositoryImpl
         private val modePreferences: ModePreferences,
         private val connectionPreferences: ConnectionPreferences,
     ) : RobotRepository {
-        override fun observeRobotState(): Flow<RobotState> = RobotRepository.EMPTY.observeRobotState()
+        override fun observeRobotState(): Flow<RobotState> =
+            emptyFlow<RobotState>()
+                .onStart { emit(RobotState.EMPTY) }
 
-        override fun observeTaskPresets(): Flow<List<TaskPreset>> = RobotRepository.EMPTY.observeTaskPresets()
+        override fun observeTaskPresets(): Flow<List<TaskPreset>> =
+            emptyFlow<List<TaskPreset>>()
+                .onStart { emit(emptyList()) }
 
         override fun observeMode(): Flow<OperationMode> = modePreferences.mode
 

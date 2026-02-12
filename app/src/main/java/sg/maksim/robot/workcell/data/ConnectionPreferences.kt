@@ -11,20 +11,26 @@ import sg.maksim.robot.workcell.domain.RobotConnectionSettings
 import javax.inject.Inject
 import javax.inject.Singleton
 
+interface ConnectionPreferences {
+    val connection: Flow<RobotConnectionSettings>
+
+    suspend fun setConnection(settings: RobotConnectionSettings)
+}
+
 @Singleton
-class ConnectionPreferences
+class ConnectionPreferencesImpl
     @Inject
     constructor(
         private val dataStore: DataStore<Preferences>,
-    ) {
-        val connection: Flow<RobotConnectionSettings> =
+    ) : ConnectionPreferences {
+        override val connection: Flow<RobotConnectionSettings> =
             dataStore.data.map { prefs ->
                 val ip = prefs[IP_ADDRESS_KEY] ?: RobotConnectionSettings.DEFAULT.ipAddress
                 val port = prefs[PORT_KEY] ?: RobotConnectionSettings.DEFAULT.port
                 RobotConnectionSettings(ipAddress = ip, port = port)
             }
 
-        suspend fun setConnection(settings: RobotConnectionSettings) {
+        override suspend fun setConnection(settings: RobotConnectionSettings) {
             dataStore.edit { prefs ->
                 prefs[IP_ADDRESS_KEY] = settings.ipAddress
                 prefs[PORT_KEY] = settings.port

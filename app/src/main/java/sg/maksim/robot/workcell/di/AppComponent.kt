@@ -11,6 +11,7 @@ import javax.inject.Singleton
     modules = [
         NetworkModule::class,
         PreferencesModule::class,
+        PreferencesBindingsModule::class,
         ValidationModule::class,
         ViewModelModule::class,
     ],
