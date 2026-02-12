@@ -7,22 +7,26 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
-import sg.maksim.robot.workcell.domain.OperationMode
-import sg.maksim.robot.workcell.domain.RobotRepository
-import sg.maksim.robot.workcell.domain.RobotState
-import sg.maksim.robot.workcell.domain.TaskPreset
+import sg.maksim.robot.workcell.domain.model.OperationMode
+import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
+import sg.maksim.robot.workcell.domain.model.RobotState
+import sg.maksim.robot.workcell.domain.model.TaskPreset
+import sg.maksim.robot.workcell.domain.repository.RobotRepository
+import sg.maksim.robot.workcell.domain.validation.ConnectionSettingsValidator
 import javax.inject.Inject
 
 data class RoboPilotUiState(
     val robot: RobotState? = null,
     val presets: List<TaskPreset> = emptyList(),
     val selectedMode: OperationMode = OperationMode.MANUAL,
+    val connection: RobotConnectionSettings = RobotConnectionSettings.DEFAULT,
 )
 
 class RoboPilotViewModel
     @Inject
     constructor(
         private val repo: RobotRepository,
+        private val connectionSettingsValidator: ConnectionSettingsValidator,
     ) : ViewModel() {
         private val _ui = MutableStateFlow(RoboPilotUiState())
         val ui: StateFlow<RoboPilotUiState> = _ui.asStateFlow()
@@ -33,8 +37,14 @@ class RoboPilotViewModel
                     repo.observeRobotState(),
                     repo.observeTaskPresets(),
                     repo.observeMode(),
-                ) { robot, presets, mode ->
-                    RoboPilotUiState(robot = robot, presets = presets, selectedMode = mode)
+                    repo.observeConnectionSettings(),
+                ) { robot, presets, mode, connection ->
+                    RoboPilotUiState(
+                        robot = robot,
+                        presets = presets,
+                        selectedMode = mode,
+                        connection = connection,
+                    )
                 }.collect { _ui.value = it }
             }
         }
@@ -50,4 +60,14 @@ class RoboPilotViewModel
                 repo.emergencyStop()
             }
         }
+
+        fun setConnectionSettings(settings: RobotConnectionSettings) {
+            viewModelScope.launch {
+                repo.setConnectionSettings(settings)
+            }
+        }
+
+        fun isValidIpAddress(ipAddress: String): Boolean = connectionSettingsValidator.isValidIpv4(ipAddress)
+
+        fun parsePort(portText: String): Int? = connectionSettingsValidator.parsePort(portText)
     }

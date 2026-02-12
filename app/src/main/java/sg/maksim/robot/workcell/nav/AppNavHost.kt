@@ -1,7 +1,7 @@
 package sg.maksim.robot.workcell.nav
 
 import androidx.compose.runtime.Composable
-import sg.maksim.robot.workcell.domain.OperationMode
+import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.ui.view.main.screens.ControlScreen
 import sg.maksim.robot.workcell.ui.view.main.screens.SettingsScreen
 

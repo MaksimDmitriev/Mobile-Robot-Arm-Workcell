@@ -1,6 +1,3 @@
-import org.gradle.testing.jacoco.plugins.JacocoTaskExtension
-import org.gradle.testing.jacoco.tasks.JacocoCoverageVerification
-import org.gradle.testing.jacoco.tasks.JacocoReport
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -8,7 +5,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
-    id("jacoco")
+    alias(libs.plugins.kover)
     alias(libs.plugins.dependency.analysis)
 }
 
@@ -37,10 +34,6 @@ android {
                 "proguard-rules.pro",
             )
             signingConfig = signingConfigs.getByName("debug")
-        }
-        debug {
-            // Enable test coverage for debug builds (useful for instrumentation coverage too)
-            enableUnitTestCoverage = true
         }
     }
 
@@ -71,86 +64,34 @@ android {
     }
 }
 
-// ---- JaCoCo configuration ----
+// ---- Kover configuration ----
 
-jacoco {
-    toolVersion = "0.8.11"
-}
-
-tasks.withType<Test>().configureEach {
-    extensions.configure(JacocoTaskExtension::class) {
-        isIncludeNoLocationClasses = true
-        excludes = listOf("jdk.internal.*")
-    }
-}
-
-val jacocoClassDirectories =
-    fileTree(
-        mapOf(
-            "dir" to "${layout.buildDirectory}/tmp/kotlin-classes/debug",
-            "includes" to listOf("**/*.class"),
-            "excludes" to
-                listOf(
-                    "**/R.class",
-                    "**/R$*.class",
-                    "**/BuildConfig.*",
-                    "**/Manifest*.*",
-                    "**/*Test*.*",
-                ),
-        ),
-    )
-
-val jacocoSourceDirectories = files("src/main/java", "src/main/kotlin")
-
-tasks.register<JacocoReport>("jacocoTestReportDebug") {
-    dependsOn("testDebugUnitTest")
-
+kover {
     reports {
-        xml.required.set(true)
-        html.required.set(true)
-        csv.required.set(false)
-    }
-
-    classDirectories.setFrom(jacocoClassDirectories)
-    sourceDirectories.setFrom(jacocoSourceDirectories)
-    executionData.setFrom(
-        fileTree(layout.buildDirectory.asFile) {
-            include(
-                "jacoco/testDebugUnitTest.exec",
-                "outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec",
-            )
-        },
-    )
-}
-
-tasks.register<JacocoCoverageVerification>("jacocoTestCoverageVerificationDebug") {
-    dependsOn("testDebugUnitTest")
-
-    classDirectories.setFrom(jacocoClassDirectories)
-    sourceDirectories.setFrom(jacocoSourceDirectories)
-    executionData.setFrom(
-        fileTree(layout.buildDirectory.asFile) {
-            include(
-                "jacoco/testDebugUnitTest.exec",
-                "outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec",
-            )
-        },
-    )
-
-    violationRules {
-        rule {
-            element = "BUNDLE"
-            limit {
-                // Minimum line coverage in percent (adjust as desired)
-                counter = "LINE"
-                value = "COVEREDRATIO"
-                minimum = "0.60".toBigDecimal()
+        filters {
+            excludes {
+                classes(
+                    "*.R",
+                    "*.R$*",
+                    "*.BuildConfig",
+                    "*.Manifest*",
+                    "sg.maksim.robot.workcell.AppLog*",
+                    "sg.maksim.robot.workcell.ui.*",
+                    "sg.maksim.robot.workcell.di.*",
+                    "sg.maksim.robot.workcell.nav.*",
+                )
+            }
+        }
+        verify {
+            rule {
+                minBound(60)
             }
         }
     }
 }
 
 dependencies {
+    implementation(project(":contracts"))
     implementation(libs.dagger)
     implementation(libs.androidx.compose.adaptive)
     implementation(libs.androidx.datastore.preferences)

@@ -2,6 +2,7 @@
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.kotlin.android) apply false
+    alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.compose) apply false
 
     // Code quality / build health plugins
@@ -66,7 +67,7 @@ tasks.register("regularBuild") {
         ":app:lint",
         "spotlessCheck",
         "detekt",
-        ":app:jacocoTestCoverageVerificationDebug",
+        ":app:koverVerifyDebug",
         "buildHealth",
     )
 }
@@ -76,7 +77,8 @@ tasks.register("mainBuild") {
     description = "Main build: fast lane + lint, formatting, static analysis, dependency analysis, and coverage verification."
     dependsOn(
         "regularBuild",
-        ":app:jacocoTestReportDebug",
+        ":app:koverXmlReportDebug",
+        ":app:koverHtmlReportDebug",
         ":app:testReleaseUnitTest",
     )
 }

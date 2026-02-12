@@ -27,6 +27,11 @@
     <string name="emergency_stop_triggered_snackbar">Emergency stop triggered</string>
 
     <!-- Settings -->
-    <string name="settings_system_section_title">System</string>
+    <string name="settings_connection_section_title">Connection</string>
+    <string name="settings_robot_ip_address_label">Robot IP Address</string>
+    <string name="settings_robot_port_label">Port</string>
+    <string name="settings_connect_button_label">Connect</string>
+    <string name="settings_connect_button_content_description">Connect to robot</string>
+    <string name="settings_about_section_title">About</string>
     <string name="settings_app_version">App Version</string>
 </resources>

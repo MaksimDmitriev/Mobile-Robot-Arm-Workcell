@@ -4,23 +4,39 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import sg.maksim.robot.workcell.BuildConfig
 import sg.maksim.robot.workcell.R
+import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
+import sg.maksim.robot.workcell.ui.base.daggerViewModel
 import sg.maksim.robot.workcell.ui.theme.CARD_BORDER_ALPHA
 import sg.maksim.robot.workcell.ui.theme.CapsLetterSpacing
 import sg.maksim.robot.workcell.ui.theme.Dimens
+import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
 import java.util.Locale
 
 private const val SPACE = ' '
@@ -39,18 +55,163 @@ fun SettingsScreen() {
  */
 @Composable
 fun SettingsContent(modifier: Modifier = Modifier) {
+    val viewModel: RoboPilotViewModel = daggerViewModel()
+    val uiState by viewModel.ui.collectAsState()
+    val scrollState = rememberScrollState()
+
     Column(
-        modifier = modifier,
+        modifier =
+            modifier
+                .fillMaxSize()
+                .verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium),
     ) {
-        SystemCard()
+        ConnectionCard(
+            initialSettings = uiState.connection,
+            onConnect = viewModel::setConnectionSettings,
+            isValidIpAddress = viewModel::isValidIpAddress,
+            parsePort = viewModel::parsePort,
+        )
+        AboutCard()
     }
 }
 
 @Composable
-fun SystemCard() {
+private fun ConnectionCard(
+    initialSettings: RobotConnectionSettings,
+    onConnect: (RobotConnectionSettings) -> Unit,
+    isValidIpAddress: (String) -> Boolean,
+    parsePort: (String) -> Int?,
+    modifier: Modifier = Modifier,
+) {
+    var ipAddress by rememberSaveable(initialSettings.ipAddress) {
+        mutableStateOf(initialSettings.ipAddress)
+    }
+    var portText by rememberSaveable(initialSettings.port.toString()) {
+        mutableStateOf(initialSettings.port.toString())
+    }
+
+    val trimmedIp = remember(ipAddress) { ipAddress.trim() }
+    val trimmedPort = remember(portText) { portText.trim() }
+
+    val isIpValid = isValidIpAddress(trimmedIp)
+    val parsedPort = parsePort(trimmedPort)
+    val isPortValid = parsedPort != null
+
+    val canConnect = isIpValid && isPortValid
+    val onConnectClick = onConnectClick@{
+        val port = parsedPort ?: return@onConnectClick
+        if (!isIpValid) return@onConnectClick
+        onConnect(RobotConnectionSettings(ipAddress = trimmedIp, port = port))
+    }
+    val formState =
+        ConnectionFormState(
+            ipAddress = ipAddress,
+            portText = portText,
+            canConnect = canConnect,
+        )
+
     SettingsCard(
-        title = stringResource(R.string.settings_system_section_title).uppercase(Locale.getDefault()),
+        modifier = modifier,
+        title =
+            stringResource(R.string.settings_connection_section_title)
+                .uppercase(Locale.getDefault()),
+        content = {
+            ConnectionCardForm(
+                state = formState,
+                onIpAddressChange = { ipAddress = it },
+                onPortTextChange = { portText = it },
+                onConnectClick = onConnectClick,
+            )
+        },
+    )
+}
+
+private data class ConnectionFormState(
+    val ipAddress: String,
+    val portText: String,
+    val canConnect: Boolean,
+)
+
+@Composable
+private fun ConnectionCardForm(
+    state: ConnectionFormState,
+    onIpAddressChange: (String) -> Unit,
+    onPortTextChange: (String) -> Unit,
+    onConnectClick: () -> Unit,
+) {
+    ConnectionIpAddressField(
+        value = state.ipAddress,
+        onValueChange = onIpAddressChange,
+    )
+
+    Spacer(modifier = Modifier.height(Dimens.paddingMedium))
+
+    ConnectionPortField(
+        value = state.portText,
+        onValueChange = onPortTextChange,
+    )
+
+    Spacer(modifier = Modifier.height(Dimens.paddingMedium))
+
+    ConnectionConnectButton(
+        enabled = state.canConnect,
+        onClick = onConnectClick,
+    )
+}
+
+@Composable
+private fun ConnectionIpAddressField(
+    value: String,
+    onValueChange: (String) -> Unit,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(stringResource(R.string.settings_robot_ip_address_label)) },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+    )
+}
+
+@Composable
+private fun ConnectionPortField(
+    value: String,
+    onValueChange: (String) -> Unit,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(stringResource(R.string.settings_robot_port_label)) },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+    )
+}
+
+@Composable
+private fun ConnectionConnectButton(
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            text = stringResource(R.string.settings_connect_button_label),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+fun AboutCard() {
+    SettingsCard(
+        title = stringResource(R.string.settings_about_section_title).uppercase(Locale.getDefault()),
         content = {
             val appVersion =
                 StringBuilder()
@@ -68,10 +229,7 @@ fun SystemCard() {
                     .toString()
             Text(
                 text = appVersion,
-                style =
-                    MaterialTheme.typography.labelSmall.copy(
-                        fontFamily = FontFamily.Monospace,
-                    ),
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,

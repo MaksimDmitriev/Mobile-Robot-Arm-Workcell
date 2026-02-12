@@ -1,25 +1,43 @@
 package sg.maksim.robot.workcell.data
 
 import kotlinx.coroutines.flow.Flow
-import sg.maksim.robot.workcell.domain.OperationMode
-import sg.maksim.robot.workcell.domain.RobotRepository
-import sg.maksim.robot.workcell.domain.RobotState
-import sg.maksim.robot.workcell.domain.TaskPreset
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.onStart
+import sg.maksim.robot.workcell.data.preferences.ConnectionPreferences
+import sg.maksim.robot.workcell.data.preferences.ModePreferences
+import sg.maksim.robot.workcell.domain.model.OperationMode
+import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
+import sg.maksim.robot.workcell.domain.model.RobotState
+import sg.maksim.robot.workcell.domain.model.TaskPreset
+import sg.maksim.robot.workcell.domain.repository.RobotRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class RobotRepositoryImpl
     @Inject
-    constructor(private val modePreferences: ModePreferences) : RobotRepository {
-        override fun observeRobotState(): Flow<RobotState> = RobotRepository.EMPTY.observeRobotState()
+    constructor(
+        private val modePreferences: ModePreferences,
+        private val connectionPreferences: ConnectionPreferences,
+    ) : RobotRepository {
+        override fun observeRobotState(): Flow<RobotState> =
+            emptyFlow<RobotState>()
+                .onStart { emit(RobotState.EMPTY) }
 
-        override fun observeTaskPresets(): Flow<List<TaskPreset>> = RobotRepository.EMPTY.observeTaskPresets()
+        override fun observeTaskPresets(): Flow<List<TaskPreset>> =
+            emptyFlow<List<TaskPreset>>()
+                .onStart { emit(emptyList()) }
 
         override fun observeMode(): Flow<OperationMode> = modePreferences.mode
 
+        override fun observeConnectionSettings(): Flow<RobotConnectionSettings> = connectionPreferences.connection
+
         override suspend fun setMode(mode: OperationMode) {
             modePreferences.setMode(mode)
+        }
+
+        override suspend fun setConnectionSettings(settings: RobotConnectionSettings) {
+            connectionPreferences.setConnection(settings)
         }
 
         override suspend fun emergencyStop() {

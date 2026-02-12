@@ -22,3 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Robot Arm Workcell"
 include(":app")
+include(":contracts")
