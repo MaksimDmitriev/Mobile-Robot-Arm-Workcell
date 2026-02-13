@@ -6,7 +6,6 @@
     <string name="robo_pilot_rail_header">RoboPilot</string>
 
     <!-- Navigation -->
-    <string name="nav_control">Control</string>
     <string name="nav_settings">Settings</string>
 
     <!-- Joints -->
@@ -17,9 +16,7 @@
 
     <!-- Operation modes -->
     <string name="operation_mode_manual_label">Manual</string>
-    <string name="operation_mode_manual_description">Direct control</string>
     <string name="operation_mode_auto_label">Auto</string>
-    <string name="operation_mode_auto_description">Run programs</string>
 
     <!-- Emergency stop -->
     <string name="emergency_stop_button_label">Stop</string>
@@ -31,7 +28,6 @@
     <string name="settings_robot_ip_address_label">Robot IP Address</string>
     <string name="settings_robot_port_label">Port</string>
     <string name="settings_connect_button_label">Connect</string>
-    <string name="settings_connect_button_content_description">Connect to robot</string>
     <string name="settings_about_section_title">About</string>
     <string name="settings_app_version">App Version</string>
 </resources>
