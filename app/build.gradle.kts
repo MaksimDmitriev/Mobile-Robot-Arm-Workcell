@@ -66,6 +66,29 @@ android {
     }
 }
 
+fun runGitCommand(vararg args: String): String? =
+    try {
+        providers.exec {
+            commandLine("git", *args)
+        }.standardOutput.asText.get().trim().ifBlank { null }
+    } catch (_: Exception) {
+        null
+    }
+
+val gitChecksum = runGitCommand("rev-parse", "--short=6", "HEAD") ?: "nogit0"
+val gitDirtySuffix = if (runGitCommand("status", "--porcelain").isNullOrBlank()) "" else "-dirty"
+
+android.applicationVariants.configureEach {
+    val resolvedVersionName = versionName ?: "0.0.0"
+    val buildTypeMarker = if (buildType.name == "debug") "-debug" else "-release"
+    val apkName =
+        "Robot-Arm-Workcell-$resolvedVersionName$buildTypeMarker-$gitChecksum$gitDirtySuffix.apk"
+
+    outputs.configureEach {
+        (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName = apkName
+    }
+}
+
 // ---- Kover configuration ----
 
 kover {
