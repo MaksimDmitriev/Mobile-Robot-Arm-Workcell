@@ -37,10 +37,12 @@ android {
         }
     }
 
-    // Android Lint: fail the build on serious issues (can tighten later)
+    // Android Lint: enforce actionable app-quality checks while suppressing dependency-update noise.
     lint {
         abortOnError = true
         warningsAsErrors = false
+        checkReleaseBuilds = true
+        lintConfig = file("lint.xml")
     }
 
     compileOptions {
