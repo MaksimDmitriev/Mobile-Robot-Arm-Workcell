@@ -98,5 +98,16 @@ tasks.register("mainBuild") {
         ":app:koverXmlReportDebug",
         ":app:koverHtmlReportDebug",
         ":app:testReleaseUnitTest",
+        ":app:assembleRelease",
+    )
+}
+
+tasks.register("nightlyBuild") {
+    group = "verification"
+    description = "Nightly build: main lane plus deeper checks intended for scheduled CI."
+    dependsOn(
+        "mainBuild",
+        ":app:lint",
+        ":app:connectedDebugAndroidTest",
     )
 }
