@@ -57,11 +57,8 @@ dependencyAnalysis {
 
 // ---- Composite tasks (regular build and main branch build) ----
 
-tasks.register("regularBuild") {
-    group = "verification"
-    description = "Regular build: assemble debug, debug unit tests, static analysis, code coverage and debug dependencies."
-    dependsOn(
-        "clean",
+val regularBuildCheckTasks =
+    linkedSetOf(
         ":app:assemble",
         ":app:testDebugUnitTest",
         ":app:lint",
@@ -70,6 +67,27 @@ tasks.register("regularBuild") {
         ":app:koverVerifyDebug",
         "buildHealth",
     )
+
+tasks.register("regularBuild") {
+    group = "verification"
+    description = "Regular build: clean module outputs first, then run verification checks."
+    dependsOn(
+        ":app:clean",
+        ":contracts:clean",
+        regularBuildCheckTasks,
+    )
+}
+
+gradle.projectsEvaluated {
+    regularBuildCheckTasks.forEach { taskNameOrPath ->
+        val path =
+            if (taskNameOrPath.startsWith(":")) {
+                taskNameOrPath
+            } else {
+                ":$taskNameOrPath"
+            }
+        tasks.findByPath(path)?.mustRunAfter(":app:clean", ":contracts:clean")
+    }
 }
 
 tasks.register("mainBuild") {

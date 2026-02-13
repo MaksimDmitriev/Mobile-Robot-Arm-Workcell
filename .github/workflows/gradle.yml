@@ -19,16 +19,10 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      # Cache Gradle dependencies (not build cache)
-      - name: Setup Gradle cache
-        uses: actions/cache@v4
+      - name: Setup Gradle (cache disabled)
+        uses: gradle/actions/setup-gradle@v4
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
+          cache-disabled: true
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
@@ -37,9 +31,8 @@ jobs:
         run: |
           if [[ "${{ github.ref_name }}" == "main" ]]; then
             echo "Detected main branch → running mainBuild"
-            ./gradlew mainBuild --no-build-cache --stacktrace
+            ./gradlew mainBuild --no-build-cache --no-configuration-cache --stacktrace --no-daemon
           else
             echo "Detected non-main branch → running regularBuild"
-            ./gradlew regularBuild --no-build-cache --stacktrace
+            ./gradlew regularBuild --no-build-cache --no-configuration-cache --stacktrace --no-daemon
           fi
-
