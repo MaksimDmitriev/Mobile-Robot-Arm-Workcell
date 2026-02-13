@@ -59,9 +59,9 @@ dependencyAnalysis {
 
 val regularBuildCheckTasks =
     linkedSetOf(
-        ":app:assemble",
+        ":app:assembleDebug",
         ":app:testDebugUnitTest",
-        ":app:lint",
+        ":app:lintDebug",
         "spotlessCheck",
         "detekt",
         ":app:koverVerifyDebug",
