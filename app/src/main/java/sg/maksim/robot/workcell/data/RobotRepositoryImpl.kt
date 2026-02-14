@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.onStart
 import sg.maksim.robot.workcell.data.preferences.ConnectionPreferences
-import sg.maksim.robot.workcell.data.preferences.ModePreferences
+import sg.maksim.robot.workcell.data.source.RobotModeDataSource
 import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.model.RobotState
@@ -17,7 +17,7 @@ import javax.inject.Singleton
 class RobotRepositoryImpl
     @Inject
     constructor(
-        private val modePreferences: ModePreferences,
+        private val robotModeDataSource: RobotModeDataSource,
         private val connectionPreferences: ConnectionPreferences,
     ) : RobotRepository {
         override fun observeRobotState(): Flow<RobotState> =
@@ -28,12 +28,12 @@ class RobotRepositoryImpl
             emptyFlow<List<TaskPreset>>()
                 .onStart { emit(emptyList()) }
 
-        override fun observeMode(): Flow<OperationMode> = modePreferences.mode
+        override fun observeMode(): Flow<OperationMode> = robotModeDataSource.mode
 
         override fun observeConnectionSettings(): Flow<RobotConnectionSettings> = connectionPreferences.connection
 
         override suspend fun setMode(mode: OperationMode) {
-            modePreferences.setMode(mode)
+            robotModeDataSource.setMode(mode)
         }
 
         override suspend fun setConnectionSettings(settings: RobotConnectionSettings) {
@@ -43,6 +43,6 @@ class RobotRepositoryImpl
         override suspend fun emergencyStop() {
             // Best-effort safe fallback: drop back to MANUAL mode.
             // When robot control is implemented, this should call the controller's stop endpoint.
-            modePreferences.setMode(OperationMode.MANUAL)
+            robotModeDataSource.setMode(OperationMode.MANUAL)
         }
     }
