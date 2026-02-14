@@ -10,9 +10,16 @@ data class RobotState(
     val connected: Boolean,
     val position: RobotPosition,
     val gripperOpen: Boolean,
+    val mode: OperationMode,
 ) {
     companion object {
-        val EMPTY = RobotState(connected = false, position = RobotPosition.EMPTY, gripperOpen = false)
+        val EMPTY =
+            RobotState(
+                connected = false,
+                position = RobotPosition.EMPTY,
+                gripperOpen = false,
+                mode = OperationMode.MANUAL,
+            )
     }
 }
 
