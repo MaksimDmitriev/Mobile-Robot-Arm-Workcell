@@ -1,12 +1,10 @@
 package sg.maksim.robot.workcell.data
 
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.onStart
 import sg.maksim.robot.workcell.data.preferences.ConnectionPreferences
+import sg.maksim.robot.workcell.data.preferences.ModePreferences
 import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.model.RobotState
@@ -19,25 +17,23 @@ import javax.inject.Singleton
 class RobotRepositoryImpl
     @Inject
     constructor(
+        private val modePreferences: ModePreferences,
         private val connectionPreferences: ConnectionPreferences,
     ) : RobotRepository {
-        private val robotState = MutableStateFlow(RobotState.EMPTY)
-
         override fun observeRobotState(): Flow<RobotState> =
-            robotState.asStateFlow()
+            emptyFlow<RobotState>()
+                .onStart { emit(RobotState.EMPTY) }
 
         override fun observeTaskPresets(): Flow<List<TaskPreset>> =
-            flowOf(emptyList())
+            emptyFlow<List<TaskPreset>>()
+                .onStart { emit(emptyList()) }
 
-        override fun observeMode(): Flow<OperationMode> =
-            observeRobotState()
-                .map { it.mode }
-                .distinctUntilChanged()
+        override fun observeMode(): Flow<OperationMode> = modePreferences.mode
 
         override fun observeConnectionSettings(): Flow<RobotConnectionSettings> = connectionPreferences.connection
 
         override suspend fun setMode(mode: OperationMode) {
-            // Mode source of truth is robot telemetry. This command will be wired to robot control later.
+            modePreferences.setMode(mode)
         }
 
         override suspend fun setConnectionSettings(settings: RobotConnectionSettings) {
@@ -45,6 +41,8 @@ class RobotRepositoryImpl
         }
 
         override suspend fun emergencyStop() {
-            // Best-effort placeholder until robot control layer is implemented.
+            // Best-effort safe fallback: drop back to MANUAL mode.
+            // When robot control is implemented, this should call the controller's stop endpoint.
+            modePreferences.setMode(OperationMode.MANUAL)
         }
     }
