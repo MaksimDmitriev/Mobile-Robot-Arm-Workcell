@@ -20,10 +20,7 @@ enum class ScreenDisplayArea {
  */
 @Composable
 fun rememberScreenDisplayArea(): ScreenDisplayArea {
-    val windowSizeClass =
-        currentWindowAdaptiveInfo(
-            supportLargeAndXLargeWidth = true,
-        ).windowSizeClass
+    val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
     return remember(windowSizeClass) {
         val isWidthAtLeastExpanded =
             windowSizeClass.isWidthAtLeastBreakpoint(Dimens.WIDTH_BREAKPOINT_EXPANDED)
