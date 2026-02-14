@@ -47,10 +47,75 @@ jobs:
             echo "RELEASE_KEY_PASSWORD=$RELEASE_KEY_PASSWORD"
           } >> "$GITHUB_ENV"
 
-      - name: Run nightlyBuild (includes connected tests)
-        uses: ReactiveCircus/android-emulator-runner@v2
+      - name: Run nightlyBuild
+        run: ./gradlew nightlyBuild --no-build-cache --no-configuration-cache --stacktrace --no-daemon
+
+  nightly-ui-tests:
+    needs: nightly-build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: phone-compact-portrait-api34
+            api-level: 34
+            profile: pixel_7
+            orientation: portrait
+            wm-size: ""
+          - name: phone-compact-landscape-api34
+            api-level: 34
+            profile: pixel_7
+            orientation: landscape
+            wm-size: "840x420"
+          - name: tablet-expanded-api36
+            api-level: 36
+            profile: pixel_tablet
+            orientation: portrait
+            wm-size: ""
+          - name: foldable-medium-expanded-api36
+            api-level: 36
+            profile: pixel_fold
+            orientation: portrait
+            wm-size: ""
+
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
-          api-level: 35
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle (cache disabled)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run connected debug Android tests on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          profile: ${{ matrix.profile }}
           arch: x86_64
-          profile: pixel_6
-          script: ./gradlew nightlyBuild --no-build-cache --no-configuration-cache --stacktrace --no-daemon
+          script: |
+            if [[ "${{ matrix.orientation }}" == "landscape" ]]; then
+              adb shell settings put system accelerometer_rotation 0
+              adb shell settings put system user_rotation 1
+            fi
+
+            if [[ -n "${{ matrix.wm-size }}" ]]; then
+              adb shell wm size "${{ matrix.wm-size }}"
+            fi
+
+            ./gradlew :app:connectedDebugAndroidTest --no-build-cache --no-configuration-cache --stacktrace --no-daemon
