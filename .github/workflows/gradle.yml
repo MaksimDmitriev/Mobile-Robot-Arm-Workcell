@@ -4,6 +4,16 @@ on:
   push:
     branches:
       - '**'   # all branches
+  workflow_dispatch:
+    inputs:
+      run_main_build:
+        description: 'Run mainBuild instead of branch-based default'
+        required: true
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
 
 jobs:
   build:
@@ -28,7 +38,7 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Prepare release signing (main only)
-        if: github.ref_name == 'main'
+        if: github.ref_name == 'main' || inputs.run_main_build == 'true'
         env:
           RELEASE_KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
@@ -50,10 +60,10 @@ jobs:
 
       - name: Run correct Gradle command
         run: |
-          if [[ "${{ github.ref_name }}" == "main" ]]; then
-            echo "Detected main branch → running mainBuild"
+          if [[ "${{ inputs.run_main_build }}" == "true" || "${{ github.ref_name }}" == "main" ]]; then
+            echo "Running mainBuild"
             ./gradlew mainBuild --no-build-cache --no-configuration-cache --stacktrace --no-daemon
           else
-            echo "Detected non-main branch → running regularBuild"
+            echo "Running regularBuild"
             ./gradlew regularBuild --no-build-cache --no-configuration-cache --stacktrace --no-daemon
           fi
