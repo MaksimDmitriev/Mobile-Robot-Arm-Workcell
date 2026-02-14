@@ -8,7 +8,7 @@ plugins {
     // Code quality / build health plugins
     alias(libs.plugins.dependency.analysis)
     alias(libs.plugins.spotless)
-    alias(libs.plugins.detekt)
+    alias(libs.plugins.detekt) apply false
     alias(libs.plugins.gradle.doctor)
 }
 
@@ -23,23 +23,6 @@ spotless {
         target("**/*.kts")
         ktlint()
     }
-}
-
-// ---- Detekt (static analysis) ----
-
-detekt {
-    buildUponDefaultConfig = true
-    allRules = false
-    autoCorrect = false
-    source.setFrom(
-        files(
-            "app/src/main/java",
-            "app/src/main/kotlin",
-            "app/src/test/java",
-            "app/src/androidTest/java",
-        ),
-    )
-    config.setFrom(files("$rootDir/detekt.yml"))
 }
 
 // ---- Gradle Doctor (build health) ----
@@ -63,7 +46,8 @@ val regularBuildCheckTasks =
         ":app:testDebugUnitTest",
         ":app:lintDebug",
         "spotlessCheck",
-        "detekt",
+        ":app:detekt",
+        ":contracts:detekt",
         ":app:koverVerifyDebug",
         "buildHealth",
     )
