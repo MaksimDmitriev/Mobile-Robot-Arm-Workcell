@@ -2,6 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.detekt)
 }
 
 kotlin {
@@ -13,4 +14,11 @@ kotlin {
 
 dependencies {
     implementation(libs.kotlinx.coroutines.core)
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    allRules = false
+    autoCorrect = false
+    config.setFrom(files("${rootProject.rootDir}/detekt.yml"))
 }
