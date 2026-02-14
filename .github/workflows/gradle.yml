@@ -4,6 +4,16 @@ on:
   push:
     branches:
       - '**'   # all branches
+  workflow_dispatch:
+    inputs:
+      run_main_build:
+        description: 'Run mainBuild instead of branch-based default'
+        required: true
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
 
 jobs:
   build:
@@ -27,12 +37,33 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
+      - name: Prepare release signing (main only)
+        if: github.ref_name == 'main' || inputs.run_main_build == 'true'
+        env:
+          RELEASE_KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [[ -z "$RELEASE_KEYSTORE_B64" || -z "$RELEASE_STORE_PASSWORD" || -z "$RELEASE_KEY_ALIAS" || -z "$RELEASE_KEY_PASSWORD" ]]; then
+            echo "Missing release signing secrets for main build."
+            exit 1
+          fi
+
+          echo "$RELEASE_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/release-keystore.jks"
+          {
+            echo "RELEASE_STORE_FILE=$RUNNER_TEMP/release-keystore.jks"
+            echo "RELEASE_STORE_PASSWORD=$RELEASE_STORE_PASSWORD"
+            echo "RELEASE_KEY_ALIAS=$RELEASE_KEY_ALIAS"
+            echo "RELEASE_KEY_PASSWORD=$RELEASE_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
       - name: Run correct Gradle command
         run: |
-          if [[ "${{ github.ref_name }}" == "main" ]]; then
-            echo "Detected main branch → running mainBuild"
+          if [[ "${{ inputs.run_main_build }}" == "true" || "${{ github.ref_name }}" == "main" ]]; then
+            echo "Running mainBuild"
             ./gradlew mainBuild --no-build-cache --no-configuration-cache --stacktrace --no-daemon
           else
-            echo "Detected non-main branch → running regularBuild"
+            echo "Running regularBuild"
             ./gradlew regularBuild --no-build-cache --no-configuration-cache --stacktrace --no-daemon
           fi
