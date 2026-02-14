@@ -38,7 +38,8 @@ interface RobotRepository {
 
                 override fun observeMode(): Flow<OperationMode> = flowOf(OperationMode.MANUAL)
 
-                override fun observeConnectionSettings(): Flow<RobotConnectionSettings> = flowOf(RobotConnectionSettings.DEFAULT)
+                override fun observeConnectionSettings(): Flow<RobotConnectionSettings> =
+                    flowOf(RobotConnectionSettings.DEFAULT)
 
                 override suspend fun setMode(mode: OperationMode) {}
 
