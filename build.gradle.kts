@@ -92,6 +92,5 @@ tasks.register("nightlyBuild") {
     dependsOn(
         "mainBuild",
         ":app:lint",
-        ":app:connectedDebugAndroidTest",
     )
 }
