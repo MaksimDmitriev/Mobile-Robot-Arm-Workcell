@@ -30,6 +30,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -53,7 +54,7 @@ private const val TWO_COLUMNS_SETTINGS_WEIGHT = 0.46f
 @Composable
 fun RoboPilot() {
     val snackbarHostState = remember { mutableStateOf(SnackbarHostState()) }
-    val route = remember { mutableStateOf(NavRoutes.MANUAL_CONTROL) }
+    val route = rememberSaveable { mutableStateOf(NavRoutes.MANUAL_CONTROL) }
     val displayArea = rememberScreenDisplayArea()
 
     // If we switch into a two-column layout, Settings becomes a side panel (not a route).
