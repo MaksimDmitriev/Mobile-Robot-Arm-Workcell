@@ -9,26 +9,10 @@ plugins {
     alias(libs.plugins.dependency.analysis)
 }
 
-val releaseStoreFilePath =
-    providers
-        .gradleProperty("RELEASE_STORE_FILE")
-        .orElse(providers.environmentVariable("RELEASE_STORE_FILE"))
-        .orNull
-val releaseStorePassword =
-    providers
-        .gradleProperty("RELEASE_STORE_PASSWORD")
-        .orElse(providers.environmentVariable("RELEASE_STORE_PASSWORD"))
-        .orNull
-val releaseKeyAlias =
-    providers
-        .gradleProperty("RELEASE_KEY_ALIAS")
-        .orElse(providers.environmentVariable("RELEASE_KEY_ALIAS"))
-        .orNull
-val releaseKeyPassword =
-    providers
-        .gradleProperty("RELEASE_KEY_PASSWORD")
-        .orElse(providers.environmentVariable("RELEASE_KEY_PASSWORD"))
-        .orNull
+val releaseStoreFilePath = providers.environmentVariable("RELEASE_STORE_FILE").orNull
+val releaseStorePassword = providers.environmentVariable("RELEASE_STORE_PASSWORD").orNull
+val releaseKeyAlias = providers.environmentVariable("RELEASE_KEY_ALIAS").orNull
+val releaseKeyPassword = providers.environmentVariable("RELEASE_KEY_PASSWORD").orNull
 
 val isReleaseSigningConfigured =
     !releaseStoreFilePath.isNullOrBlank() &&
@@ -46,7 +30,7 @@ val isReleaseRelatedTaskRequested =
 if (isReleaseRelatedTaskRequested && !isReleaseSigningConfigured) {
     throw GradleException(
         "Release signing is not configured. Provide RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD, " +
-            "RELEASE_KEY_ALIAS, and RELEASE_KEY_PASSWORD via Gradle properties or environment variables.",
+            "RELEASE_KEY_ALIAS, and RELEASE_KEY_PASSWORD via environment variables.",
     )
 }
 
