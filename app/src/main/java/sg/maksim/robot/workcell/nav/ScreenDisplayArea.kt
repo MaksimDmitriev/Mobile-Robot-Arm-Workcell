@@ -3,7 +3,10 @@ package sg.maksim.robot.workcell.nav
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import sg.maksim.robot.workcell.AppLog
 import sg.maksim.robot.workcell.ui.theme.Dimens
+
+private const val TAG = "ScreenDisplayArea"
 
 enum class ScreenDisplayArea {
     SINGLE_COLUMN,
@@ -29,22 +32,28 @@ fun rememberScreenDisplayArea(): ScreenDisplayArea {
         val isWidthAtLeastMedium =
             windowSizeClass.isWidthAtLeastBreakpoint(Dimens.WIDTH_BREAKPOINT_MEDIUM)
 
-        when {
+        val res = when {
             isWidthAtLeastExpanded -> {
                 if (isHeightAtLeastMedium) {
+                    AppLog.d(TAG, "width expanded, height medium")
                     ScreenDisplayArea.TWO_COLUMNS
                 } else {
+                    AppLog.d(TAG, "width expanded, height less than medium")
                     ScreenDisplayArea.SINGLE_COLUMN
                 }
             }
 
             isWidthAtLeastMedium -> {
+                AppLog.d(TAG, "width medium")
                 ScreenDisplayArea.TWO_COLUMNS
             }
 
             else -> {
+                AppLog.d(TAG, "width compact")
                 ScreenDisplayArea.SINGLE_COLUMN
             }
         }
+        AppLog.d(TAG, "res=$res")
+        res
     }
 }

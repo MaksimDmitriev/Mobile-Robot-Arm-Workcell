@@ -58,29 +58,40 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: phone-compact-api34
+          - name: compact-single-api34
             api-level: 34
-            profile: pixel_6
             arch: x86_64
-            wm-size: "1080x2400"
+            wm-size: "1080x1920"
             wm-density: "420"
-          - name: phone-compact-api36
-            api-level: 36
-            profile: pixel_6
-            arch: x86_64
-            wm-size: "1080x2400"
-            wm-density: "420"
-          - name: tablet-expanded-api34
+          - name: medium-two-api34
             api-level: 34
-            profile: pixel_c
             arch: x86_64
             wm-size: "1600x2560"
             wm-density: "320"
-          - name: tablet-expanded-api36
+          - name: expanded-tall-two-api36
             api-level: 36
-            profile: pixel_c
             arch: x86_64
-            wm-size: "1600x2560"
+            wm-size: "1800x2560"
+            wm-density: "320"
+          - name: expanded-short-single-api36
+            api-level: 36
+            arch: x86_64
+            wm-size: "2560x720"
+            wm-density: "320"
+          - name: boundary-width-600-api36
+            api-level: 36
+            arch: x86_64
+            wm-size: "1200x1920"
+            wm-density: "320"
+          - name: boundary-expanded-840x480-api36
+            api-level: 36
+            arch: x86_64
+            wm-size: "1680x960"
+            wm-density: "320"
+          - name: boundary-expanded-840x479-api36
+            api-level: 36
+            arch: x86_64
+            wm-size: "1680x958"
             wm-density: "320"
 
     steps:
@@ -111,7 +122,6 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api-level }}
-          profile: ${{ matrix.profile }}
           arch: ${{ matrix.arch }}
           script: |
             adb shell wm size "${{ matrix.wm-size }}"
