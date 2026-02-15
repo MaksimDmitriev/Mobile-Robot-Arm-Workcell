@@ -13,7 +13,6 @@ import sg.maksim.robot.workcell.ui.view.main.RoboPilotActivity
 
 @RunWith(AndroidJUnit4::class)
 class SmokeInstrumentedTest {
-
     @Test
     fun appContext_usesExpectedPackageName() {
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext

@@ -32,27 +32,28 @@ fun rememberScreenDisplayArea(): ScreenDisplayArea {
         val isWidthAtLeastMedium =
             windowSizeClass.isWidthAtLeastBreakpoint(Dimens.WIDTH_BREAKPOINT_MEDIUM)
 
-        val res = when {
-            isWidthAtLeastExpanded -> {
-                if (isHeightAtLeastMedium) {
-                    AppLog.d(TAG, "width expanded, height medium")
+        val res =
+            when {
+                isWidthAtLeastExpanded -> {
+                    if (isHeightAtLeastMedium) {
+                        AppLog.d(TAG, "width expanded, height medium")
+                        ScreenDisplayArea.TWO_COLUMNS
+                    } else {
+                        AppLog.d(TAG, "width expanded, height less than medium")
+                        ScreenDisplayArea.SINGLE_COLUMN
+                    }
+                }
+
+                isWidthAtLeastMedium -> {
+                    AppLog.d(TAG, "width medium")
                     ScreenDisplayArea.TWO_COLUMNS
-                } else {
-                    AppLog.d(TAG, "width expanded, height less than medium")
+                }
+
+                else -> {
+                    AppLog.d(TAG, "width compact")
                     ScreenDisplayArea.SINGLE_COLUMN
                 }
             }
-
-            isWidthAtLeastMedium -> {
-                AppLog.d(TAG, "width medium")
-                ScreenDisplayArea.TWO_COLUMNS
-            }
-
-            else -> {
-                AppLog.d(TAG, "width compact")
-                ScreenDisplayArea.SINGLE_COLUMN
-            }
-        }
         AppLog.d(TAG, "res=$res")
         res
     }
