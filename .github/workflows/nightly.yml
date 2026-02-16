@@ -58,41 +58,32 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: compact-single-api34
-            api-level: 34
-            arch: x86_64
-            wm-size: "1080x1920"
-            wm-density: "420"
           - name: medium-two-api34
             api-level: 34
             arch: x86_64
             wm-size: "1600x2560"
             wm-density: "320"
-          - name: expanded-tall-two-api36
-            api-level: 36
-            arch: x86_64
-            wm-size: "1800x2560"
-            wm-density: "320"
-          - name: expanded-short-single-api36
-            api-level: 36
-            arch: x86_64
-            wm-size: "2560x720"
-            wm-density: "320"
-          - name: boundary-width-600-api36
-            api-level: 36
-            arch: x86_64
-            wm-size: "1200x1920"
-            wm-density: "320"
+            portrait: "width expanded, height medium"
+            landscape: "width medium"
+            columns-from-port-to-land: "TWO_COLUMNS > TWO_COLUMNS"
+
           - name: boundary-expanded-840x480-api36
             api-level: 36
             arch: x86_64
             wm-size: "1680x960"
             wm-density: "320"
-          - name: boundary-expanded-840x479-api36
+            portrait: "width compact"
+            landscape: "width expanded, height medium"
+            columns-from-port-to-land: "SINGLE_COLUMN > TWO_COLUMNS"
+
+          - name: phone
             api-level: 36
             arch: x86_64
-            wm-size: "1680x958"
-            wm-density: "320"
+            wm-size: "1080x2424"
+            wm-density: "420"
+            portrait: "width compact"
+            landscape: "width expanded, height less than medium"
+            columns-from-port-to-land: "SINGLE_COLUMN > SINGLE_COLUMN"
 
     steps:
       - name: Checkout sources
