@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -43,6 +44,7 @@ private const val SPACE = ' '
 private const val LEFT_PARENTHESIS = '('
 private const val RIGHT_PARENTHESIS = ')'
 private const val DEBUG = "debug"
+const val SETTINGS_SCREEN_TAG = "settings_screen"
 
 @Composable
 fun SettingsScreen() {
@@ -62,6 +64,7 @@ fun SettingsContent(modifier: Modifier = Modifier) {
     Column(
         modifier =
             modifier
+                .testTag(SETTINGS_SCREEN_TAG)
                 .fillMaxSize()
                 .verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium),
