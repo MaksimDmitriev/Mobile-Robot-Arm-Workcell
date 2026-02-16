@@ -13,6 +13,40 @@ enum class ScreenDisplayArea {
     TWO_COLUMNS,
 }
 
+fun resolveScreenDisplayArea(
+    widthDp: Int,
+    heightDp: Int,
+): ScreenDisplayArea =
+    resolveScreenDisplayArea(
+        isWidthAtLeastExpanded = widthDp >= Dimens.WIDTH_BREAKPOINT_EXPANDED,
+        isHeightAtLeastMedium = heightDp >= Dimens.HEIGHT_BREAKPOINT_MEDIUM,
+        isWidthAtLeastMedium = widthDp >= Dimens.WIDTH_BREAKPOINT_MEDIUM,
+    )
+
+fun resolveScreenDisplayArea(
+    isWidthAtLeastExpanded: Boolean,
+    isHeightAtLeastMedium: Boolean,
+    isWidthAtLeastMedium: Boolean,
+): ScreenDisplayArea =
+    when {
+        isWidthAtLeastExpanded ->
+            if (isHeightAtLeastMedium) {
+                AppLog.d(TAG, "width expanded, height medium")
+                ScreenDisplayArea.TWO_COLUMNS
+            } else {
+                AppLog.d(TAG, "width expanded, height less than medium")
+                ScreenDisplayArea.SINGLE_COLUMN
+            }
+        isWidthAtLeastMedium -> {
+            AppLog.d(TAG, "width medium")
+            ScreenDisplayArea.TWO_COLUMNS
+        }
+        else -> {
+            AppLog.d(TAG, "width compact")
+            ScreenDisplayArea.SINGLE_COLUMN
+        }
+    }
+
 /**
  * Single source of truth for adaptive layout selection.
  *
@@ -25,35 +59,15 @@ enum class ScreenDisplayArea {
 fun rememberScreenDisplayArea(): ScreenDisplayArea {
     val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
     return remember(windowSizeClass) {
-        val isWidthAtLeastExpanded =
-            windowSizeClass.isWidthAtLeastBreakpoint(Dimens.WIDTH_BREAKPOINT_EXPANDED)
-        val isHeightAtLeastMedium =
-            windowSizeClass.isHeightAtLeastBreakpoint(Dimens.HEIGHT_BREAKPOINT_MEDIUM)
-        val isWidthAtLeastMedium =
-            windowSizeClass.isWidthAtLeastBreakpoint(Dimens.WIDTH_BREAKPOINT_MEDIUM)
-
         val res =
-            when {
-                isWidthAtLeastExpanded -> {
-                    if (isHeightAtLeastMedium) {
-                        AppLog.d(TAG, "width expanded, height medium")
-                        ScreenDisplayArea.TWO_COLUMNS
-                    } else {
-                        AppLog.d(TAG, "width expanded, height less than medium")
-                        ScreenDisplayArea.SINGLE_COLUMN
-                    }
-                }
-
-                isWidthAtLeastMedium -> {
-                    AppLog.d(TAG, "width medium")
-                    ScreenDisplayArea.TWO_COLUMNS
-                }
-
-                else -> {
-                    AppLog.d(TAG, "width compact")
-                    ScreenDisplayArea.SINGLE_COLUMN
-                }
-            }
+            resolveScreenDisplayArea(
+                isWidthAtLeastExpanded =
+                    windowSizeClass.isWidthAtLeastBreakpoint(Dimens.WIDTH_BREAKPOINT_EXPANDED),
+                isHeightAtLeastMedium =
+                    windowSizeClass.isHeightAtLeastBreakpoint(Dimens.HEIGHT_BREAKPOINT_MEDIUM),
+                isWidthAtLeastMedium =
+                    windowSizeClass.isWidthAtLeastBreakpoint(Dimens.WIDTH_BREAKPOINT_MEDIUM),
+            )
         AppLog.d(TAG, "res=$res")
         res
     }
