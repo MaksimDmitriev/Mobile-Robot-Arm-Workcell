@@ -109,6 +109,13 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: Print scenario
+        run: |
+          echo "Scenario: ${{ matrix.name }}"
+          echo "Portrait: ${{ matrix.portrait }}"
+          echo "Landscape: ${{ matrix.landscape }}"
+          echo "Columns (portrait->landscape): ${{ matrix['columns-from-port-to-land'] }}"
+
       - name: Run connected debug Android tests on emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
