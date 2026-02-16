@@ -23,6 +23,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -42,6 +43,8 @@ private const val JOINT_ID_J3 = "J3"
 private const val JOINT_ID_J4 = "J4"
 
 private val JOINT_BUTTON_SIZE = 72.dp
+const val MANUAL_CONTROL_SCREEN_TAG = "manual_control_screen"
+const val AUTO_CONTROL_SCREEN_TAG = "auto_control_screen"
 
 @Composable
 fun ControlScreen(desiredMode: OperationMode) {
@@ -64,7 +67,10 @@ fun ControlScreen(desiredMode: OperationMode) {
 
 @Composable
 private fun AutoControlScreen() {
-    Text(text = "auto")
+    Text(
+        text = "auto",
+        modifier = Modifier.testTag(AUTO_CONTROL_SCREEN_TAG),
+    )
 }
 
 @Composable
@@ -73,6 +79,7 @@ private fun ManualControlScreen() {
     Column(
         modifier =
             Modifier
+                .testTag(MANUAL_CONTROL_SCREEN_TAG)
                 .fillMaxSize()
                 .verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium),
