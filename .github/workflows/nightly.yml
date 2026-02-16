@@ -58,19 +58,31 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: medium-api34-tablet
+          - name: compact-single-api34
+            api-level: 34
+            arch: x86_64
+            wm-size: "1080x1920"
+            wm-density: "420"
+          - name: medium-two-api34-tablet
             api-level: 34
             arch: x86_64
             wm-size: "1600x2560"
             wm-density: "320"
+          - name: expanded-tall-two-api36
+            api-level: 36
+            arch: x86_64
+            wm-size: "1800x2560"
+            wm-density: "320"
+          - name: boundary-width-600-api36
+            api-level: 36
+            arch: x86_64
+            wm-size: "1200x1920"
+            wm-density: "320"
           - name: boundary-expanded-840x480-api36
-            description: ""
             api-level: 36
             arch: x86_64
             wm-size: "1680x960"
             wm-density: "320"
-
-
           - name: boundary-expanded-840x479-api36
             api-level: 36
             arch: x86_64
