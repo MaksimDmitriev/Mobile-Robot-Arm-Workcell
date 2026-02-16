@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.screenshot)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kover)
     alias(libs.plugins.detekt)
@@ -36,6 +37,8 @@ if (isReleaseRelatedTaskRequested && !isReleaseSigningConfigured) {
 }
 
 android {
+    experimentalProperties["android.experimental.enableScreenshotTest"] = true
+
     namespace = "sg.maksim.robot.workcell"
     compileSdk {
         version = release(36)
@@ -173,6 +176,7 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    screenshotTestImplementation(libs.screenshot.validation.api)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugRuntimeOnly(libs.androidx.compose.ui.test.manifest)
 }
