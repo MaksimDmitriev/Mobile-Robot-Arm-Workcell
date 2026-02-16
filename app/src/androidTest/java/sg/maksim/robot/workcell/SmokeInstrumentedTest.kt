@@ -22,7 +22,7 @@ class SmokeInstrumentedTest {
     val composeRule = createAndroidComposeRule<RoboPilotActivity>()
 
     @Test
-    fun sample_test() {
+    fun auto_mode_persists_after_rotation() {
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
         val autoLabel = appContext.getString(R.string.operation_mode_auto_label)
 
