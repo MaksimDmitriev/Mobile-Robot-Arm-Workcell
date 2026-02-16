@@ -58,7 +58,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: medium-two-api34
+          - name: tablet-1
             api-level: 34
             arch: x86_64
             wm-size: "1600x2560"
@@ -67,7 +67,7 @@ jobs:
             landscape: "width medium"
             columns-from-port-to-land: "TWO_COLUMNS > TWO_COLUMNS"
 
-          - name: boundary-expanded-840x480-api36
+          - name: tablet-2
             api-level: 36
             arch: x86_64
             wm-size: "1680x960"
