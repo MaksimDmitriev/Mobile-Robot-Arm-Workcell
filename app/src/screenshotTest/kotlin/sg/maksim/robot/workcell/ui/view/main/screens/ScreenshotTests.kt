@@ -7,7 +7,6 @@ import com.android.tools.screenshot.PreviewTest
 import sg.maksim.robot.workcell.ui.theme.RoboPilotTheme
 
 class ScreenshotTests {
-
     @PreviewTest
     @Preview(showBackground = true)
     @Composable
@@ -17,5 +16,3 @@ class ScreenshotTests {
         }
     }
 }
-
-
