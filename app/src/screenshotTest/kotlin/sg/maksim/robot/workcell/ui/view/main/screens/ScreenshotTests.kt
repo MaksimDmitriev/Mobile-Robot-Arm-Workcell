@@ -5,13 +5,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
 import sg.maksim.robot.workcell.ui.theme.RoboPilotTheme
+//
+// class ScreenshotTests {
+//
+// }
 
 @PreviewTest
-@Preview(showBackground = true, widthDp = 393, heightDp = 852)
+@Preview(showBackground = true)
 @Composable
-fun SettingsScreenScreenshotTest() {
-    RoboPilotTheme(darkTheme = false) {
-        Text(text = "123")
+fun SampleText() {
+    RoboPilotTheme {
+        Text(text = "Sample")
     }
 }
-

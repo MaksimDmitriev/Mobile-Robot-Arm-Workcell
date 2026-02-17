@@ -2,7 +2,6 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.screenshot)
     alias(libs.plugins.ksp)
@@ -118,17 +117,72 @@ fun runGitCommand(vararg args: String): String? =
 
 val gitChecksum = runGitCommand("rev-parse", "--short=6", "HEAD") ?: "nogit0"
 val gitDirtySuffix = if (runGitCommand("status", "--porcelain").isNullOrBlank()) "" else "-dirty"
+val configuredVersionName = android.defaultConfig.versionName ?: "0.0.0"
 
-android.applicationVariants.configureEach {
-    val resolvedVersionName = versionName ?: "0.0.0"
-    val buildTypeMarker = if (buildType.name == "debug") "-debug" else "-release"
-    val apkName =
-        "Robot-Arm-Workcell-$resolvedVersionName$buildTypeMarker-$gitChecksum$gitDirtySuffix.apk"
+fun registerApkRenameTask(buildType: String) {
+    val capitalizedBuildType = buildType.replaceFirstChar { it.uppercase() }
+    val buildTypeMarker = if (buildType == "debug") "-debug" else "-release"
+    val targetApkName =
+        "Robot-Arm-Workcell-$configuredVersionName$buildTypeMarker-$gitChecksum$gitDirtySuffix.apk"
+    val renameTaskName = "rename${capitalizedBuildType}ApkOutput"
 
-    outputs.configureEach {
-        (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName = apkName
+    val renameTask =
+        tasks.register(renameTaskName) {
+            group = "build"
+            description = "Renames $buildType APK output to the project naming convention."
+
+            doLast {
+                val apkOutputDir = layout.buildDirectory.dir("outputs/apk/$buildType").get().asFile
+                if (!apkOutputDir.exists()) {
+                    return@doLast
+                }
+
+                apkOutputDir
+                    .walkTopDown()
+                    .filter {
+                        it.isFile &&
+                            it.extension == "apk" &&
+                            it.name.startsWith("Robot-Arm-Workcell-")
+                    }.forEach { it.delete() }
+
+                val generatedApks =
+                    apkOutputDir
+                        .walkTopDown()
+                        .filter {
+                            it.isFile &&
+                                it.extension == "apk" &&
+                                !it.name.contains("unaligned") &&
+                                it.name.startsWith("app-")
+                        }.toList()
+
+                if (generatedApks.isEmpty()) {
+                    return@doLast
+                }
+
+                val sortedGeneratedApks = generatedApks.sortedBy { it.name }
+
+                sortedGeneratedApks.forEachIndexed { index, apkFile ->
+                    val outputName =
+                        if (sortedGeneratedApks.size == 1) {
+                            targetApkName
+                        } else {
+                            targetApkName.removeSuffix(".apk") + "-${index + 1}.apk"
+                        }
+                    val renamedFile = apkFile.parentFile.resolve(outputName)
+                    if (apkFile != renamedFile) {
+                        apkFile.copyTo(renamedFile, overwrite = true)
+                    }
+                }
+            }
+        }
+
+    tasks.matching { it.name == "assemble$capitalizedBuildType" }.configureEach {
+        finalizedBy(renameTask)
     }
 }
+
+registerApkRenameTask("debug")
+registerApkRenameTask("release")
 
 // ---- Kover configuration ----
 
@@ -162,6 +216,8 @@ dependencies {
     implementation(libs.androidx.compose.adaptive)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.screenshot.validation.api)
     ksp(libs.dagger.compiler)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
@@ -177,6 +233,7 @@ dependencies {
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     screenshotTestImplementation(libs.screenshot.validation.api)
+    screenshotTestImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugRuntimeOnly(libs.androidx.compose.ui.test.manifest)
 }
