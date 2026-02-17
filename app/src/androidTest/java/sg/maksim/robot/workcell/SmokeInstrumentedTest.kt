@@ -3,6 +3,10 @@ package sg.maksim.robot.workcell
 import android.content.pm.ActivityInfo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -35,6 +39,7 @@ class SmokeInstrumentedTest {
 
         clickNavItem(autoLabel)
         composeRule.onNodeWithTag(AUTO_CONTROL_SCREEN_TAG).assertIsDisplayed()
+        assertNavItemSelected(autoLabel)
 
         setOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
 
@@ -84,6 +89,14 @@ class SmokeInstrumentedTest {
     private fun clickNavItem(label: String) {
         composeRule.onNodeWithText(label, useUnmergedTree = true).performClick()
         composeRule.waitForIdle()
+    }
+
+    private fun assertNavItemSelected(label: String) {
+        composeRule
+            .onNode(
+                matcher = isSelectable() and hasAnyDescendant(hasText(label)),
+                useUnmergedTree = true,
+            ).assertIsSelected()
     }
 
     private fun setOrientation(orientation: Int) {
