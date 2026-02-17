@@ -1,8 +1,8 @@
 package sg.maksim.robot.workcell
 
 import android.content.pm.ActivityInfo
-import android.content.res.Configuration
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -29,8 +29,7 @@ class SmokeInstrumentedTest {
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
         val autoLabel = appContext.getString(R.string.operation_mode_auto_label)
 
-        composeRule.activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        composeRule.waitForIdle()
+        setOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
 
         composeRule.onNodeWithTag(MANUAL_CONTROL_SCREEN_TAG).assertIsDisplayed()
 
@@ -38,8 +37,7 @@ class SmokeInstrumentedTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(AUTO_CONTROL_SCREEN_TAG).assertIsDisplayed()
 
-        composeRule.activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        composeRule.waitForIdle()
+        setOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
 
         composeRule.onNodeWithTag(AUTO_CONTROL_SCREEN_TAG).assertIsDisplayed()
     }
@@ -49,28 +47,51 @@ class SmokeInstrumentedTest {
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
         val settingsLabel = appContext.getString(R.string.nav_settings)
 
-        composeRule.activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        composeRule.waitForIdle()
+        setOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
         val portraitArea = currentDisplayArea()
 
-        composeRule.onNodeWithText(settingsLabel, useUnmergedTree = true).performClick()
-        composeRule.waitForIdle()
-        composeRule.onNodeWithTag(SETTINGS_SCREEN_TAG).assertIsDisplayed()
-
-        composeRule.activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        }
-        composeRule.waitForIdle()
+        setOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
         val landscapeArea = currentDisplayArea()
-        val manualScreenIsComposed =
-            portraitArea == ScreenDisplayArea.SINGLE_COLUMN &&
-                landscapeArea == ScreenDisplayArea.TWO_COLUMNS
 
-        if (manualScreenIsComposed) {
-            composeRule.onNodeWithTag(MANUAL_CONTROL_SCREEN_TAG).assertIsDisplayed()
-        } else {
-            composeRule.onNodeWithTag(SETTINGS_SCREEN_TAG).assertIsDisplayed()
+        setOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
+        when {
+            portraitArea == ScreenDisplayArea.SINGLE_COLUMN && landscapeArea == ScreenDisplayArea.SINGLE_COLUMN -> {
+                composeRule.onNodeWithText(settingsLabel, useUnmergedTree = true).performClick()
+                composeRule.waitForIdle()
+                composeRule.onNodeWithTag(SETTINGS_SCREEN_TAG).assertIsDisplayed()
+                composeRule.onNodeWithTag(MANUAL_CONTROL_SCREEN_TAG).assertIsNotDisplayed()
+                setOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
+                composeRule.onNodeWithTag(SETTINGS_SCREEN_TAG).assertIsDisplayed()
+                composeRule.onNodeWithTag(MANUAL_CONTROL_SCREEN_TAG).assertIsNotDisplayed()
+            }
+
+            portraitArea == ScreenDisplayArea.SINGLE_COLUMN && landscapeArea == ScreenDisplayArea.TWO_COLUMNS -> {
+                composeRule.onNodeWithText(settingsLabel, useUnmergedTree = true).performClick()
+                composeRule.waitForIdle()
+                composeRule.onNodeWithTag(SETTINGS_SCREEN_TAG).assertIsDisplayed()
+                composeRule.onNodeWithTag(MANUAL_CONTROL_SCREEN_TAG).assertIsNotDisplayed()
+                setOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
+                composeRule.onNodeWithTag(SETTINGS_SCREEN_TAG).assertIsDisplayed()
+                composeRule.onNodeWithTag(MANUAL_CONTROL_SCREEN_TAG).assertIsDisplayed()
+            }
+
+            portraitArea == ScreenDisplayArea.TWO_COLUMNS && landscapeArea == ScreenDisplayArea.TWO_COLUMNS -> {
+                composeRule.onNodeWithText(settingsLabel, useUnmergedTree = true).performClick()
+                composeRule.waitForIdle()
+                composeRule.onNodeWithTag(SETTINGS_SCREEN_TAG).assertIsDisplayed()
+                composeRule.onNodeWithTag(MANUAL_CONTROL_SCREEN_TAG).assertIsDisplayed()
+                setOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
+                composeRule.onNodeWithTag(SETTINGS_SCREEN_TAG).assertIsDisplayed()
+                composeRule.onNodeWithTag(MANUAL_CONTROL_SCREEN_TAG).assertIsDisplayed()
+            }
+        }
+    }
+
+    private fun setOrientation(orientation: Int) {
+        composeRule.activity.requestedOrientation = orientation
+        composeRule.waitForIdle()
+        composeRule.waitUntil(5_000) {
+            composeRule.activity.requestedOrientation == orientation
         }
     }
 
