@@ -33,8 +33,7 @@ class SmokeInstrumentedTest {
 
         composeRule.onNodeWithTag(MANUAL_CONTROL_SCREEN_TAG).assertIsDisplayed()
 
-        composeRule.onNodeWithText(autoLabel, useUnmergedTree = true).performClick()
-        composeRule.waitForIdle()
+        clickNavItem(autoLabel)
         composeRule.onNodeWithTag(AUTO_CONTROL_SCREEN_TAG).assertIsDisplayed()
 
         setOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
@@ -54,10 +53,9 @@ class SmokeInstrumentedTest {
         val landscapeArea = currentDisplayArea()
 
         setOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
+        clickNavItem(settingsLabel)
         when {
             portraitArea == ScreenDisplayArea.SINGLE_COLUMN && landscapeArea == ScreenDisplayArea.SINGLE_COLUMN -> {
-                composeRule.onNodeWithText(settingsLabel, useUnmergedTree = true).performClick()
-                composeRule.waitForIdle()
                 composeRule.onNodeWithTag(SETTINGS_SCREEN_TAG).assertIsDisplayed()
                 composeRule.onNodeWithTag(MANUAL_CONTROL_SCREEN_TAG).assertIsNotDisplayed()
                 setOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
@@ -66,8 +64,6 @@ class SmokeInstrumentedTest {
             }
 
             portraitArea == ScreenDisplayArea.SINGLE_COLUMN && landscapeArea == ScreenDisplayArea.TWO_COLUMNS -> {
-                composeRule.onNodeWithText(settingsLabel, useUnmergedTree = true).performClick()
-                composeRule.waitForIdle()
                 composeRule.onNodeWithTag(SETTINGS_SCREEN_TAG).assertIsDisplayed()
                 composeRule.onNodeWithTag(MANUAL_CONTROL_SCREEN_TAG).assertIsNotDisplayed()
                 setOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
@@ -76,8 +72,6 @@ class SmokeInstrumentedTest {
             }
 
             portraitArea == ScreenDisplayArea.TWO_COLUMNS && landscapeArea == ScreenDisplayArea.TWO_COLUMNS -> {
-                composeRule.onNodeWithText(settingsLabel, useUnmergedTree = true).performClick()
-                composeRule.waitForIdle()
                 composeRule.onNodeWithTag(SETTINGS_SCREEN_TAG).assertIsDisplayed()
                 composeRule.onNodeWithTag(MANUAL_CONTROL_SCREEN_TAG).assertIsDisplayed()
                 setOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
@@ -85,6 +79,11 @@ class SmokeInstrumentedTest {
                 composeRule.onNodeWithTag(MANUAL_CONTROL_SCREEN_TAG).assertIsDisplayed()
             }
         }
+    }
+
+    private fun clickNavItem(label: String) {
+        composeRule.onNodeWithText(label, useUnmergedTree = true).performClick()
+        composeRule.waitForIdle()
     }
 
     private fun setOrientation(orientation: Int) {
