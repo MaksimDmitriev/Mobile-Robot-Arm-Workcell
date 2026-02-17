@@ -160,6 +160,7 @@ fun registerApkRenameTask(buildType: String) {
                 }
 
                 val sortedGeneratedApks = generatedApks.sortedBy { it.name }
+                val renamedFileNames = mutableMapOf<String, String>()
 
                 sortedGeneratedApks.forEachIndexed { index, apkFile ->
                     val outputName =
@@ -170,8 +171,26 @@ fun registerApkRenameTask(buildType: String) {
                         }
                     val renamedFile = apkFile.parentFile.resolve(outputName)
                     if (apkFile != renamedFile) {
-                        apkFile.copyTo(renamedFile, overwrite = true)
+                        if (renamedFile.exists()) {
+                            renamedFile.delete()
+                        }
+                        val renamed = apkFile.renameTo(renamedFile)
+                        if (!renamed) {
+                            // Fallback for environments where renameTo can fail across FS boundaries.
+                            apkFile.copyTo(renamedFile, overwrite = true)
+                            apkFile.delete()
+                        }
                     }
+                    renamedFileNames[apkFile.name] = outputName
+                }
+
+                val metadataFile = apkOutputDir.resolve("output-metadata.json")
+                if (metadataFile.exists() && renamedFileNames.isNotEmpty()) {
+                    var metadataText = metadataFile.readText()
+                    renamedFileNames.forEach { (from, to) ->
+                        metadataText = metadataText.replace("\"$from\"", "\"$to\"")
+                    }
+                    metadataFile.writeText(metadataText)
                 }
             }
         }
