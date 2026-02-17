@@ -39,17 +39,18 @@ class SmokeInstrumentedTest {
 
         clickNavItem(autoLabel)
         composeRule.onNodeWithTag(AUTO_CONTROL_SCREEN_TAG).assertIsDisplayed()
-        assertNavItemSelected(autoLabel)
 
         setOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
 
         composeRule.onNodeWithTag(AUTO_CONTROL_SCREEN_TAG).assertIsDisplayed()
+        assertNavItemSelected(autoLabel)
     }
 
     @Test
     fun switch_from_settings_to_manual_when_changing_from_two_to_single_column() {
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
         val settingsLabel = appContext.getString(R.string.nav_settings)
+        val manualLabel = appContext.getString(R.string.operation_mode_manual_label)
 
         setOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
         val portraitArea = currentDisplayArea()
@@ -66,14 +67,17 @@ class SmokeInstrumentedTest {
                 setOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
                 composeRule.onNodeWithTag(SETTINGS_SCREEN_TAG).assertIsDisplayed()
                 composeRule.onNodeWithTag(MANUAL_CONTROL_SCREEN_TAG).assertIsNotDisplayed()
+                assertNavItemSelected(settingsLabel)
             }
 
             portraitArea == ScreenDisplayArea.SINGLE_COLUMN && landscapeArea == ScreenDisplayArea.TWO_COLUMNS -> {
                 composeRule.onNodeWithTag(SETTINGS_SCREEN_TAG).assertIsDisplayed()
                 composeRule.onNodeWithTag(MANUAL_CONTROL_SCREEN_TAG).assertIsNotDisplayed()
+                assertNavItemSelected(settingsLabel)
                 setOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
                 composeRule.onNodeWithTag(SETTINGS_SCREEN_TAG).assertIsDisplayed()
                 composeRule.onNodeWithTag(MANUAL_CONTROL_SCREEN_TAG).assertIsDisplayed()
+                assertNavItemSelected(manualLabel)
             }
 
             portraitArea == ScreenDisplayArea.TWO_COLUMNS && landscapeArea == ScreenDisplayArea.TWO_COLUMNS -> {
