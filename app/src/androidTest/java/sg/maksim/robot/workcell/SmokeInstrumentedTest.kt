@@ -59,7 +59,9 @@ class SmokeInstrumentedTest {
         val landscapeArea = currentDisplayArea()
 
         setOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
-        clickNavItem(settingsLabel)
+        if (portraitArea == ScreenDisplayArea.SINGLE_COLUMN) {
+            clickNavItem(settingsLabel)
+        }
         when {
             portraitArea == ScreenDisplayArea.SINGLE_COLUMN && landscapeArea == ScreenDisplayArea.SINGLE_COLUMN -> {
                 composeRule.onNodeWithTag(SETTINGS_SCREEN_TAG).assertIsDisplayed()
