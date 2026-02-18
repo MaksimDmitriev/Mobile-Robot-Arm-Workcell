@@ -14,6 +14,14 @@ on:
         options:
           - 'false'
           - 'true'
+      upload_success_artifacts:
+        description: 'For branch build only: upload artifacts on success'
+        required: true
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
 
 jobs:
   build:
@@ -67,3 +75,55 @@ jobs:
             echo "Running regularBuild"
             ./gradlew regularBuild --no-build-cache --no-configuration-cache --stacktrace --no-daemon
           fi
+
+      - name: Upload branch failure reports
+        if: failure() && github.ref_name != 'main' && inputs.run_main_build != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: branch-failure-reports-${{ github.run_number }}
+          path: |
+            app/build/reports/**
+            !app/build/reports/dependency-analysis/**
+            build/reports/**
+            !build/reports/dependency-analysis/**
+            app/build/test-results/**
+          if-no-files-found: warn
+          retention-days: 3
+
+      - name: Upload branch success artifacts (manual opt-in)
+        if: success() && github.event_name == 'workflow_dispatch' && github.ref_name != 'main' && inputs.run_main_build != 'true' && inputs.upload_success_artifacts == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: branch-success-artifacts-${{ github.run_number }}
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/reports/**
+            !app/build/reports/dependency-analysis/**
+            build/reports/**
+            !build/reports/dependency-analysis/**
+          if-no-files-found: warn
+          retention-days: 3
+
+      - name: Upload main release outputs
+        if: always() && (github.ref_name == 'main' || inputs.run_main_build == 'true')
+        uses: actions/upload-artifact@v4
+        with:
+          name: main-release-outputs-${{ github.run_number }}
+          path: |
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/bundle/release/*.aab
+          if-no-files-found: warn
+          retention-days: 10
+
+      - name: Upload main reports
+        if: always() && (github.ref_name == 'main' || inputs.run_main_build == 'true')
+        uses: actions/upload-artifact@v4
+        with:
+          name: main-reports-${{ github.run_number }}
+          path: |
+            app/build/reports/**
+            !app/build/reports/dependency-analysis/**
+            build/reports/**
+            !build/reports/dependency-analysis/**
+          if-no-files-found: warn
+          retention-days: 10
