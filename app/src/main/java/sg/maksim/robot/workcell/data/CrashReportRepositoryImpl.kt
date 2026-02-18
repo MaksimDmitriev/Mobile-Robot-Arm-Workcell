@@ -13,7 +13,8 @@ class CrashReportRepositoryImpl
     constructor(
         private val crashReportDataSource: CrashReportDataSource,
     ) : CrashReportRepository {
-        override fun observePendingCrashReports(): Flow<List<CrashReport>> = crashReportDataSource.observePendingCrashReports()
+        override fun observePendingCrashReports(): Flow<List<CrashReport>> =
+            crashReportDataSource.observePendingCrashReports()
 
         override suspend fun reportPendingCrashReports() {
             crashReportDataSource.reportPendingCrashReports()

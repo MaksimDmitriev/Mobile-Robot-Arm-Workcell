@@ -3,7 +3,6 @@ package sg.maksim.robot.workcell.util
 import android.content.Context
 import android.os.Build
 import android.os.Process
-import android.util.Log
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -46,7 +45,7 @@ object CrashReporter {
                 appendLine("SDK: ${Build.VERSION.SDK_INT} (${Build.VERSION.RELEASE})")
                 appendLine()
                 appendLine("Stacktrace:")
-                appendLine(Log.getStackTraceString(t))
+                appendLine(AppLog.getStackTraceString(t))
             }
 
         file.writeText(report)

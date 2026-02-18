@@ -74,4 +74,6 @@ object AppLog {
             Log.e(tag, message, tr)
         }
     }
+
+    fun getStackTraceString(t: Throwable): String = Log.getStackTraceString(t)
 }
