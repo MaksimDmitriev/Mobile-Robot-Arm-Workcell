@@ -15,7 +15,7 @@ on:
           - 'false'
           - 'true'
       upload_success_artifacts:
-        description: 'For branch build only: upload artifacts on success'
+        description: 'For branch build only: upload artifacts when enabled'
         required: true
         default: 'false'
         type: choice
@@ -76,31 +76,28 @@ jobs:
             ./gradlew regularBuild --no-build-cache --no-configuration-cache --stacktrace --no-daemon
           fi
 
-      - name: Upload branch failure reports
-        if: failure() && github.ref_name != 'main' && inputs.run_main_build != 'true'
+      - name: Upload branch build outputs (manual opt-in)
+        if: always() && github.event_name == 'workflow_dispatch' && github.ref_name != 'main' && inputs.run_main_build != 'true' && inputs.upload_success_artifacts == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: branch-failure-reports-${{ github.run_number }}
+          name: branch-build-outputs-${{ github.run_number }}
+          path: |
+            app/build/outputs/apk/**/*.apk
+            app/build/outputs/bundle/**/*.aab
+          if-no-files-found: warn
+          retention-days: 3
+
+      - name: Upload branch reports (manual opt-in)
+        if: always() && github.event_name == 'workflow_dispatch' && github.ref_name != 'main' && inputs.run_main_build != 'true' && inputs.upload_success_artifacts == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: branch-reports-${{ github.run_number }}
           path: |
             app/build/reports/**
             !app/build/reports/dependency-analysis/**
             build/reports/**
             !build/reports/dependency-analysis/**
             app/build/test-results/**
-          if-no-files-found: warn
-          retention-days: 3
-
-      - name: Upload branch success artifacts (manual opt-in)
-        if: success() && github.event_name == 'workflow_dispatch' && github.ref_name != 'main' && inputs.run_main_build != 'true' && inputs.upload_success_artifacts == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: branch-success-artifacts-${{ github.run_number }}
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/reports/**
-            !app/build/reports/dependency-analysis/**
-            build/reports/**
-            !build/reports/dependency-analysis/**
           if-no-files-found: warn
           retention-days: 3
 
