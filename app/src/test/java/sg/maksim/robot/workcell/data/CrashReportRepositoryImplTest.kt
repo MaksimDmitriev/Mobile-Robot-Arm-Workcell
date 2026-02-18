@@ -7,7 +7,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import sg.maksim.robot.workcell.data.source.CrashReportDataSource
 import sg.maksim.robot.workcell.domain.model.CrashReport
 
 class CrashReportRepositoryImplTest {

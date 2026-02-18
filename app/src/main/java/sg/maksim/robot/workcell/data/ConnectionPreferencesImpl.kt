@@ -1,4 +1,4 @@
-package sg.maksim.robot.workcell.data.preferences
+package sg.maksim.robot.workcell.data
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
