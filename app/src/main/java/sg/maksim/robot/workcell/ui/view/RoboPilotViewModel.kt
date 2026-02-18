@@ -11,6 +11,7 @@ import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.model.RobotState
 import sg.maksim.robot.workcell.domain.model.TaskPreset
+import sg.maksim.robot.workcell.domain.repository.CrashReportRepository
 import sg.maksim.robot.workcell.domain.repository.RobotRepository
 import sg.maksim.robot.workcell.domain.validation.ConnectionSettingsValidator
 import javax.inject.Inject
@@ -20,12 +21,14 @@ data class RoboPilotUiState(
     val presets: List<TaskPreset> = emptyList(),
     val selectedMode: OperationMode = OperationMode.MANUAL,
     val connection: RobotConnectionSettings = RobotConnectionSettings.DEFAULT,
+    val pendingCrashReportsCount: Int = 0,
 )
 
 class RoboPilotViewModel
     @Inject
     constructor(
         private val repo: RobotRepository,
+        private val crashReportRepository: CrashReportRepository,
         private val connectionSettingsValidator: ConnectionSettingsValidator,
     ) : ViewModel() {
         private val _ui = MutableStateFlow(RoboPilotUiState())
@@ -38,12 +41,14 @@ class RoboPilotViewModel
                     repo.observeTaskPresets(),
                     repo.observeMode(),
                     repo.observeConnectionSettings(),
-                ) { robot, presets, mode, connection ->
+                    crashReportRepository.observePendingCrashReports(),
+                ) { robot, presets, mode, connection, pendingCrashReports ->
                     RoboPilotUiState(
                         robot = robot,
                         presets = presets,
                         selectedMode = mode,
                         connection = connection,
+                        pendingCrashReportsCount = pendingCrashReports.size,
                     )
                 }.collect { _ui.value = it }
             }
@@ -64,6 +69,12 @@ class RoboPilotViewModel
         fun setConnectionSettings(settings: RobotConnectionSettings) {
             viewModelScope.launch {
                 repo.setConnectionSettings(settings)
+            }
+        }
+
+        fun reportPendingCrashReports() {
+            viewModelScope.launch {
+                crashReportRepository.reportPendingCrashReports()
             }
         }
 

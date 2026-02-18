@@ -1,5 +1,6 @@
 package sg.maksim.robot.workcell.ui.view.main.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.annotation.StringRes
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -73,7 +73,10 @@ fun SettingsContent(modifier: Modifier = Modifier) {
             isValidIpAddress = viewModel::isValidIpAddress,
             parsePort = viewModel::parsePort,
         )
-        ReportCrashCard()
+        ReportCrashCard(
+            hasCrashesToReport = uiState.pendingCrashReportsCount > 0,
+            onReportClick = viewModel::reportPendingCrashReports,
+        )
         AboutCard()
     }
 }
@@ -186,7 +189,7 @@ private fun ConnectionTextField(
 private fun SettingsButton(
     enabled: Boolean,
     text: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     Button(
         onClick = onClick,
@@ -202,30 +205,34 @@ private fun SettingsButton(
 }
 
 @Composable
-fun ReportCrashCard() {
+fun ReportCrashCard(
+    hasCrashesToReport: Boolean,
+    onReportClick: () -> Unit,
+) {
     SettingsCard(
         title = sectionTitle(R.string.settings_report_crash_title),
-        content = if (false) {
-            {
-                CrashesToReport()
-            }
-        } else {
-            {
-                NoCrashesToReport()
-            }
-        },
+        content =
+            if (hasCrashesToReport) {
+                {
+                    CrashesToReport(onReportClick = onReportClick)
+                }
+            } else {
+                {
+                    NoCrashesToReport()
+                }
+            },
     )
 }
 
 @Composable
-private fun CrashesToReport() {
+private fun CrashesToReport(onReportClick: () -> Unit) {
     Column {
         SettingsBodyText(text = stringResource(R.string.settings_report_crashes_message))
         Spacer(modifier = Modifier.height(Dimens.paddingMedium))
         SettingsButton(
             enabled = true,
             text = stringResource(R.string.settings_report),
-            onClick = {}
+            onClick = onReportClick,
         )
     }
 }

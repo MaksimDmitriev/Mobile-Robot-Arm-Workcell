@@ -10,9 +10,6 @@ import java.util.Date
 import java.util.Locale
 
 object CrashReporter {
-
-    private const val DIR = "crash_reports"
-
     fun install(context: Context) {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
 
@@ -29,23 +26,28 @@ object CrashReporter {
         }
     }
 
-    private fun writeCrashToFile(context: Context, thread: Thread, t: Throwable) {
-        val dir = File(context.filesDir, DIR).apply { mkdirs() }
+    private fun writeCrashToFile(
+        context: Context,
+        thread: Thread,
+        t: Throwable,
+    ) {
+        val dir = File(context.filesDir, CRASH_REPORTS_DIR_NAME).apply { mkdirs() }
 
         val ts = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date())
-        val file = File(dir, "crash_$ts.txt")
+        val file = File(dir, "$CRASH_REPORT_FILE_PREFIX$ts$CRASH_REPORT_FILE_SUFFIX")
 
-        val report = buildString {
-            appendLine("=== Crash Report ===")
-            appendLine("Time: $ts")
-            appendLine("Thread: ${thread.name} (${thread.id})")
-            appendLine("App: ${context.packageName}")
-            appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}")
-            appendLine("SDK: ${Build.VERSION.SDK_INT} (${Build.VERSION.RELEASE})")
-            appendLine()
-            appendLine("Stacktrace:")
-            appendLine(Log.getStackTraceString(t))
-        }
+        val report =
+            buildString {
+                appendLine("=== Crash Report ===")
+                appendLine("Time: $ts")
+                appendLine("Thread: ${thread.name} (${thread.id})")
+                appendLine("App: ${context.packageName}")
+                appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}")
+                appendLine("SDK: ${Build.VERSION.SDK_INT} (${Build.VERSION.RELEASE})")
+                appendLine()
+                appendLine("Stacktrace:")
+                appendLine(Log.getStackTraceString(t))
+            }
 
         file.writeText(report)
     }
