@@ -29,5 +29,9 @@
     <string name="settings_robot_port_label">Port</string>
     <string name="settings_connect_button_label">Connect</string>
     <string name="settings_about_section_title">About</string>
+    <string name="settings_report_crash_title">Report Crash</string>
+    <string name="settings_report_crashes_message">There are crashes to report</string>
+    <string name="settings_report_no_crashes_message">No crashes to report 🎉</string>
+    <string name="settings_report">Report</string>
     <string name="settings_app_version">App Version</string>
 </resources>

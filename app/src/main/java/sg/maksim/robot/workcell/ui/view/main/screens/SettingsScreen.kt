@@ -75,6 +75,7 @@ fun SettingsContent(modifier: Modifier = Modifier) {
             isValidIpAddress = viewModel::isValidIpAddress,
             parsePort = viewModel::parsePort,
         )
+        ReportCrashCard()
         AboutCard()
     }
 }
@@ -157,7 +158,8 @@ private fun ConnectionCardForm(
 
     Spacer(modifier = Modifier.height(Dimens.paddingMedium))
 
-    ConnectionConnectButton(
+    SettingsButton(
+        text = stringResource(R.string.settings_connect_button_label),
         enabled = state.canConnect,
         onClick = onConnectClick,
     )
@@ -194,9 +196,10 @@ private fun ConnectionPortField(
 }
 
 @Composable
-private fun ConnectionConnectButton(
+private fun SettingsButton(
     enabled: Boolean,
-    onClick: () -> Unit,
+    text: String,
+    onClick: () -> Unit
 ) {
     Button(
         onClick = onClick,
@@ -204,11 +207,55 @@ private fun ConnectionConnectButton(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(
-            text = stringResource(R.string.settings_connect_button_label),
+            text = text,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
     }
+}
+
+@Composable
+fun ReportCrashCard() {
+    SettingsCard(
+        title = stringResource(R.string.settings_report_crash_title).uppercase(Locale.getDefault()),
+        content = if (false) {
+            {
+                CrashesToReport()
+            }
+        } else {
+            {
+                NoCrashesToReport()
+            }
+        },
+    )
+}
+
+@Composable
+private fun CrashesToReport() {
+    Column {
+        Text(
+            text = stringResource(R.string.settings_report_crashes_message),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(Dimens.paddingMedium))
+        SettingsButton(
+            enabled = true,
+            text = stringResource(R.string.settings_report),
+            onClick = {}
+        )
+    }
+}
+
+@Composable
+private fun NoCrashesToReport() {
+    Text(
+        text = stringResource(R.string.settings_report_no_crashes_message),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.fillMaxWidth()
+    )
 }
 
 @Composable
