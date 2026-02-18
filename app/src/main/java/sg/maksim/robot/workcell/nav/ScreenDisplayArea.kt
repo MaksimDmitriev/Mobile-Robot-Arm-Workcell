@@ -3,7 +3,7 @@ package sg.maksim.robot.workcell.nav
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import sg.maksim.robot.workcell.AppLog
+import sg.maksim.robot.workcell.util.AppLog
 import sg.maksim.robot.workcell.ui.theme.Dimens
 
 private const val TAG = "ScreenDisplayArea"

@@ -27,7 +27,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import sg.maksim.robot.workcell.AppLog
+import sg.maksim.robot.workcell.util.AppLog
 import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.ui.base.daggerViewModel

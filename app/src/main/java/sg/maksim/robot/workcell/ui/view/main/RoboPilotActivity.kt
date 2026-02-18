@@ -9,7 +9,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModelProvider
-import sg.maksim.robot.workcell.MyApp
+import sg.maksim.robot.workcell.util.MyApp
 import sg.maksim.robot.workcell.ui.base.LocalViewModelFactory
 import sg.maksim.robot.workcell.ui.theme.RoboPilotTheme
 

@@ -214,7 +214,7 @@ kover {
                     "*.R$*",
                     "*.BuildConfig",
                     "*.Manifest*",
-                    "sg.maksim.robot.workcell.AppLog*",
+                    "sg.maksim.robot.workcell.util.*",
                     "sg.maksim.robot.workcell.ui.*",
                     "sg.maksim.robot.workcell.di.*",
                     "sg.maksim.robot.workcell.nav.*",
