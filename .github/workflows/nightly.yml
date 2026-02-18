@@ -52,31 +52,38 @@ jobs:
 
   nightly-ui-tests:
     needs: nightly-build
+    name: nightly-ui-tests (${{ matrix.name }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: phone-compact-portrait-api34
+          - name: tablet-1
             api-level: 34
-            profile: pixel_7
-            orientation: portrait
-            wm-size: ""
-          - name: phone-compact-landscape-api34
-            api-level: 34
-            profile: pixel_7
-            orientation: landscape
-            wm-size: "840x420"
-          - name: tablet-expanded-api36
+            arch: x86_64
+            wm-size: "1600x2560"
+            wm-density: "320"
+            portrait: "width expanded, height medium"
+            landscape: "width medium"
+            columns-from-port-to-land: "TWO_COLUMNS > TWO_COLUMNS"
+
+          - name: tablet-2
             api-level: 36
-            profile: pixel_tablet
-            orientation: portrait
-            wm-size: ""
-          - name: foldable-medium-expanded-api36
+            arch: x86_64
+            wm-size: "1680x960"
+            wm-density: "320"
+            portrait: "width compact"
+            landscape: "width expanded, height medium"
+            columns-from-port-to-land: "SINGLE_COLUMN > TWO_COLUMNS"
+
+          - name: phone
             api-level: 36
-            profile: pixel_fold
-            orientation: portrait
-            wm-size: ""
+            arch: x86_64
+            wm-size: "1080x2424"
+            wm-density: "420"
+            portrait: "width compact"
+            landscape: "width expanded, height less than medium"
+            columns-from-port-to-land: "SINGLE_COLUMN > SINGLE_COLUMN"
 
     steps:
       - name: Checkout sources
@@ -102,20 +109,20 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: Print scenario
+        run: |
+          echo "Scenario: ${{ matrix.name }}"
+          echo "Portrait: ${{ matrix.portrait }}"
+          echo "Landscape: ${{ matrix.landscape }}"
+          echo "Columns (portrait->landscape): ${{ matrix['columns-from-port-to-land'] }}"
+
       - name: Run connected debug Android tests on emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api-level }}
-          profile: ${{ matrix.profile }}
-          arch: x86_64
+          arch: ${{ matrix.arch }}
           script: |
-            if [[ "${{ matrix.orientation }}" == "landscape" ]]; then
-              adb shell settings put system accelerometer_rotation 0
-              adb shell settings put system user_rotation 1
-            fi
-
-            if [[ -n "${{ matrix.wm-size }}" ]]; then
-              adb shell wm size "${{ matrix.wm-size }}"
-            fi
+            adb shell wm size "${{ matrix.wm-size }}"
+            adb shell wm density "${{ matrix.wm-density }}"
 
             ./gradlew :app:connectedDebugAndroidTest --no-build-cache --no-configuration-cache --stacktrace --no-daemon

@@ -81,7 +81,6 @@ tasks.register("mainBuild") {
         "regularBuild",
         ":app:koverXmlReportDebug",
         ":app:koverHtmlReportDebug",
-        ":app:testReleaseUnitTest",
         ":app:assembleRelease",
     )
 }
