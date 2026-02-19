@@ -1,4 +1,4 @@
-package sg.maksim.robot.workcell
+package sg.maksim.robot.workcell.util
 
 import android.app.Application
 import sg.maksim.robot.workcell.di.AppComponent
@@ -11,6 +11,7 @@ class MyApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        CrashReporter.install(this)
         appComponent = DaggerAppComponent.factory().create(this)
     }
 }

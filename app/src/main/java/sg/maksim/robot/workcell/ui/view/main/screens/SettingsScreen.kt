@@ -1,5 +1,6 @@
 package sg.maksim.robot.workcell.ui.view.main.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,9 +41,6 @@ import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
 import java.util.Locale
 
-private const val SPACE = ' '
-private const val LEFT_PARENTHESIS = '('
-private const val RIGHT_PARENTHESIS = ')'
 private const val DEBUG = "debug"
 const val SETTINGS_SCREEN_TAG = "settings_screen"
 
@@ -74,6 +72,10 @@ fun SettingsContent(modifier: Modifier = Modifier) {
             onConnect = viewModel::setConnectionSettings,
             isValidIpAddress = viewModel::isValidIpAddress,
             parsePort = viewModel::parsePort,
+        )
+        ReportCrashCard(
+            hasCrashesToReport = uiState.pendingCrashReportsCount > 0,
+            onReportClick = viewModel::reportPendingCrashReports,
         )
         AboutCard()
     }
@@ -116,9 +118,7 @@ private fun ConnectionCard(
 
     SettingsCard(
         modifier = modifier,
-        title =
-            stringResource(R.string.settings_connection_section_title)
-                .uppercase(Locale.getDefault()),
+        title = sectionTitle(R.string.settings_connection_section_title),
         content = {
             ConnectionCardForm(
                 state = formState,
@@ -143,59 +143,52 @@ private fun ConnectionCardForm(
     onPortTextChange: (String) -> Unit,
     onConnectClick: () -> Unit,
 ) {
-    ConnectionIpAddressField(
+    ConnectionTextField(
         value = state.ipAddress,
         onValueChange = onIpAddressChange,
+        labelText = stringResource(R.string.settings_robot_ip_address_label),
+        keyboardType = KeyboardType.Decimal,
     )
 
     Spacer(modifier = Modifier.height(Dimens.paddingMedium))
 
-    ConnectionPortField(
+    ConnectionTextField(
         value = state.portText,
         onValueChange = onPortTextChange,
+        labelText = stringResource(R.string.settings_robot_port_label),
+        keyboardType = KeyboardType.Number,
     )
 
     Spacer(modifier = Modifier.height(Dimens.paddingMedium))
 
-    ConnectionConnectButton(
+    SettingsButton(
+        text = stringResource(R.string.settings_connect_button_label),
         enabled = state.canConnect,
         onClick = onConnectClick,
     )
 }
 
 @Composable
-private fun ConnectionIpAddressField(
+private fun ConnectionTextField(
     value: String,
     onValueChange: (String) -> Unit,
+    labelText: String,
+    keyboardType: KeyboardType,
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(stringResource(R.string.settings_robot_ip_address_label)) },
+        label = { Text(labelText) },
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
     )
 }
 
 @Composable
-private fun ConnectionPortField(
-    value: String,
-    onValueChange: (String) -> Unit,
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(stringResource(R.string.settings_robot_port_label)) },
-        modifier = Modifier.fillMaxWidth(),
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-    )
-}
-
-@Composable
-private fun ConnectionConnectButton(
+private fun SettingsButton(
     enabled: Boolean,
+    text: String,
     onClick: () -> Unit,
 ) {
     Button(
@@ -204,7 +197,7 @@ private fun ConnectionConnectButton(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(
-            text = stringResource(R.string.settings_connect_button_label),
+            text = text,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -212,29 +205,50 @@ private fun ConnectionConnectButton(
 }
 
 @Composable
+fun ReportCrashCard(
+    hasCrashesToReport: Boolean,
+    onReportClick: () -> Unit,
+) {
+    SettingsCard(
+        title = sectionTitle(R.string.settings_report_crash_title),
+        content =
+            if (hasCrashesToReport) {
+                {
+                    CrashesToReport(onReportClick = onReportClick)
+                }
+            } else {
+                {
+                    NoCrashesToReport()
+                }
+            },
+    )
+}
+
+@Composable
+private fun CrashesToReport(onReportClick: () -> Unit) {
+    Column {
+        SettingsBodyText(text = stringResource(R.string.settings_report_crashes_message))
+        Spacer(modifier = Modifier.height(Dimens.paddingMedium))
+        SettingsButton(
+            enabled = true,
+            text = stringResource(R.string.settings_report),
+            onClick = onReportClick,
+        )
+    }
+}
+
+@Composable
+private fun NoCrashesToReport() {
+    SettingsBodyText(text = stringResource(R.string.settings_report_no_crashes_message))
+}
+
+@Composable
 fun AboutCard() {
     SettingsCard(
-        title = stringResource(R.string.settings_about_section_title).uppercase(Locale.getDefault()),
+        title = sectionTitle(R.string.settings_about_section_title),
         content = {
-            val appVersion =
-                StringBuilder()
-                    .append(stringResource(R.string.settings_app_version))
-                    .append(SPACE)
-                    .append(BuildConfig.VERSION_NAME)
-                    .apply {
-                        if (BuildConfig.DEBUG) {
-                            append(SPACE)
-                            append(LEFT_PARENTHESIS)
-                            append(DEBUG)
-                            append(RIGHT_PARENTHESIS)
-                        }
-                    }
-                    .toString()
-            Text(
-                text = appVersion,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.fillMaxWidth(),
+            SettingsBodyText(
+                text = buildAppVersionLabel(stringResource(R.string.settings_app_version)),
                 textAlign = TextAlign.Center,
             )
         },
@@ -268,4 +282,29 @@ private fun SettingsCard(
             content()
         }
     }
+}
+
+@Composable
+private fun sectionTitle(
+    @StringRes titleRes: Int,
+): String = stringResource(titleRes).uppercase(Locale.getDefault())
+
+@Composable
+private fun SettingsBodyText(
+    text: String,
+    modifier: Modifier = Modifier,
+    textAlign: TextAlign? = null,
+) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.fillMaxWidth(),
+        textAlign = textAlign,
+    )
+}
+
+private fun buildAppVersionLabel(versionLabel: String): String {
+    val debugSuffix = if (BuildConfig.DEBUG) " ($DEBUG)" else ""
+    return "$versionLabel ${BuildConfig.VERSION_NAME}$debugSuffix"
 }

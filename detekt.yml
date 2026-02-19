@@ -1,3 +1,8 @@
+complexity:
+  TooManyFunctions:
+    active: true
+    thresholdInFiles: 15
+
 naming:
   FunctionNaming:
     active: true

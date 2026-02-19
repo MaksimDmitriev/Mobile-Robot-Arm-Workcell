@@ -1,4 +1,4 @@
-package sg.maksim.robot.workcell.data.source
+package sg.maksim.robot.workcell.data
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking

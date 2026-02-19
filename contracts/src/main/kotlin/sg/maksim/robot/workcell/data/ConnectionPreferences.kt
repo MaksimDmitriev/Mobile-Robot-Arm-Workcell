@@ -1,4 +1,4 @@
-package sg.maksim.robot.workcell.data.preferences
+package sg.maksim.robot.workcell.data
 
 import kotlinx.coroutines.flow.Flow
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings

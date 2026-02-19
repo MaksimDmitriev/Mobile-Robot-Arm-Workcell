@@ -1,6 +1,7 @@
-package sg.maksim.robot.workcell
+package sg.maksim.robot.workcell.util
 
 import android.util.Log
+import sg.maksim.robot.workcell.BuildConfig
 
 /**
  * Small logging wrapper so we can:
@@ -73,4 +74,6 @@ object AppLog {
             Log.e(tag, message, tr)
         }
     }
+
+    fun getStackTraceString(t: Throwable): String = Log.getStackTraceString(t)
 }
