@@ -11,7 +11,7 @@ import sg.maksim.robot.workcell.domain.model.CrashReport
 
 class CrashReportRepositoryImplTest {
     @Test
-    fun observePendingCrashReports_delegatesToDataSource() =
+    fun `observePendingCrashReports delegates to data source`() =
         runBlocking {
             val expectedReports = listOf(CrashReport(id = "crash_1.txt", content = "stacktrace"))
             val dataSource = FakeCrashReportDataSource(initial = expectedReports)
@@ -23,7 +23,7 @@ class CrashReportRepositoryImplTest {
         }
 
     @Test
-    fun reportPendingCrashReports_delegatesToDataSource() =
+    fun `reportPendingCrashReports delegates to data source`() =
         runBlocking {
             val dataSource =
                 FakeCrashReportDataSource(
