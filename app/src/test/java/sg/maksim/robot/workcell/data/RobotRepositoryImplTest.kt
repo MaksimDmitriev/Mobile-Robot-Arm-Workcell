@@ -13,7 +13,7 @@ import sg.maksim.robot.workcell.domain.model.RobotState
 
 class RobotRepositoryImplTest {
     @Test
-    fun observeRobotState_emitsEmptyStateByDefault() =
+    fun `observeRobotState emits empty state by default`() =
         runBlocking {
             val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences())
 
@@ -23,7 +23,7 @@ class RobotRepositoryImplTest {
         }
 
     @Test
-    fun observeTaskPresets_emitsEmptyListByDefault() =
+    fun `observeTaskPresets emits empty list by default`() =
         runBlocking {
             val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences())
 
@@ -33,7 +33,7 @@ class RobotRepositoryImplTest {
         }
 
     @Test
-    fun setMode_delegatesToModeDataSource() =
+    fun `setMode delegates to mode data source`() =
         runBlocking {
             val modeDataSource = FakeRobotModeDataSource(initial = OperationMode.MANUAL)
             val repo = RobotRepositoryImpl(modeDataSource, FakeConnectionPreferences())
@@ -43,7 +43,7 @@ class RobotRepositoryImplTest {
         }
 
     @Test
-    fun emergencyStop_setsManualMode() =
+    fun `emergencyStop sets manual mode`() =
         runBlocking {
             val modeDataSource = FakeRobotModeDataSource(initial = OperationMode.AUTO)
             val repo = RobotRepositoryImpl(modeDataSource, FakeConnectionPreferences())
@@ -53,7 +53,7 @@ class RobotRepositoryImplTest {
         }
 
     @Test
-    fun setConnectionSettings_delegatesToConnectionPreferences() =
+    fun `setConnectionSettings delegates to connection preferences`() =
         runBlocking {
             val connectionPreferences = FakeConnectionPreferences()
             val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), connectionPreferences)

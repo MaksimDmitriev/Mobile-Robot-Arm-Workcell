@@ -8,7 +8,7 @@ import sg.maksim.robot.workcell.domain.model.OperationMode
 
 class RobotModeDataSourceImplTest {
     @Test
-    fun mode_alwaysManual() =
+    fun `mode is always manual`() =
         runBlocking {
             val dataSource = RobotModeDataSourceImpl()
 

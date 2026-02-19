@@ -29,7 +29,7 @@ class SmokeInstrumentedTest {
     val composeRule = createAndroidComposeRule<RoboPilotActivity>()
 
     @Test
-    fun auto_mode_persists_after_rotation() {
+    fun `auto mode persists after rotation`() {
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
         val autoLabel = appContext.getString(R.string.operation_mode_auto_label)
 
@@ -47,7 +47,7 @@ class SmokeInstrumentedTest {
     }
 
     @Test
-    fun switch_from_settings_to_manual_when_changing_from_two_to_single_column() {
+    fun `switches from settings to manual when changing from two columns to single column`() {
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
         val settingsLabel = appContext.getString(R.string.nav_settings)
         val manualLabel = appContext.getString(R.string.operation_mode_manual_label)

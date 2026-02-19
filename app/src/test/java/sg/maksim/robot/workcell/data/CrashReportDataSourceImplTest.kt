@@ -18,7 +18,7 @@ private const val NEW_FILE_LAST_MODIFIED = 2_000L
 
 class CrashReportDataSourceImplTest {
     @Test
-    fun observePendingCrashReports_loadsReports_sortedByLastModifiedDescending() =
+    fun `observePendingCrashReports loads reports sorted by last modified descending`() =
         runBlocking {
             val filesDir = createTempDirectory(prefix = "crash_reports_test_").toFile()
             try {
@@ -39,7 +39,7 @@ class CrashReportDataSourceImplTest {
         }
 
     @Test
-    fun reportPendingCrashReports_withNoFiles_keepsPendingListEmpty() =
+    fun `reportPendingCrashReports with no files keeps pending list empty`() =
         runBlocking {
             val filesDir = createTempDirectory(prefix = "crash_reports_test_").toFile()
             try {
@@ -54,7 +54,7 @@ class CrashReportDataSourceImplTest {
         }
 
     @Test
-    fun deleteReportedFiles_removesOnlyMatchingReportIds() {
+    fun `deleteReportedFiles removes only matching report ids`() {
         val filesDir = createTempDirectory(prefix = "crash_reports_test_").toFile()
         try {
             val reportsDir = File(filesDir, CRASH_REPORTS_DIR_NAME).apply { mkdirs() }

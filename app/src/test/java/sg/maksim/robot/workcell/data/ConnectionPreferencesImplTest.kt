@@ -13,7 +13,7 @@ import kotlin.io.path.createTempDirectory
 
 class ConnectionPreferencesImplTest {
     @Test
-    fun connection_defaultsToConfiguredDefault() =
+    fun `connection defaults to configured default`() =
         runBlocking {
             val prefs = ConnectionPreferencesImpl(newDataStore("connection-default"))
 
@@ -23,7 +23,7 @@ class ConnectionPreferencesImplTest {
         }
 
     @Test
-    fun setConnection_persistsAndEmitsStoredConnection() =
+    fun `setConnection persists and emits stored connection`() =
         runBlocking {
             val prefs = ConnectionPreferencesImpl(newDataStore("connection-set"))
             val updated = RobotConnectionSettings(ipAddress = "10.0.0.9", port = 32001)
