@@ -19,7 +19,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import sg.maksim.robot.workcell.BuildConfig
 import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
@@ -38,15 +38,35 @@ import sg.maksim.robot.workcell.ui.base.daggerViewModel
 import sg.maksim.robot.workcell.ui.theme.CARD_BORDER_ALPHA
 import sg.maksim.robot.workcell.ui.theme.CapsLetterSpacing
 import sg.maksim.robot.workcell.ui.theme.Dimens
+import sg.maksim.robot.workcell.ui.view.RoboPilotUiState
 import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
 import java.util.Locale
 
 private const val DEBUG = "debug"
 const val SETTINGS_SCREEN_TAG = "settings_screen"
 
+data class ConnectionValidation(
+    val isValidIpAddress: (String) -> Boolean,
+    val parsePort: (String) -> Int?,
+)
+
 @Composable
-fun SettingsScreen() {
-    SettingsContent()
+fun SettingsScreen(
+    modifier: Modifier = Modifier,
+    viewModel: RoboPilotViewModel = daggerViewModel(),
+) {
+    val uiState by viewModel.ui.collectAsStateWithLifecycle()
+    SettingsContent(
+        uiState = uiState,
+        onConnect = viewModel::setConnectionSettings,
+        onReportClick = viewModel::reportPendingCrashReports,
+        connectionValidation =
+            ConnectionValidation(
+                isValidIpAddress = viewModel::isValidIpAddress,
+                parsePort = viewModel::parsePort,
+            ),
+        modifier = modifier,
+    )
 }
 
 /**
@@ -54,9 +74,13 @@ fun SettingsScreen() {
  * or as a side panel (TwoColumns).
  */
 @Composable
-fun SettingsContent(modifier: Modifier = Modifier) {
-    val viewModel: RoboPilotViewModel = daggerViewModel()
-    val uiState by viewModel.ui.collectAsState()
+fun SettingsContent(
+    uiState: RoboPilotUiState,
+    onConnect: (RobotConnectionSettings) -> Unit,
+    onReportClick: () -> Unit,
+    connectionValidation: ConnectionValidation,
+    modifier: Modifier = Modifier,
+) {
     val scrollState = rememberScrollState()
 
     Column(
@@ -69,13 +93,13 @@ fun SettingsContent(modifier: Modifier = Modifier) {
     ) {
         ConnectionCard(
             initialSettings = uiState.connection,
-            onConnect = viewModel::setConnectionSettings,
-            isValidIpAddress = viewModel::isValidIpAddress,
-            parsePort = viewModel::parsePort,
+            onConnect = onConnect,
+            isValidIpAddress = connectionValidation.isValidIpAddress,
+            parsePort = connectionValidation.parsePort,
         )
         ReportCrashCard(
             hasCrashesToReport = uiState.pendingCrashReportsCount > 0,
-            onReportClick = viewModel::reportPendingCrashReports,
+            onReportClick = onReportClick,
         )
         AboutCard()
     }

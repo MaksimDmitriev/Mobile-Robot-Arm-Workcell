@@ -19,7 +19,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +26,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.ui.base.daggerViewModel
@@ -47,15 +47,28 @@ const val MANUAL_CONTROL_SCREEN_TAG = "manual_control_screen"
 const val AUTO_CONTROL_SCREEN_TAG = "auto_control_screen"
 
 @Composable
-fun ControlScreen(desiredMode: OperationMode) {
-    val viewModel: RoboPilotViewModel = daggerViewModel()
-    val uiState by viewModel.ui.collectAsState()
-    val selectedMode = uiState.selectedMode
+fun ControlScreen(
+    desiredMode: OperationMode,
+    viewModel: RoboPilotViewModel = daggerViewModel(),
+) {
+    val uiState by viewModel.ui.collectAsStateWithLifecycle()
+    ControlContent(
+        desiredMode = desiredMode,
+        selectedMode = uiState.selectedMode,
+        onSetMode = viewModel::setMode,
+    )
+}
 
+@Composable
+internal fun ControlContent(
+    desiredMode: OperationMode,
+    selectedMode: OperationMode,
+    onSetMode: (OperationMode) -> Unit,
+) {
     // Keep the repository / VM mode aligned with the selected destination.
     LaunchedEffect(desiredMode, selectedMode) {
         if (selectedMode != desiredMode) {
-            viewModel.setMode(desiredMode)
+            onSetMode(desiredMode)
         }
     }
 

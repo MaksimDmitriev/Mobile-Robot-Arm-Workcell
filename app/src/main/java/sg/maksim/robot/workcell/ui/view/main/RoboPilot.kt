@@ -26,11 +26,12 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -45,7 +46,7 @@ import sg.maksim.robot.workcell.ui.base.daggerViewModel
 import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
 import sg.maksim.robot.workcell.ui.view.main.components.EmergencyStopFab
-import sg.maksim.robot.workcell.ui.view.main.screens.SettingsContent
+import sg.maksim.robot.workcell.ui.view.main.screens.SettingsScreen
 import java.util.Locale
 
 private const val TWO_COLUMNS_MAIN_CONTENT_WEIGHT = 0.54f
@@ -53,14 +54,15 @@ private const val TWO_COLUMNS_SETTINGS_WEIGHT = 0.46f
 
 @Composable
 fun RoboPilot() {
-    val snackbarHostState = remember { mutableStateOf(SnackbarHostState()) }
-    val route = rememberSaveable { mutableStateOf(NavRoutes.MANUAL_CONTROL) }
+    val viewModel: RoboPilotViewModel = daggerViewModel()
+    val snackbarHostState = remember { SnackbarHostState() }
+    var route by rememberSaveable { mutableStateOf(NavRoutes.MANUAL_CONTROL) }
     val displayArea = rememberScreenDisplayArea()
 
     // If we switch into a two-column layout, Settings becomes a side panel (not a route).
-    LaunchedEffect(displayArea) {
-        if (displayArea == ScreenDisplayArea.TWO_COLUMNS && route.value == NavRoutes.SETTINGS) {
-            route.value = NavRoutes.MANUAL_CONTROL
+    LaunchedEffect(displayArea, route) {
+        if (displayArea == ScreenDisplayArea.TWO_COLUMNS && route == NavRoutes.SETTINGS) {
+            route = NavRoutes.MANUAL_CONTROL
         }
     }
 
@@ -68,24 +70,28 @@ fun RoboPilot() {
         ScreenDisplayArea.SINGLE_COLUMN ->
             RoboPilotScreenSingleColumn(
                 route = route,
+                onRouteChange = { route = it },
                 snackbarHostState = snackbarHostState,
+                onEmergencyStop = viewModel::emergencyStop,
             )
 
         ScreenDisplayArea.TWO_COLUMNS ->
             RoboPilotScreenTwoColumns(
                 route = route,
+                onRouteChange = { route = it },
                 snackbarHostState = snackbarHostState,
+                onEmergencyStop = viewModel::emergencyStop,
             )
     }
 }
 
 @Composable
 fun RoboPilotScreenSingleColumn(
-    route: MutableState<NavRoutes>,
-    snackbarHostState: MutableState<SnackbarHostState>,
+    route: NavRoutes,
+    onRouteChange: (NavRoutes) -> Unit,
+    snackbarHostState: SnackbarHostState,
+    onEmergencyStop: () -> Unit,
 ) {
-    val viewModel: RoboPilotViewModel = daggerViewModel()
-
     Scaffold(
         topBar = {
             Column {
@@ -96,7 +102,7 @@ fun RoboPilotScreenSingleColumn(
                 HorizontalDivider()
             }
         },
-        snackbarHost = { SnackbarHost(snackbarHostState.value) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             val scope = rememberCoroutineScope()
             val haptics = LocalHapticFeedback.current
@@ -110,9 +116,9 @@ fun RoboPilotScreenSingleColumn(
                 onClick = {
                     // "Industrial thud" feedback
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    viewModel.emergencyStop()
+                    onEmergencyStop()
                     scope.launch {
-                        snackbarHostState.value.showSnackbar(snackbarMessage)
+                        snackbarHostState.showSnackbar(snackbarMessage)
                     }
                 },
             )
@@ -121,6 +127,7 @@ fun RoboPilotScreenSingleColumn(
         bottomBar = {
             RoboPilotScreenBottomBar(
                 route = route,
+                onRouteChange = onRouteChange,
                 items = navItemsFor(ScreenDisplayArea.SINGLE_COLUMN),
             )
         },
@@ -131,22 +138,23 @@ fun RoboPilotScreenSingleColumn(
                 .padding(Dimens.paddingMedium)
                 .fillMaxSize(),
         ) {
-            AppNavHost(route = route.value)
+            AppNavHost(route = route)
         }
     }
 }
 
 @Composable
 private fun RoboPilotScreenBottomBar(
-    route: MutableState<NavRoutes>,
+    route: NavRoutes,
+    onRouteChange: (NavRoutes) -> Unit,
     items: List<NavItem>,
 ) {
     NavigationBar {
         items.forEach { item ->
-            val selected = route.value == item.route
+            val selected = route == item.route
             NavigationBarItem(
                 selected = selected,
-                onClick = { route.value = item.route },
+                onClick = { onRouteChange(item.route) },
                 icon = {
                     Icon(
                         if (selected) item.selectedIcon else item.unselectedIcon,
@@ -168,13 +176,13 @@ private fun RoboPilotScreenBottomBar(
 
 @Composable
 fun RoboPilotScreenTwoColumns(
-    route: MutableState<NavRoutes>,
-    snackbarHostState: MutableState<SnackbarHostState>,
+    route: NavRoutes,
+    onRouteChange: (NavRoutes) -> Unit,
+    snackbarHostState: SnackbarHostState,
+    onEmergencyStop: () -> Unit,
 ) {
-    val viewModel: RoboPilotViewModel = daggerViewModel()
-
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState.value) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             val scope = rememberCoroutineScope()
             val haptics = LocalHapticFeedback.current
@@ -187,23 +195,24 @@ fun RoboPilotScreenTwoColumns(
                 contentDescription = stopContentDescription,
                 onClick = {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    viewModel.emergencyStop()
+                    onEmergencyStop()
                     scope.launch {
-                        snackbarHostState.value.showSnackbar(snackbarMessage)
+                        snackbarHostState.showSnackbar(snackbarMessage)
                     }
                 },
             )
         },
         floatingActionButtonPosition = FabPosition.End,
     ) { inner ->
-        RoboPilotScreenTwoColumnsContent(inner, route)
+        RoboPilotScreenTwoColumnsContent(inner, route, onRouteChange)
     }
 }
 
 @Composable
 private fun RoboPilotScreenTwoColumnsContent(
     inner: PaddingValues,
-    route: MutableState<NavRoutes>,
+    route: NavRoutes,
+    onRouteChange: (NavRoutes) -> Unit,
 ) {
     Row(
         modifier =
@@ -230,6 +239,7 @@ private fun RoboPilotScreenTwoColumnsContent(
             ) {
                 NavigationRailContent(
                     route = route,
+                    onRouteChange = onRouteChange,
                     items = navItemsFor(ScreenDisplayArea.TWO_COLUMNS),
                 )
             }
@@ -242,7 +252,7 @@ private fun RoboPilotScreenTwoColumnsContent(
                         .padding(Dimens.paddingMedium)
                         .fillMaxSize(),
             ) {
-                SettingsContent()
+                SettingsScreen()
             }
         }
 
@@ -256,7 +266,7 @@ private fun RoboPilotScreenTwoColumnsContent(
                     .fillMaxHeight()
                     .padding(Dimens.paddingMedium),
         ) {
-            AppNavHost(route = route.value)
+            AppNavHost(route = route)
         }
     }
 }
@@ -266,14 +276,15 @@ private fun getStopLabel(): String = stringResource(R.string.emergency_stop_butt
 
 @Composable
 private fun NavigationRailContent(
-    route: MutableState<NavRoutes>,
+    route: NavRoutes,
+    onRouteChange: (NavRoutes) -> Unit,
     items: List<NavItem>,
 ) {
     items.forEach { item ->
-        val selected = route.value == item.route
+        val selected = route == item.route
         NavigationRailItem(
             selected = selected,
-            onClick = { route.value = item.route },
+            onClick = { onRouteChange(item.route) },
             icon = {
                 Icon(
                     if (selected) item.selectedIcon else item.unselectedIcon,
