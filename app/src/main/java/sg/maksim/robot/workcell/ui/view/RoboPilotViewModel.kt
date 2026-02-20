@@ -1,6 +1,4 @@
 package sg.maksim.robot.workcell.ui.view
-
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
@@ -17,7 +15,7 @@ import sg.maksim.robot.workcell.domain.model.TaskPreset
 import sg.maksim.robot.workcell.domain.repository.CrashReportRepository
 import sg.maksim.robot.workcell.domain.repository.RobotRepository
 import sg.maksim.robot.workcell.domain.validation.ConnectionSettingsValidator
-import sg.maksim.robot.workcell.util.ErrorReporter
+import sg.maksim.robot.workcell.util.GlobalCoroutineErrorHandler
 import sg.maksim.robot.workcell.util.appCoroutineExceptionHandler
 import javax.inject.Inject
 
@@ -35,9 +33,7 @@ class RoboPilotViewModel
         private val repo: RobotRepository,
         private val crashReportRepository: CrashReportRepository,
         private val connectionSettingsValidator: ConnectionSettingsValidator,
-        context: Context,
     ) : ViewModel() {
-        private val appContext = context.applicationContext
         private val _ui = MutableStateFlow(RoboPilotUiState())
         val ui: StateFlow<RoboPilotUiState> = _ui.asStateFlow()
 
@@ -59,9 +55,8 @@ class RoboPilotViewModel
                     )
                 }.catch { throwable ->
                     if (throwable is CancellationException) throw throwable
-                    ErrorReporter.reportNonFatal(
-                        context = appContext,
-                        tag = "ui_state_flow",
+                    GlobalCoroutineErrorHandler.reportNonFatal(
+                        reportTag = "ui_state_flow",
                         throwable = throwable,
                     )
                 }.collect { _ui.value = it }
@@ -98,7 +93,6 @@ class RoboPilotViewModel
 
         private fun coroutineHandler(tag: String) =
             appCoroutineExceptionHandler(
-                context = appContext,
                 reportTag = "view_model_$tag",
             )
     }
