@@ -1,10 +1,13 @@
 package sg.maksim.robot.workcell.ui.view
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import sg.maksim.robot.workcell.domain.model.OperationMode
@@ -14,6 +17,8 @@ import sg.maksim.robot.workcell.domain.model.TaskPreset
 import sg.maksim.robot.workcell.domain.repository.CrashReportRepository
 import sg.maksim.robot.workcell.domain.repository.RobotRepository
 import sg.maksim.robot.workcell.domain.validation.ConnectionSettingsValidator
+import sg.maksim.robot.workcell.util.ErrorReporter
+import sg.maksim.robot.workcell.util.appCoroutineExceptionHandler
 import javax.inject.Inject
 
 data class RoboPilotUiState(
@@ -30,12 +35,14 @@ class RoboPilotViewModel
         private val repo: RobotRepository,
         private val crashReportRepository: CrashReportRepository,
         private val connectionSettingsValidator: ConnectionSettingsValidator,
+        context: Context,
     ) : ViewModel() {
+        private val appContext = context.applicationContext
         private val _ui = MutableStateFlow(RoboPilotUiState())
         val ui: StateFlow<RoboPilotUiState> = _ui.asStateFlow()
 
         init {
-            viewModelScope.launch {
+            viewModelScope.launch(coroutineHandler("ui_state")) {
                 combine(
                     repo.observeRobotState(),
                     repo.observeTaskPresets(),
@@ -50,30 +57,37 @@ class RoboPilotViewModel
                         connection = connection,
                         pendingCrashReportsCount = pendingCrashReports.size,
                     )
+                }.catch { throwable ->
+                    if (throwable is CancellationException) throw throwable
+                    ErrorReporter.reportNonFatal(
+                        context = appContext,
+                        tag = "ui_state_flow",
+                        throwable = throwable,
+                    )
                 }.collect { _ui.value = it }
             }
         }
 
         fun setMode(mode: OperationMode) {
-            viewModelScope.launch {
+            viewModelScope.launch(coroutineHandler("set_mode")) {
                 repo.setMode(mode)
             }
         }
 
         fun emergencyStop() {
-            viewModelScope.launch {
+            viewModelScope.launch(coroutineHandler("emergency_stop")) {
                 repo.emergencyStop()
             }
         }
 
         fun setConnectionSettings(settings: RobotConnectionSettings) {
-            viewModelScope.launch {
+            viewModelScope.launch(coroutineHandler("set_connection")) {
                 repo.setConnectionSettings(settings)
             }
         }
 
         fun reportPendingCrashReports() {
-            viewModelScope.launch {
+            viewModelScope.launch(coroutineHandler("report_pending_crashes")) {
                 crashReportRepository.reportPendingCrashReports()
             }
         }
@@ -81,4 +95,10 @@ class RoboPilotViewModel
         fun isValidIpAddress(ipAddress: String): Boolean = connectionSettingsValidator.isValidIpv4(ipAddress)
 
         fun parsePort(portText: String): Int? = connectionSettingsValidator.parsePort(portText)
+
+        private fun coroutineHandler(tag: String) =
+            appCoroutineExceptionHandler(
+                context = appContext,
+                reportTag = "view_model_$tag",
+            )
     }
