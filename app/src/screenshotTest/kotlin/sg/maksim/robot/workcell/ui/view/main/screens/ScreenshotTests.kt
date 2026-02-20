@@ -8,7 +8,6 @@ import sg.maksim.robot.workcell.ui.theme.RoboPilotTheme
 import sg.maksim.robot.workcell.ui.view.RoboPilotUiState
 
 class ScreenshotTests {
-
     @PreviewTest
     @Preview(name = "Settings content - no crashes", showBackground = true, widthDp = 360, heightDp = 800)
     @Composable
@@ -32,10 +31,54 @@ class ScreenshotTests {
     }
 
     @PreviewTest
+    @Preview(name = "Settings content - no crashes (dark)", showBackground = true, widthDp = 360, heightDp = 800)
+    @Composable
+    fun SettingsContentNoCrashesDark() {
+        RoboPilotTheme(darkTheme = true) {
+            SettingsContent(
+                uiState =
+                    RoboPilotUiState(
+                        connection = RobotConnectionSettings(ipAddress = "192.168.0.120", port = 5000),
+                        pendingCrashReportsCount = 0,
+                    ),
+                onConnect = {},
+                onReportClick = {},
+                connectionValidation =
+                    ConnectionValidation(
+                        isValidIpAddress = { true },
+                        parsePort = { it.toIntOrNull() },
+                    ),
+            )
+        }
+    }
+
+    @PreviewTest
     @Preview(name = "Settings content - crashes pending", showBackground = true, widthDp = 840, heightDp = 900)
     @Composable
     fun SettingsContentWithPendingCrashes() {
         RoboPilotTheme {
+            SettingsContent(
+                uiState =
+                    RoboPilotUiState(
+                        connection = RobotConnectionSettings(ipAddress = "10.0.0.2", port = 29999),
+                        pendingCrashReportsCount = 2,
+                    ),
+                onConnect = {},
+                onReportClick = {},
+                connectionValidation =
+                    ConnectionValidation(
+                        isValidIpAddress = { true },
+                        parsePort = { it.toIntOrNull() },
+                    ),
+            )
+        }
+    }
+
+    @PreviewTest
+    @Preview(name = "Settings content - crashes pending (dark)", showBackground = true, widthDp = 840, heightDp = 900)
+    @Composable
+    fun SettingsContentWithPendingCrashesDark() {
+        RoboPilotTheme(darkTheme = true) {
             SettingsContent(
                 uiState =
                     RoboPilotUiState(
