@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
+import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.ui.theme.RoboPilotTheme
 import sg.maksim.robot.workcell.ui.view.RoboPilotUiState
@@ -96,6 +97,58 @@ class ScreenshotTests {
                         isValidIpAddress = { true },
                         parsePort = { it.toIntOrNull() },
                     ),
+            )
+        }
+    }
+
+    @PreviewTest
+    @Preview(name = "Control content - manual", showBackground = false, widthDp = 360, heightDp = 800)
+    @Composable
+    fun ControlContentManual() {
+        ScreenshotRoot {
+            ControlContent(
+                desiredMode = OperationMode.MANUAL,
+                selectedMode = OperationMode.MANUAL,
+                onSetMode = {},
+            )
+        }
+    }
+
+    @PreviewTest
+    @Preview(name = "Control content - manual (dark)", showBackground = false, widthDp = 360, heightDp = 800)
+    @Composable
+    fun ControlContentManualDark() {
+        ScreenshotRoot(darkTheme = true) {
+            ControlContent(
+                desiredMode = OperationMode.MANUAL,
+                selectedMode = OperationMode.MANUAL,
+                onSetMode = {},
+            )
+        }
+    }
+
+    @PreviewTest
+    @Preview(name = "Control content - auto", showBackground = false, widthDp = 360, heightDp = 600)
+    @Composable
+    fun ControlContentAuto() {
+        ScreenshotRoot {
+            ControlContent(
+                desiredMode = OperationMode.AUTO,
+                selectedMode = OperationMode.AUTO,
+                onSetMode = {},
+            )
+        }
+    }
+
+    @PreviewTest
+    @Preview(name = "Control content - auto (dark)", showBackground = false, widthDp = 360, heightDp = 600)
+    @Composable
+    fun ControlContentAutoDark() {
+        ScreenshotRoot(darkTheme = true) {
+            ControlContent(
+                desiredMode = OperationMode.AUTO,
+                selectedMode = OperationMode.AUTO,
+                onSetMode = {},
             )
         }
     }
