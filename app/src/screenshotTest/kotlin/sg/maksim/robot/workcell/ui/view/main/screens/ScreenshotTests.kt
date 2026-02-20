@@ -1,6 +1,10 @@
 package sg.maksim.robot.workcell.ui.view.main.screens
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
@@ -9,10 +13,10 @@ import sg.maksim.robot.workcell.ui.view.RoboPilotUiState
 
 class ScreenshotTests {
     @PreviewTest
-    @Preview(name = "Settings content - no crashes", showBackground = true, widthDp = 360, heightDp = 800)
+    @Preview(name = "Settings content - no crashes", showBackground = false, widthDp = 360, heightDp = 800)
     @Composable
     fun SettingsContentNoCrashes() {
-        RoboPilotTheme {
+        ScreenshotRoot {
             SettingsContent(
                 uiState =
                     RoboPilotUiState(
@@ -31,10 +35,10 @@ class ScreenshotTests {
     }
 
     @PreviewTest
-    @Preview(name = "Settings content - no crashes (dark)", showBackground = true, widthDp = 360, heightDp = 800)
+    @Preview(name = "Settings content - no crashes (dark)", showBackground = false, widthDp = 360, heightDp = 800)
     @Composable
     fun SettingsContentNoCrashesDark() {
-        RoboPilotTheme(darkTheme = true) {
+        ScreenshotRoot(darkTheme = true) {
             SettingsContent(
                 uiState =
                     RoboPilotUiState(
@@ -53,10 +57,10 @@ class ScreenshotTests {
     }
 
     @PreviewTest
-    @Preview(name = "Settings content - crashes pending", showBackground = true, widthDp = 840, heightDp = 900)
+    @Preview(name = "Settings content - crashes pending", showBackground = false, widthDp = 840, heightDp = 900)
     @Composable
     fun SettingsContentWithPendingCrashes() {
-        RoboPilotTheme {
+        ScreenshotRoot {
             SettingsContent(
                 uiState =
                     RoboPilotUiState(
@@ -75,10 +79,10 @@ class ScreenshotTests {
     }
 
     @PreviewTest
-    @Preview(name = "Settings content - crashes pending (dark)", showBackground = true, widthDp = 840, heightDp = 900)
+    @Preview(name = "Settings content - crashes pending (dark)", showBackground = false, widthDp = 840, heightDp = 900)
     @Composable
     fun SettingsContentWithPendingCrashesDark() {
-        RoboPilotTheme(darkTheme = true) {
+        ScreenshotRoot(darkTheme = true) {
             SettingsContent(
                 uiState =
                     RoboPilotUiState(
@@ -93,6 +97,21 @@ class ScreenshotTests {
                         parsePort = { it.toIntOrNull() },
                     ),
             )
+        }
+    }
+}
+
+@Composable
+private fun ScreenshotRoot(
+    darkTheme: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    RoboPilotTheme(darkTheme = darkTheme) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background,
+        ) {
+            content()
         }
     }
 }
