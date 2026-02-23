@@ -12,7 +12,6 @@ class MyApp : Application() {
     override fun onCreate() {
         super.onCreate()
         CrashReporter.install(this)
-        GlobalCoroutineErrorHandler.install(this)
         appComponent = DaggerAppComponent.factory().create(this)
     }
 }
