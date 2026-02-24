@@ -23,7 +23,10 @@ class RestrictedUsageDetector : Detector(), Detector.UastScanner {
             }
         }
 
-    private fun checkAndroidLogCall(context: JavaContext, node: UCallExpression) {
+    private fun checkAndroidLogCall(
+        context: JavaContext,
+        node: UCallExpression,
+    ) {
         val ownerQualifiedName = node.resolve()?.containingClass?.qualifiedName ?: return
         if (ownerQualifiedName != ANDROID_LOG_CLASS) return
         if (context.file.hasSuffix(APP_LOG_ALLOWED_FILE_SUFFIX)) return
@@ -38,7 +41,10 @@ class RestrictedUsageDetector : Detector(), Detector.UastScanner {
         )
     }
 
-    private fun checkViewModelScopeLaunchCall(context: JavaContext, node: UCallExpression) {
+    private fun checkViewModelScopeLaunchCall(
+        context: JavaContext,
+        node: UCallExpression,
+    ) {
         if (node.methodName != LAUNCH_METHOD) return
         val receiverSource = node.receiver?.sourcePsi?.text ?: return
         if (receiverSource != VIEW_MODEL_SCOPE && !receiverSource.endsWith(".$VIEW_MODEL_SCOPE")) return
