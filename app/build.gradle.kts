@@ -231,6 +231,7 @@ kover {
 
 dependencies {
     implementation(project(":contracts"))
+    lintChecks(project(":lint-rules"))
     implementation(libs.dagger)
     implementation(libs.androidx.compose.adaptive)
     implementation(libs.androidx.datastore.preferences)

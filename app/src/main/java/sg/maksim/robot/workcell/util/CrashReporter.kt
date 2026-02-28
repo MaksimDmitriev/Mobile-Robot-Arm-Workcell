@@ -3,18 +3,38 @@ package sg.maksim.robot.workcell.util
 import android.content.Context
 import android.os.Build
 import android.os.Process
+import kotlinx.coroutines.CoroutineExceptionHandler
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 object CrashReporter {
+
+    @Volatile
+    private var appContext: Context? = null
+
+    val globalCoroutineExceptionHandler: CoroutineExceptionHandler =
+        CoroutineExceptionHandler { _, throwable ->
+            val context = appContext
+            if (context != null) {
+                writeCrashToFile(context, Thread.currentThread(), throwable)
+            } else {
+                AppLog.e(
+                    message = "Coroutine exception before CrashReporter.install()",
+                    tr = throwable,
+                )
+            }
+        }
+
     fun install(context: Context) {
+        val appCtx = context.applicationContext
+        appContext = appCtx
         val previous = Thread.getDefaultUncaughtExceptionHandler()
 
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             try {
-                writeCrashToFile(context, thread, throwable)
+                writeCrashToFile(appCtx, thread, throwable)
             } catch (_: Throwable) {
                 // Don't block the crash path
             } finally {
@@ -39,7 +59,7 @@ object CrashReporter {
             buildString {
                 appendLine("=== Crash Report ===")
                 appendLine("Time: $ts")
-                appendLine("Thread: ${thread.name} (${thread.id})")
+                appendLine("Thread: ${thread.name} (state=${thread.state}, daemon=${thread.isDaemon})")
                 appendLine("App: ${context.packageName}")
                 appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}")
                 appendLine("SDK: ${Build.VERSION.SDK_INT} (${Build.VERSION.RELEASE})")

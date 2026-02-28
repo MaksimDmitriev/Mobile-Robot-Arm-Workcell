@@ -1,12 +1,10 @@
 package sg.maksim.robot.workcell.ui.view
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.launch
 import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.model.RobotState
@@ -14,6 +12,7 @@ import sg.maksim.robot.workcell.domain.model.TaskPreset
 import sg.maksim.robot.workcell.domain.repository.CrashReportRepository
 import sg.maksim.robot.workcell.domain.repository.RobotRepository
 import sg.maksim.robot.workcell.domain.validation.ConnectionSettingsValidator
+import sg.maksim.robot.workcell.util.safeLaunch
 import javax.inject.Inject
 
 data class RoboPilotUiState(
@@ -35,7 +34,7 @@ class RoboPilotViewModel
         val ui: StateFlow<RoboPilotUiState> = _ui.asStateFlow()
 
         init {
-            viewModelScope.launch {
+            safeLaunch {
                 combine(
                     repo.observeRobotState(),
                     repo.observeTaskPresets(),
@@ -55,25 +54,25 @@ class RoboPilotViewModel
         }
 
         fun setMode(mode: OperationMode) {
-            viewModelScope.launch {
+            safeLaunch {
                 repo.setMode(mode)
             }
         }
 
         fun emergencyStop() {
-            viewModelScope.launch {
+            safeLaunch {
                 repo.emergencyStop()
             }
         }
 
         fun setConnectionSettings(settings: RobotConnectionSettings) {
-            viewModelScope.launch {
+            safeLaunch {
                 repo.setConnectionSettings(settings)
             }
         }
 
         fun reportPendingCrashReports() {
-            viewModelScope.launch {
+            safeLaunch {
                 crashReportRepository.reportPendingCrashReports()
             }
         }
