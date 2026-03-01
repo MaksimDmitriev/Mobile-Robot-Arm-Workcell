@@ -10,7 +10,6 @@ import java.util.Date
 import java.util.Locale
 
 object CrashReporter {
-
     @Volatile
     private var appContext: Context? = null
 
