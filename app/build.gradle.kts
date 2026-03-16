@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.Test
+import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -90,6 +92,7 @@ android {
     }
 
     kotlin {
+        jvmToolchain(17)
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
         }
@@ -202,6 +205,14 @@ fun registerApkRenameTask(buildType: String) {
 
 registerApkRenameTask("debug")
 registerApkRenameTask("release")
+
+tasks.withType<Test>().configureEach {
+    javaLauncher.set(
+        javaToolchains.launcherFor {
+            languageVersion.set(JavaLanguageVersion.of(17))
+        },
+    )
+}
 
 // ---- Kover configuration ----
 
