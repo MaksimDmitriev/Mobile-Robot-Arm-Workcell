@@ -23,6 +23,7 @@ kover = "0.9.6"
 screenshot = "0.0.1-alpha13"
 coreKtx = "1.17.0"
 androidLint = "32.0.1"
+desugarJdkLibs = "2.1.5"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -50,6 +51,7 @@ androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = 
 mockito-core = { group = "org.mockito", name = "mockito-core", version.ref = "mockito" }
 android-tools-lint-api = { group = "com.android.tools.lint", name = "lint-api", version.ref = "androidLint" }
 android-tools-lint-checks = { group = "com.android.tools.lint", name = "lint-checks", version.ref = "androidLint" }
+desugar-jdk-libs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugarJdkLibs" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

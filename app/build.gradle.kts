@@ -89,6 +89,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
     }
 
     kotlin {
@@ -243,6 +244,7 @@ kover {
 dependencies {
     implementation(project(":contracts"))
     lintChecks(project(":lint-rules"))
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(libs.dagger)
     implementation(libs.androidx.compose.adaptive)
     implementation(libs.androidx.datastore.preferences)
