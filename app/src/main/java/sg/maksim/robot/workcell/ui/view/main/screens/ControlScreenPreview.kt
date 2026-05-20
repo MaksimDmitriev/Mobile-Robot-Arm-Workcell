@@ -15,6 +15,7 @@ private fun ControlContentManualPreview() {
             desiredMode = OperationMode.MANUAL,
             selectedMode = OperationMode.MANUAL,
             onSetMode = {},
+            onStepJoint = { _, _ -> },
         )
     }
 }
@@ -27,6 +28,7 @@ private fun ControlContentAutoPreview() {
             desiredMode = OperationMode.AUTO,
             selectedMode = OperationMode.AUTO,
             onSetMode = {},
+            onStepJoint = { _, _ -> },
         )
     }
 }

@@ -29,21 +29,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.domain.model.OperationMode
+import sg.maksim.robot.workcell.domain.model.RobotJoint
 import sg.maksim.robot.workcell.ui.base.daggerViewModel
 import sg.maksim.robot.workcell.ui.theme.CARD_BORDER_ALPHA
 import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
-import sg.maksim.robot.workcell.util.AppLog
-
-private const val TAG = "ControlScreen"
-
-private const val JOINT_BASE = "base"
-private const val JOINT_SHOULDER = "shoulder"
-private const val JOINT_ELBOW = "elbow"
-private const val JOINT_WRIST = "wrist"
-private const val JOINT_GRIPPER = "gripper"
 
 private val JOINT_BUTTON_SIZE = 72.dp
+private const val JOINT_STEP_DEGREES = 10
 const val MANUAL_CONTROL_SCREEN_TAG = "manual_control_screen"
 const val AUTO_CONTROL_SCREEN_TAG = "auto_control_screen"
 
@@ -57,6 +50,7 @@ fun ControlScreen(
         desiredMode = desiredMode,
         selectedMode = uiState.selectedMode,
         onSetMode = viewModel::setMode,
+        onStepJoint = viewModel::stepJoint,
     )
 }
 
@@ -65,6 +59,7 @@ internal fun ControlContent(
     desiredMode: OperationMode,
     selectedMode: OperationMode,
     onSetMode: (OperationMode) -> Unit,
+    onStepJoint: (RobotJoint, Int) -> Unit,
 ) {
     // Keep the repository / VM mode aligned with the selected destination.
     LaunchedEffect(desiredMode, selectedMode) {
@@ -74,7 +69,7 @@ internal fun ControlContent(
     }
 
     when (desiredMode) {
-        OperationMode.MANUAL -> ManualControlScreen()
+        OperationMode.MANUAL -> ManualControlScreen(onStepJoint = onStepJoint)
         OperationMode.AUTO -> AutoControlScreen()
     }
 }
@@ -88,7 +83,7 @@ private fun AutoControlScreen() {
 }
 
 @Composable
-private fun ManualControlScreen() {
+private fun ManualControlScreen(onStepJoint: (RobotJoint, Int) -> Unit) {
     val scrollState = rememberScrollState()
     Column(
         modifier =
@@ -101,28 +96,28 @@ private fun ManualControlScreen() {
         JointControlsSection {
             JointControlRow(
                 jointNameRes = R.string.joint_base,
-                onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_BASE decrease") },
-                onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_BASE increase") },
+                onDecrease = { onStepJoint(RobotJoint.BASE, -JOINT_STEP_DEGREES) },
+                onIncrease = { onStepJoint(RobotJoint.BASE, JOINT_STEP_DEGREES) },
             )
             JointControlRow(
                 jointNameRes = R.string.joint_shoulder,
-                onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_SHOULDER decrease") },
-                onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_SHOULDER increase") },
+                onDecrease = { onStepJoint(RobotJoint.SHOULDER, -JOINT_STEP_DEGREES) },
+                onIncrease = { onStepJoint(RobotJoint.SHOULDER, JOINT_STEP_DEGREES) },
             )
             JointControlRow(
                 jointNameRes = R.string.joint_elbow,
-                onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_ELBOW decrease") },
-                onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_ELBOW increase") },
+                onDecrease = { onStepJoint(RobotJoint.ELBOW, -JOINT_STEP_DEGREES) },
+                onIncrease = { onStepJoint(RobotJoint.ELBOW, JOINT_STEP_DEGREES) },
             )
             JointControlRow(
                 jointNameRes = R.string.joint_wrist,
-                onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_WRIST decrease") },
-                onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_WRIST increase") },
+                onDecrease = { onStepJoint(RobotJoint.WRIST, -JOINT_STEP_DEGREES) },
+                onIncrease = { onStepJoint(RobotJoint.WRIST, JOINT_STEP_DEGREES) },
             )
             JointControlRow(
                 jointNameRes = R.string.joint_gripper,
-                onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_GRIPPER decrease") },
-                onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_GRIPPER increase") },
+                onDecrease = { onStepJoint(RobotJoint.GRIPPER, -JOINT_STEP_DEGREES) },
+                onIncrease = { onStepJoint(RobotJoint.GRIPPER, JOINT_STEP_DEGREES) },
             )
         }
     }

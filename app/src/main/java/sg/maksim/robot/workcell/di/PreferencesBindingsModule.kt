@@ -6,6 +6,8 @@ import sg.maksim.robot.workcell.data.ConnectionPreferences
 import sg.maksim.robot.workcell.data.ConnectionPreferencesImpl
 import sg.maksim.robot.workcell.data.CrashReportDataSource
 import sg.maksim.robot.workcell.data.CrashReportDataSourceImpl
+import sg.maksim.robot.workcell.data.RobotCommandDataSource
+import sg.maksim.robot.workcell.data.RobotCommandDataSourceImpl
 import sg.maksim.robot.workcell.data.RobotModeDataSource
 import sg.maksim.robot.workcell.data.RobotModeDataSourceImpl
 import javax.inject.Singleton
@@ -23,4 +25,8 @@ interface PreferencesBindingsModule {
     @Binds
     @Singleton
     fun bindCrashReportDataSource(impl: CrashReportDataSourceImpl): CrashReportDataSource
+
+    @Binds
+    @Singleton
+    fun bindRobotCommandDataSource(impl: RobotCommandDataSourceImpl): RobotCommandDataSource
 }
