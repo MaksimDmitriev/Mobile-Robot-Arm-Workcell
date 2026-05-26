@@ -12,8 +12,7 @@
     <string name="joint_base">Base</string>
     <string name="joint_shoulder">Shoulder</string>
     <string name="joint_elbow">Elbow</string>
-    <string name="joint_wrist">Wrist</string>
-    <string name="joint_gripper">Gripper</string>
+    <string name="joint_wrist_1">Wrist 1</string>
 
     <!-- Operation modes -->
     <string name="operation_mode_manual_label">Manual</string>
