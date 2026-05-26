@@ -110,7 +110,6 @@ class ScreenshotTests {
                 desiredMode = OperationMode.MANUAL,
                 selectedMode = OperationMode.MANUAL,
                 onSetMode = {},
-                onStepJoint = { _, _ -> },
             )
         }
     }
@@ -124,7 +123,6 @@ class ScreenshotTests {
                 desiredMode = OperationMode.MANUAL,
                 selectedMode = OperationMode.MANUAL,
                 onSetMode = {},
-                onStepJoint = { _, _ -> },
             )
         }
     }
@@ -138,7 +136,6 @@ class ScreenshotTests {
                 desiredMode = OperationMode.AUTO,
                 selectedMode = OperationMode.AUTO,
                 onSetMode = {},
-                onStepJoint = { _, _ -> },
             )
         }
     }
@@ -152,7 +149,6 @@ class ScreenshotTests {
                 desiredMode = OperationMode.AUTO,
                 selectedMode = OperationMode.AUTO,
                 onSetMode = {},
-                onStepJoint = { _, _ -> },
             )
         }
     }

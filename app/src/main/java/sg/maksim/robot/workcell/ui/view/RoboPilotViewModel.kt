@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
-import sg.maksim.robot.workcell.domain.model.RobotJoint
 import sg.maksim.robot.workcell.domain.model.RobotState
 import sg.maksim.robot.workcell.domain.model.TaskPreset
 import sg.maksim.robot.workcell.domain.repository.CrashReportRepository
@@ -69,15 +68,6 @@ class RoboPilotViewModel
         fun setConnectionSettings(settings: RobotConnectionSettings) {
             safeLaunch {
                 repo.setConnectionSettings(settings)
-            }
-        }
-
-        fun stepJoint(
-            joint: RobotJoint,
-            deltaDegrees: Int,
-        ) {
-            safeLaunch {
-                repo.stepJoint(joint, deltaDegrees)
             }
         }
 
