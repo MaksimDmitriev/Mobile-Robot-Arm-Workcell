@@ -8,6 +8,7 @@ on:
 jobs:
   nightly-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout sources
@@ -77,8 +78,9 @@ jobs:
     needs: nightly-build
     name: nightly-ui-tests (${{ matrix.name }})
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         include:
           - name: tablet-1
@@ -140,10 +142,13 @@ jobs:
           echo "Columns (portrait->landscape): ${{ matrix['columns-from-port-to-land'] }}"
 
       - name: Run connected debug Android tests on emulator
+        # Bound SDK setup, emulator boot, test execution, and emulator shutdown.
+        timeout-minutes: 20
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api-level }}
           arch: ${{ matrix.arch }}
+          emulator-boot-timeout: 300
           script: |
             adb shell wm size "${{ matrix.wm-size }}"
             adb shell wm density "${{ matrix.wm-density }}"
