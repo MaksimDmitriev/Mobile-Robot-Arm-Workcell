@@ -153,9 +153,11 @@ jobs:
             adb shell wm size "${{ matrix.wm-size }}"
             adb shell wm density "${{ matrix.wm-density }}"
 
-            ./gradlew :app:connectedDebugAndroidTest --no-build-cache --no-configuration-cache --stacktrace --no-daemon
+            # Each script line runs in a separate shell; keep the exit trap and tests together.
+            # Capture before emulator shutdown, including test failures, without changing the test exit status.
+            trap 'timeout --kill-after=5s 30s adb logcat -d > "logcat-${{ matrix.name }}.txt" || true' EXIT; ./gradlew :app:connectedDebugAndroidTest --no-build-cache --no-configuration-cache --stacktrace --no-daemon
 
-      - name: Upload UI test reports
+      - name: Upload UI test reports and logcat
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -163,5 +165,6 @@ jobs:
           path: |
             app/build/reports/androidTests/**
             app/build/outputs/androidTest-results/**
+            logcat-${{ matrix.name }}.txt
           if-no-files-found: warn
           retention-days: 10
