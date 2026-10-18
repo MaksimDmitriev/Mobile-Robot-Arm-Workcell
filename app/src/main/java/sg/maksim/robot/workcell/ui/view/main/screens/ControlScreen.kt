@@ -37,10 +37,11 @@ import sg.maksim.robot.workcell.util.AppLog
 
 private const val TAG = "ControlScreen"
 
-private const val JOINT_ID_J1 = "J1"
-private const val JOINT_ID_J2 = "J2"
-private const val JOINT_ID_J3 = "J3"
-private const val JOINT_ID_J4 = "J4"
+private const val JOINT_ID_J1_GRIPPER = "J1"
+private const val JOINT_ID_J3_WRIST = "J3"
+private const val JOINT_ID_J4_ELBOW = "J4"
+private const val JOINT_ID_J5_SHOULDER = "J5"
+private const val JOINT_ID_J6_BASE = "J6"
 
 private val JOINT_BUTTON_SIZE = 72.dp
 const val MANUAL_CONTROL_SCREEN_TAG = "manual_control_screen"
@@ -99,28 +100,34 @@ private fun ManualControlScreen() {
     ) {
         JointControlsSection {
             JointControlRow(
-                jointId = JOINT_ID_J1,
+                jointId = JOINT_ID_J6_BASE,
                 jointNameRes = R.string.joint_base,
-                onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J1 decrease") },
-                onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J1 increase") },
+                onDecrease = { AppLog.d(TAG, "Robot control: Base ($JOINT_ID_J6_BASE) decrease") },
+                onIncrease = { AppLog.d(TAG, "Robot control: Base ($JOINT_ID_J6_BASE) increase") },
             )
             JointControlRow(
-                jointId = JOINT_ID_J2,
+                jointId = JOINT_ID_J5_SHOULDER,
                 jointNameRes = R.string.joint_shoulder,
-                onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J2 decrease") },
-                onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J2 increase") },
+                onDecrease = { AppLog.d(TAG, "Robot control: Shoulder ($JOINT_ID_J5_SHOULDER) decrease") },
+                onIncrease = { AppLog.d(TAG, "Robot control: Shoulder ($JOINT_ID_J5_SHOULDER) increase") },
             )
             JointControlRow(
-                jointId = JOINT_ID_J3,
+                jointId = JOINT_ID_J4_ELBOW,
                 jointNameRes = R.string.joint_elbow,
-                onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J3 decrease") },
-                onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J3 increase") },
+                onDecrease = { AppLog.d(TAG, "Robot control: Elbow ($JOINT_ID_J4_ELBOW) decrease") },
+                onIncrease = { AppLog.d(TAG, "Robot control: Elbow ($JOINT_ID_J4_ELBOW) increase") },
             )
             JointControlRow(
-                jointId = JOINT_ID_J4,
-                jointNameRes = R.string.joint_wrist_1,
-                onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J4 decrease") },
-                onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J4 increase") },
+                jointId = JOINT_ID_J3_WRIST,
+                jointNameRes = R.string.joint_wrist,
+                onDecrease = { AppLog.d(TAG, "Robot control: Wrist ($JOINT_ID_J3_WRIST) decrease") },
+                onIncrease = { AppLog.d(TAG, "Robot control: Wrist ($JOINT_ID_J3_WRIST) increase") },
+            )
+            JointControlRow(
+                jointId = JOINT_ID_J1_GRIPPER,
+                jointNameRes = R.string.joint_gripper,
+                onDecrease = { AppLog.d(TAG, "Robot control: Gripper ($JOINT_ID_J1_GRIPPER) decrease") },
+                onIncrease = { AppLog.d(TAG, "Robot control: Gripper ($JOINT_ID_J1_GRIPPER) increase") },
             )
         }
     }
