@@ -13,6 +13,7 @@ import sg.maksim.robot.workcell.domain.repository.CrashReportRepository
 import sg.maksim.robot.workcell.domain.repository.RobotRepository
 import sg.maksim.robot.workcell.domain.validation.ConnectionSettingsValidator
 import sg.maksim.robot.workcell.util.safeLaunch
+import java.io.IOException
 import javax.inject.Inject
 
 data class RoboPilotUiState(
@@ -21,6 +22,11 @@ data class RoboPilotUiState(
     val selectedMode: OperationMode = OperationMode.MANUAL,
     val connection: RobotConnectionSettings = RobotConnectionSettings.DEFAULT,
     val pendingCrashReportsCount: Int = 0,
+)
+
+data class JointCommandUiState(
+    val isSending: Boolean = false,
+    val error: String? = null,
 )
 
 class RoboPilotViewModel
@@ -32,6 +38,27 @@ class RoboPilotViewModel
     ) : ViewModel() {
         private val _ui = MutableStateFlow(RoboPilotUiState())
         val ui: StateFlow<RoboPilotUiState> = _ui.asStateFlow()
+
+        private val _jointCommand = MutableStateFlow(JointCommandUiState())
+        val jointCommand: StateFlow<JointCommandUiState> = _jointCommand.asStateFlow()
+
+        fun setJointAngle(
+            jointId: String,
+            degrees: Float,
+        ) {
+            if (_jointCommand.value.isSending) return
+            _jointCommand.value = JointCommandUiState(isSending = true)
+            safeLaunch {
+                try {
+                    repo.setJointAngle(jointId, degrees)
+                    _jointCommand.value = JointCommandUiState()
+                } catch (exception: IOException) {
+                    _jointCommand.value = JointCommandUiState(error = exception.message ?: "Robot request failed")
+                } finally {
+                    _jointCommand.value = _jointCommand.value.copy(isSending = false)
+                }
+            }
+        }
 
         init {
             safeLaunch {

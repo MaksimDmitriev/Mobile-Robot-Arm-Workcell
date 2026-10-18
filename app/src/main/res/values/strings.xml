@@ -15,6 +15,11 @@
     <string name="joint_wrist">Wrist</string>
     <string name="joint_gripper">Gripper</string>
 
+    <string name="joint_degrees_content_description">%1$s angle in degrees</string>
+    <string name="joint_degrees_suffix">°</string>
+    <string name="joint_degrees_unavailable">—</string>
+    <string name="joint_command_sending">Sending joint angle…</string>
+
     <!-- Operation modes -->
     <string name="operation_mode_manual_label">Manual</string>
     <string name="operation_mode_auto_label">Auto</string>

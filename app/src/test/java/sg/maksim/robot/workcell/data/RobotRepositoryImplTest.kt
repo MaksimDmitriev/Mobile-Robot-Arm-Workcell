@@ -5,17 +5,26 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.mockito.Mockito.mock
+import org.mockito.Mockito.verify
+import org.mockito.Mockito.verifyNoInteractions
+import org.mockito.Mockito.`when`
 import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.model.RobotState
+import java.io.IOException
 
+@Suppress("MagicNumber")
 class RobotRepositoryImplTest {
+    private val jointDataSource = mock(RobotJointDataSource::class.java)
+
     @Test
     fun `observeRobotState emits empty state by default`() =
         runBlocking {
-            val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences())
+            val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences(), jointDataSource)
 
             val robotState = repo.observeRobotState().first()
 
@@ -25,7 +34,7 @@ class RobotRepositoryImplTest {
     @Test
     fun `observeTaskPresets emits empty list by default`() =
         runBlocking {
-            val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences())
+            val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences(), jointDataSource)
 
             val presets = repo.observeTaskPresets().first()
 
@@ -36,7 +45,7 @@ class RobotRepositoryImplTest {
     fun `setMode delegates to mode data source`() =
         runBlocking {
             val modeDataSource = FakeRobotModeDataSource(initial = OperationMode.MANUAL)
-            val repo = RobotRepositoryImpl(modeDataSource, FakeConnectionPreferences())
+            val repo = RobotRepositoryImpl(modeDataSource, FakeConnectionPreferences(), jointDataSource)
 
             repo.setMode(OperationMode.AUTO)
             assertEquals(OperationMode.AUTO, modeDataSource.mode.first())
@@ -46,7 +55,7 @@ class RobotRepositoryImplTest {
     fun `emergencyStop sets manual mode`() =
         runBlocking {
             val modeDataSource = FakeRobotModeDataSource(initial = OperationMode.AUTO)
-            val repo = RobotRepositoryImpl(modeDataSource, FakeConnectionPreferences())
+            val repo = RobotRepositoryImpl(modeDataSource, FakeConnectionPreferences(), jointDataSource)
 
             repo.emergencyStop()
             assertEquals(OperationMode.MANUAL, modeDataSource.mode.first())
@@ -56,13 +65,56 @@ class RobotRepositoryImplTest {
     fun `setConnectionSettings delegates to connection preferences`() =
         runBlocking {
             val connectionPreferences = FakeConnectionPreferences()
-            val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), connectionPreferences)
+            val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), connectionPreferences, jointDataSource)
             val updated = RobotConnectionSettings(ipAddress = "10.0.0.2", port = 31000)
 
             repo.setConnectionSettings(updated)
 
             assertEquals(updated, connectionPreferences.connection.first())
         }
+
+    @Test
+    fun `setJointAngle sends configured joint and refreshes readings`() =
+        runBlocking {
+            val settings = RobotConnectionSettings(ipAddress = "10.0.0.8", port = 8000)
+            val repo =
+                RobotRepositoryImpl(
+                    FakeRobotModeDataSource(),
+                    FakeConnectionPreferences(settings),
+                    jointDataSource,
+                )
+            val angles = mapOf("J6" to 12.51f, "J1" to 90f)
+            `when`(jointDataSource.setJointAngle(settings, "J6", 12.5f)).thenReturn(angles)
+
+            repo.setJointAngle("J6", 12.5f)
+
+            verify(jointDataSource).setJointAngle(settings, "J6", 12.5f)
+            assertEquals(angles, repo.observeRobotState().first().jointAnglesDegrees)
+            assertTrue(repo.observeRobotState().first().connected)
+        }
+
+    @Test
+    fun `invalid targets never reach robot`() {
+        val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences(), jointDataSource)
+        for (degrees in listOf(-90.01f, 90.01f, Float.NaN, Float.POSITIVE_INFINITY)) {
+            assertThrows(IllegalArgumentException::class.java) { runBlocking { repo.setJointAngle("J6", degrees) } }
+        }
+        assertThrows(IllegalArgumentException::class.java) { runBlocking { repo.setJointAngle("J2", 0f) } }
+        verifyNoInteractions(jointDataSource)
+    }
+
+    @Test
+    fun `failed command clears stale readings and propagates error`() {
+        val settings = RobotConnectionSettings.DEFAULT
+        val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences(), jointDataSource)
+        runBlocking {
+            `when`(jointDataSource.setJointAngle(settings, "J6", 0f)).thenReturn(mapOf("J6" to 0f))
+            repo.setJointAngle("J6", 0f)
+            `when`(jointDataSource.setJointAngle(settings, "J6", 1f)).thenAnswer { throw IOException("offline") }
+        }
+        assertThrows(IOException::class.java) { runBlocking { repo.setJointAngle("J6", 1f) } }
+        runBlocking { assertEquals(RobotState.EMPTY, repo.observeRobotState().first()) }
+    }
 
     private class FakeRobotModeDataSource(
         initial: OperationMode = OperationMode.AUTO,

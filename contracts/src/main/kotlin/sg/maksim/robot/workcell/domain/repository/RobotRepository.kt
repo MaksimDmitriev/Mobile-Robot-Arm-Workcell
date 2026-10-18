@@ -15,6 +15,11 @@ interface RobotRepository {
 
     fun observeConnectionSettings(): Flow<RobotConnectionSettings>
 
+    suspend fun setJointAngle(
+        jointId: String,
+        degrees: Float,
+    )
+
     suspend fun setMode(mode: OperationMode)
 
     suspend fun setConnectionSettings(settings: RobotConnectionSettings)

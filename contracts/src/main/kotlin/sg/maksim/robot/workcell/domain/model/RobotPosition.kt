@@ -10,6 +10,8 @@ data class RobotState(
     val connected: Boolean,
     val position: RobotPosition,
     val gripperOpen: Boolean,
+    /** Angles reported by the robot, keyed by joint ID (e.g. J6). Missing joints have no reading. */
+    val jointAnglesDegrees: Map<String, Float> = emptyMap(),
 ) {
     companion object {
         val EMPTY = RobotState(connected = false, position = RobotPosition.EMPTY, gripperOpen = false)
