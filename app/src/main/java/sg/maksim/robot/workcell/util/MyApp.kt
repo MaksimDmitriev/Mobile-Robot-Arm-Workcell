@@ -4,7 +4,7 @@ import android.app.Application
 import sg.maksim.robot.workcell.di.AppComponent
 import sg.maksim.robot.workcell.di.DaggerAppComponent
 
-const val TAG = "RoboPilot"
+const val TAG = "Workcell"
 
 class MyApp : Application() {
     lateinit var appComponent: AppComponent

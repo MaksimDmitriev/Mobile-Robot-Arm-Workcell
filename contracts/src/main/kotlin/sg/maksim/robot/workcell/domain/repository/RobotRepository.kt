@@ -4,16 +4,15 @@ import kotlinx.coroutines.flow.Flow
 import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.model.RobotState
-import sg.maksim.robot.workcell.domain.model.TaskPreset
 
 interface RobotRepository {
     fun observeRobotState(): Flow<RobotState>
 
-    fun observeTaskPresets(): Flow<List<TaskPreset>>
-
     fun observeMode(): Flow<OperationMode>
 
     fun observeConnectionSettings(): Flow<RobotConnectionSettings>
+
+    suspend fun connect()
 
     suspend fun setJointAngle(
         jointId: String,

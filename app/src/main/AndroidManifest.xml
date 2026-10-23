@@ -15,7 +15,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MyApplication">
         <activity
-            android:name="sg.maksim.robot.workcell.ui.view.main.RoboPilotActivity"
+            android:name="sg.maksim.robot.workcell.ui.view.main.WorkcellActivity"
             android:exported="true"
             android:theme="@style/Theme.MyApplication">
             <intent-filter>

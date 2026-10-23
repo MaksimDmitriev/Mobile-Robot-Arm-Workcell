@@ -51,8 +51,10 @@ import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.ui.base.daggerViewModel
 import sg.maksim.robot.workcell.ui.theme.CARD_BORDER_ALPHA
 import sg.maksim.robot.workcell.ui.theme.Dimens
-import sg.maksim.robot.workcell.ui.view.JointCommandUiState
-import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
+import sg.maksim.robot.workcell.ui.view.RobotControlUiState
+import sg.maksim.robot.workcell.ui.view.RobotUiState
+import sg.maksim.robot.workcell.ui.view.WorkcellViewModel
+import sg.maksim.robot.workcell.ui.view.main.components.RobotStatusField
 import sg.maksim.robot.workcell.util.AppLog
 
 private const val TAG = "ControlScreen"
@@ -73,30 +75,24 @@ const val AUTO_CONTROL_SCREEN_TAG = "auto_control_screen"
 @Composable
 fun ControlScreen(
     desiredMode: OperationMode,
-    viewModel: RoboPilotViewModel = daggerViewModel(),
+    viewModel: WorkcellViewModel = daggerViewModel(),
 ) {
     val uiState by viewModel.ui.collectAsStateWithLifecycle()
-    val jointCommand by viewModel.jointCommand.collectAsStateWithLifecycle()
     ControlContent(
         desiredMode = desiredMode,
-        selectedMode = uiState.selectedMode,
+        selectedMode = uiState.app.selectedMode,
         onSetMode = viewModel::setMode,
-        joints = JointControlsUiState(uiState.robot?.jointAnglesDegrees.orEmpty(), jointCommand),
+        robotControlUiState = uiState.robot,
         onSetJointAngle = viewModel::setJointAngle,
     )
 }
-
-internal data class JointControlsUiState(
-    val angles: Map<String, Float> = emptyMap(),
-    val command: JointCommandUiState = JointCommandUiState(),
-)
 
 @Composable
 internal fun ControlContent(
     desiredMode: OperationMode,
     selectedMode: OperationMode,
     onSetMode: (OperationMode) -> Unit,
-    joints: JointControlsUiState = JointControlsUiState(),
+    robotControlUiState: RobotControlUiState = RobotControlUiState(),
     onSetJointAngle: (String, Float) -> Unit = { _, _ -> },
 ) {
     // Keep the repository / VM mode aligned with the selected destination.
@@ -106,9 +102,17 @@ internal fun ControlContent(
         }
     }
 
-    when (desiredMode) {
-        OperationMode.MANUAL -> ManualControlScreen(joints, onSetJointAngle)
-        OperationMode.AUTO -> AutoControlScreen()
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium),
+    ) {
+        RobotStatusField(robotUiState = robotControlUiState.robotUiState)
+        Box(Modifier.weight(1f)) {
+            when (desiredMode) {
+                OperationMode.MANUAL -> ManualControlScreen(robotControlUiState, onSetJointAngle)
+                OperationMode.AUTO -> AutoControlScreen()
+            }
+        }
     }
 }
 
@@ -122,10 +126,13 @@ private fun AutoControlScreen() {
 
 @Composable
 private fun ManualControlScreen(
-    joints: JointControlsUiState,
+    robot: RobotControlUiState,
     onSetJointAngle: (String, Float) -> Unit,
 ) {
     val scrollState = rememberScrollState()
+    val onSubmit: (String, Float) -> Unit = { joint, angle ->
+        if (robot.robotUiState !is RobotUiState.Active) onSetJointAngle(joint, angle)
+    }
     Column(
         modifier =
             Modifier
@@ -134,50 +141,36 @@ private fun ManualControlScreen(
                 .verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium),
     ) {
-        if (joints.command.isSending) {
-            Text(stringResource(R.string.joint_command_sending))
-        }
-        joints.command.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         JointControlsSection {
             JointControlRow(
                 jointId = JOINT_ID_J6_BASE,
-                degrees = joints.angles[JOINT_ID_J6_BASE],
+                degrees = robot.jointAnglesDegrees[JOINT_ID_J6_BASE],
                 jointNameRes = R.string.joint_base,
-                onSetJointAngle = { joint, angle ->
-                    if (!joints.command.isSending) onSetJointAngle(joint, angle)
-                },
+                onSetJointAngle = onSubmit,
             )
             JointControlRow(
                 jointId = JOINT_ID_J5_SHOULDER,
-                degrees = joints.angles[JOINT_ID_J5_SHOULDER],
+                degrees = robot.jointAnglesDegrees[JOINT_ID_J5_SHOULDER],
                 jointNameRes = R.string.joint_shoulder,
-                onSetJointAngle = { joint, angle ->
-                    if (!joints.command.isSending) onSetJointAngle(joint, angle)
-                },
+                onSetJointAngle = onSubmit,
             )
             JointControlRow(
                 jointId = JOINT_ID_J4_ELBOW,
-                degrees = joints.angles[JOINT_ID_J4_ELBOW],
+                degrees = robot.jointAnglesDegrees[JOINT_ID_J4_ELBOW],
                 jointNameRes = R.string.joint_elbow,
-                onSetJointAngle = { joint, angle ->
-                    if (!joints.command.isSending) onSetJointAngle(joint, angle)
-                },
+                onSetJointAngle = onSubmit,
             )
             JointControlRow(
                 jointId = JOINT_ID_J3_WRIST,
-                degrees = joints.angles[JOINT_ID_J3_WRIST],
+                degrees = robot.jointAnglesDegrees[JOINT_ID_J3_WRIST],
                 jointNameRes = R.string.joint_wrist,
-                onSetJointAngle = { joint, angle ->
-                    if (!joints.command.isSending) onSetJointAngle(joint, angle)
-                },
+                onSetJointAngle = onSubmit,
             )
             JointControlRow(
                 jointId = JOINT_ID_J1_GRIPPER,
-                degrees = joints.angles[JOINT_ID_J1_GRIPPER],
+                degrees = robot.jointAnglesDegrees[JOINT_ID_J1_GRIPPER],
                 jointNameRes = R.string.joint_gripper,
-                onSetJointAngle = { joint, angle ->
-                    if (!joints.command.isSending) onSetJointAngle(joint, angle)
-                },
+                onSetJointAngle = onSubmit,
             )
         }
     }

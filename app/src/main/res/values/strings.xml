@@ -2,8 +2,8 @@
     <string name="app_name">Robot Arm Workcell</string>
 
     <!-- App chrome -->
-    <string name="robo_pilot_top_bar_title">Robotic Arm Operator Console</string>
-    <string name="robo_pilot_rail_header">RoboPilot</string>
+    <string name="workcell_top_bar_title">Robotic Arm Operator Console</string>
+    <string name="workcell_rail_header">Workcell</string>
 
     <!-- Navigation -->
     <string name="nav_settings">Settings</string>
@@ -18,7 +18,11 @@
     <string name="joint_degrees_content_description">%1$s angle in degrees</string>
     <string name="joint_degrees_suffix">°</string>
     <string name="joint_degrees_unavailable">—</string>
-    <string name="joint_command_sending">Sending joint angle…</string>
+    <!-- Robot status -->
+    <string name="robot_status_not_connected">Not connected</string>
+    <string name="robot_status_connecting">Connecting…</string>
+    <string name="robot_status_connected">Connected</string>
+    <string name="robot_status_in_progress">In progress…</string>
 
     <!-- Operation modes -->
     <string name="operation_mode_manual_label">Manual</string>

@@ -10,10 +10,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModelProvider
 import sg.maksim.robot.workcell.ui.base.LocalViewModelFactory
-import sg.maksim.robot.workcell.ui.theme.RoboPilotTheme
+import sg.maksim.robot.workcell.ui.theme.WorkcellTheme
 import sg.maksim.robot.workcell.util.MyApp
 
-class RoboPilotActivity : ComponentActivity() {
+class WorkcellActivity : ComponentActivity() {
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -22,12 +22,12 @@ class RoboPilotActivity : ComponentActivity() {
 
         setContent {
             CompositionLocalProvider(LocalViewModelFactory provides viewModelFactory) {
-                RoboPilotTheme {
+                WorkcellTheme {
                     Surface(
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background,
                     ) {
-                        RoboPilot()
+                        WorkcellApp()
                     }
                 }
             }

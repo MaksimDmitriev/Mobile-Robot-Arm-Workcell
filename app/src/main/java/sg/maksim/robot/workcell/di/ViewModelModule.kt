@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import dagger.Binds
 import dagger.Module
 import dagger.multibindings.IntoMap
-import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
+import sg.maksim.robot.workcell.ui.view.WorkcellViewModel
 
 @Module
 abstract class ViewModelModule {
@@ -14,6 +14,6 @@ abstract class ViewModelModule {
 
     @Binds
     @IntoMap
-    @ViewModelKey(RoboPilotViewModel::class)
-    abstract fun bindRoboPilotViewModel(viewModel: RoboPilotViewModel): ViewModel
+    @ViewModelKey(WorkcellViewModel::class)
+    abstract fun bindWorkcellViewModel(viewModel: WorkcellViewModel): ViewModel
 }

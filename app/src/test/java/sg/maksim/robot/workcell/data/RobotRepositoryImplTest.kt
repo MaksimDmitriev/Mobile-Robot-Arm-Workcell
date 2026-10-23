@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
@@ -29,16 +28,6 @@ class RobotRepositoryImplTest {
             val robotState = repo.observeRobotState().first()
 
             assertEquals(RobotState.EMPTY, robotState)
-        }
-
-    @Test
-    fun `observeTaskPresets emits empty list by default`() =
-        runBlocking {
-            val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences(), jointDataSource)
-
-            val presets = repo.observeTaskPresets().first()
-
-            assertTrue(presets.isEmpty())
         }
 
     @Test
@@ -90,7 +79,6 @@ class RobotRepositoryImplTest {
 
             verify(jointDataSource).setJointAngle(settings, "J6", 12.5f)
             assertEquals(angles, repo.observeRobotState().first().jointAnglesDegrees)
-            assertTrue(repo.observeRobotState().first().connected)
         }
 
     @Test
@@ -113,6 +101,38 @@ class RobotRepositoryImplTest {
             `when`(jointDataSource.setJointAngle(settings, "J6", 1f)).thenAnswer { throw IOException("offline") }
         }
         assertThrows(IOException::class.java) { runBlocking { repo.setJointAngle("J6", 1f) } }
+        runBlocking { assertEquals(RobotState.EMPTY, repo.observeRobotState().first()) }
+    }
+
+    @Test
+    fun `connect reads robot state without moving joints`() =
+        runBlocking {
+            val settings = RobotConnectionSettings("10.0.0.8", 8000)
+            val repo =
+                RobotRepositoryImpl(
+                    FakeRobotModeDataSource(),
+                    FakeConnectionPreferences(settings),
+                    jointDataSource,
+                )
+            val angles = mapOf("J6" to 12.5f)
+            `when`(jointDataSource.readJointAngles(settings)).thenReturn(angles)
+
+            repo.connect()
+
+            verify(jointDataSource).readJointAngles(settings)
+            assertEquals(angles, repo.observeRobotState().first().jointAnglesDegrees)
+        }
+
+    @Test
+    fun `failed reconnect clears previous readings`() {
+        val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences(), jointDataSource)
+        runBlocking {
+            `when`(jointDataSource.readJointAngles(RobotConnectionSettings.DEFAULT)).thenReturn(mapOf("J6" to 0f))
+            repo.connect()
+            `when`(jointDataSource.readJointAngles(RobotConnectionSettings.DEFAULT))
+                .thenAnswer { throw IOException("Connection refused") }
+        }
+        assertThrows(IOException::class.java) { runBlocking { repo.connect() } }
         runBlocking { assertEquals(RobotState.EMPTY, repo.observeRobotState().first()) }
     }
 

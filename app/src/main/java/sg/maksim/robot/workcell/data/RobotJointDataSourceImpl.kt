@@ -23,19 +23,26 @@ class RobotJointDataSourceImpl
                 JointAngle.validate(jointId, degrees)
                 request(settings, "/joints/$jointId/angle", "{\"angle_degrees\":$degrees}")
                 try {
+                    readJointAngles(settings)
+                } catch (exception: IOException) {
+                    throw IOException(
+                        "Command sent, but readback failed. Check robot state before retrying.",
+                        exception,
+                    )
+                }
+            }
+
+        override suspend fun readJointAngles(settings: RobotConnectionSettings): Map<String, Float> =
+            withContext(Dispatchers.IO) {
+                try {
                     val joints = request(settings, "/state").getJSONObject("joints")
                     JointAngle.jointIds.associateWith { id ->
                         val angle = joints.getJSONObject(id).getDouble("angle_degrees").toFloat()
                         if (!angle.isFinite()) throw IOException("Invalid angle received for $id")
                         angle
                     }
-                } catch (exception: IOException) {
-                    throw IOException(
-                        "Command sent, but readback failed. Check robot state before retrying.",
-                        exception,
-                    )
                 } catch (exception: JSONException) {
-                    throw IOException("Command sent, but robot returned invalid joint readings.", exception)
+                    throw IOException("Robot returned invalid joint readings.", exception)
                 }
             }
 

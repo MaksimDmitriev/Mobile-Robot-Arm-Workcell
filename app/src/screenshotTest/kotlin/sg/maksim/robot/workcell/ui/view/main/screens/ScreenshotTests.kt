@@ -9,8 +9,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
 import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
-import sg.maksim.robot.workcell.ui.theme.RoboPilotTheme
-import sg.maksim.robot.workcell.ui.view.RoboPilotUiState
+import sg.maksim.robot.workcell.ui.theme.WorkcellTheme
+import sg.maksim.robot.workcell.ui.view.AppUiState
 
 class ScreenshotTests {
     @PreviewTest
@@ -20,8 +20,8 @@ class ScreenshotTests {
         ScreenshotRoot {
             SettingsContent(
                 uiState =
-                    RoboPilotUiState(
-                        connection = RobotConnectionSettings(ipAddress = "192.168.0.120", port = 5000),
+                    AppUiState(
+                        connectionSettings = RobotConnectionSettings(ipAddress = "192.168.0.120", port = 5000),
                         pendingCrashReportsCount = 0,
                     ),
                 onConnect = {},
@@ -42,8 +42,8 @@ class ScreenshotTests {
         ScreenshotRoot(darkTheme = true) {
             SettingsContent(
                 uiState =
-                    RoboPilotUiState(
-                        connection = RobotConnectionSettings(ipAddress = "192.168.0.120", port = 5000),
+                    AppUiState(
+                        connectionSettings = RobotConnectionSettings(ipAddress = "192.168.0.120", port = 5000),
                         pendingCrashReportsCount = 0,
                     ),
                 onConnect = {},
@@ -64,8 +64,8 @@ class ScreenshotTests {
         ScreenshotRoot {
             SettingsContent(
                 uiState =
-                    RoboPilotUiState(
-                        connection = RobotConnectionSettings(ipAddress = "10.0.0.2", port = 29999),
+                    AppUiState(
+                        connectionSettings = RobotConnectionSettings(ipAddress = "10.0.0.2", port = 29999),
                         pendingCrashReportsCount = 2,
                     ),
                 onConnect = {},
@@ -86,8 +86,8 @@ class ScreenshotTests {
         ScreenshotRoot(darkTheme = true) {
             SettingsContent(
                 uiState =
-                    RoboPilotUiState(
-                        connection = RobotConnectionSettings(ipAddress = "10.0.0.2", port = 29999),
+                    AppUiState(
+                        connectionSettings = RobotConnectionSettings(ipAddress = "10.0.0.2", port = 29999),
                         pendingCrashReportsCount = 2,
                     ),
                 onConnect = {},
@@ -159,7 +159,7 @@ private fun ScreenshotRoot(
     darkTheme: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    RoboPilotTheme(darkTheme = darkTheme) {
+    WorkcellTheme(darkTheme = darkTheme) {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,

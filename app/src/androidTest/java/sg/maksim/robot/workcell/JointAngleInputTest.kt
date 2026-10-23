@@ -14,7 +14,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import sg.maksim.robot.workcell.domain.model.OperationMode
-import sg.maksim.robot.workcell.ui.theme.RoboPilotTheme
+import sg.maksim.robot.workcell.ui.theme.WorkcellTheme
 import sg.maksim.robot.workcell.ui.view.main.screens.ControlContent
 
 @OptIn(ExperimentalTestApi::class)
@@ -57,7 +57,7 @@ class JointAngleInputTest {
     private fun showControls(): MutableList<Pair<String, Float>> {
         val submissions = mutableListOf<Pair<String, Float>>()
         composeRule.setContent {
-            RoboPilotTheme {
+            WorkcellTheme {
                 ControlContent(
                     desiredMode = OperationMode.MANUAL,
                     selectedMode = OperationMode.MANUAL,
