@@ -93,6 +93,8 @@ jobs:
         with:
           name: branch-reports-${{ github.run_number }}
           path: |
+            shared/build/reports/**
+            shared/build/test-results/**
             app/build/reports/**
             !app/build/reports/dependency-analysis/**
             build/reports/**
@@ -118,6 +120,8 @@ jobs:
         with:
           name: main-reports-${{ github.run_number }}
           path: |
+            shared/build/reports/**
+            shared/build/test-results/**
             app/build/reports/**
             !app/build/reports/dependency-analysis/**
             build/reports/**

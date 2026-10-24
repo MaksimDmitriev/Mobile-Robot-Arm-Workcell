@@ -2,6 +2,7 @@ package sg.maksim.robot.workcell.di
 
 import dagger.Binds
 import dagger.Module
+import dagger.Provides
 import sg.maksim.robot.workcell.data.CrashReportRepositoryImpl
 import sg.maksim.robot.workcell.data.RobotJointDataSource
 import sg.maksim.robot.workcell.data.RobotJointDataSourceImpl
@@ -12,8 +13,11 @@ import javax.inject.Singleton
 
 @Module
 interface NetworkModule {
-    @Binds
-    fun providesRobotJointDataSource(impl: RobotJointDataSourceImpl): RobotJointDataSource
+    companion object {
+        @Provides
+        @Singleton
+        fun providesRobotJointDataSource(): RobotJointDataSource = RobotJointDataSourceImpl()
+    }
 
     @Binds
     @Singleton

@@ -1,10 +1,14 @@
 package sg.maksim.robot.workcell.data
 
+import kotlinx.io.IOException
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
+import kotlin.coroutines.cancellation.CancellationException
 
 interface RobotJointDataSource {
+    @Throws(CancellationException::class, IOException::class)
     suspend fun readJointAngles(settings: RobotConnectionSettings): Map<String, Float>
 
+    @Throws(CancellationException::class, IOException::class, IllegalArgumentException::class)
     suspend fun setJointAngle(
         settings: RobotConnectionSettings,
         jointId: String,
