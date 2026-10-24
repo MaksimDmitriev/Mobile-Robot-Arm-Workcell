@@ -41,11 +41,13 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.ktor.client.mock)
         }
-        androidMain.dependencies {
-            implementation(libs.ktor.client.okhttp)
-        }
-        jvmMain.dependencies {
-            implementation(libs.ktor.client.okhttp)
+        listOf(androidMain, jvmMain).forEach { sourceSet ->
+            sourceSet.configure {
+                kotlin.srcDir("src/androidJvmMain/kotlin")
+                dependencies {
+                    implementation(libs.ktor.client.okhttp)
+                }
+            }
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
@@ -58,5 +60,13 @@ detekt {
     allRules = false
     autoCorrect = false
     config.setFrom(files("${rootProject.rootDir}/detekt.yml"))
-    source.setFrom(files("src/commonMain/kotlin", "src/androidMain/kotlin", "src/jvmMain/kotlin", "src/iosMain/kotlin"))
+    source.setFrom(
+        files(
+            "src/commonMain/kotlin",
+            "src/androidJvmMain/kotlin",
+            "src/androidMain/kotlin",
+            "src/jvmMain/kotlin",
+            "src/iosMain/kotlin",
+        ),
+    )
 }

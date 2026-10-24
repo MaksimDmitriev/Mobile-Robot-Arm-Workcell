@@ -7,6 +7,8 @@ The UI, Android preferences, Dagger, and crash reporting remain in `app/`.
 ## Targets and dependencies
 
 - `commonMain`: API requests, typed kotlinx.serialization payloads, models, validation.
+- `androidJvmMain`: one OkHttp factory source directory compiled by both `androidMain`
+  and `jvmMain`; it is not a separate Kotlin source set.
 - `androidMain`: Ktor OkHttp engine, consumed by `app/`.
 - `iosMain`: Ktor Darwin engine (Apple URLSession).
 - `jvmMain`: OkHttp engine for the existing JVM `contracts/` consumer and host tests.
