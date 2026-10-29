@@ -2,6 +2,7 @@ package sg.maksim.robot.workcell.domain.repository
 
 import kotlinx.coroutines.flow.Flow
 import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
+import sg.maksim.robot.workcell.domain.model.JointDirection
 import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.model.RobotState
@@ -17,10 +18,12 @@ interface RobotRepository {
 
     suspend fun setEndEffectorPosition(position: EndEffectorPosition)
 
-    suspend fun setJointAngle(
+    suspend fun stepJoint(
         jointId: String,
-        degrees: Float,
+        direction: JointDirection,
     )
+
+    suspend fun setJointAngles(angles: Map<String, Float>)
 
     suspend fun setMode(mode: OperationMode)
 

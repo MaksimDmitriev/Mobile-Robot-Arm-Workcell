@@ -2,7 +2,9 @@ package sg.maksim.robot.workcell.data
 
 import kotlinx.io.IOException
 import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
+import sg.maksim.robot.workcell.domain.model.JointDirection
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
+import sg.maksim.robot.workcell.domain.model.RobotState
 import kotlin.coroutines.cancellation.CancellationException
 
 interface RobotJointDataSource {
@@ -10,15 +12,21 @@ interface RobotJointDataSource {
     suspend fun setEndEffectorPosition(
         settings: RobotConnectionSettings,
         position: EndEffectorPosition,
-    ): Map<String, Float>
+    ): RobotState
 
     @Throws(CancellationException::class, IOException::class)
-    suspend fun readJointAngles(settings: RobotConnectionSettings): Map<String, Float>
+    suspend fun readRobotState(settings: RobotConnectionSettings): RobotState
 
     @Throws(CancellationException::class, IOException::class, IllegalArgumentException::class)
-    suspend fun setJointAngle(
+    suspend fun stepJoint(
         settings: RobotConnectionSettings,
         jointId: String,
-        degrees: Float,
-    ): Map<String, Float>
+        direction: JointDirection,
+    ): RobotState
+
+    @Throws(CancellationException::class, IOException::class, IllegalArgumentException::class)
+    suspend fun setJointAngles(
+        settings: RobotConnectionSettings,
+        angles: Map<String, Float>,
+    ): RobotState
 }

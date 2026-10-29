@@ -21,7 +21,7 @@ class RobotStatusFieldTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun jointCardsStayInPlaceAcrossAllStatusesAndLongErrors() {
+    fun jointCardsStayInPlaceAcrossAllStatuses() {
         val state = mutableStateOf(RobotControlUiState())
         composeRule.setContent {
             WorkcellTheme {
@@ -30,14 +30,12 @@ class RobotStatusFieldTest {
         }
         val statusBounds = composeRule.onNodeWithTag(ROBOT_STATUS_FIELD_TAG).fetchSemanticsNode().boundsInRoot
         val jointTop = composeRule.onNodeWithTag("joint_degrees_J6").fetchSemanticsNode().boundsInRoot.top
-        val error = "Connection failed. ".repeat(ERROR_REPEATS)
         val states =
             listOf(
                 RobotControlUiState() to "Not connected",
                 RobotControlUiState(robotUiState = RobotUiState.Connecting) to "Connecting…",
                 RobotControlUiState(robotUiState = RobotUiState.Connected) to "Connected",
                 RobotControlUiState(robotUiState = RobotUiState.ExecutingCommand) to "In progress…",
-                RobotControlUiState(robotUiState = RobotUiState.Error(error)) to error,
                 RobotControlUiState(robotUiState = RobotUiState.Connected) to "Connected",
             )
         for ((next, title) in states) {
@@ -61,9 +59,5 @@ class RobotStatusFieldTest {
         composeRule.onNodeWithTag(AUTO_CONTROL_SCREEN_TAG).assertIsDisplayed()
         composeRule.onNodeWithText("Connected").assertIsDisplayed()
         assertEquals(manualBounds, composeRule.onNodeWithTag(ROBOT_STATUS_FIELD_TAG).fetchSemanticsNode().boundsInRoot)
-    }
-
-    private companion object {
-        const val ERROR_REPEATS = 20
     }
 }

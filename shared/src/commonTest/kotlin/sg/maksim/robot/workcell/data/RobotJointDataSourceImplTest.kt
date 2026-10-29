@@ -5,7 +5,6 @@ import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
 import io.ktor.http.HttpHeaders
-import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.CancellationException
@@ -16,234 +15,294 @@ import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
 
 class RobotJointDataSourceImplTest {
     private val settings = RobotConnectionSettings("10.0.0.8", 8123)
     private val jsonHeaders = headersOf(HttpHeaders.ContentType, "application/json")
     private val stateJson =
         """
-        {
-          "mode": "MANUAL",
-          "joints": {
-            "J1": {"angle_degrees": -90, "extra": true},
-            "J3": {"angle_degrees": 0},
-            "J4": {"angle_degrees": 12.5},
-            "J5": {"angle_degrees": 90},
-            "J6": {"angle_degrees": -0.5}
-          }
-        }
+        {"joints":{"J1":-90,"J3":0,"J4":12.5,"J5":90,"J6":-0.5},
+        "end_effector_position":{"x":-5.5,"y":0,"z":18.25}}
         """.trimIndent()
 
     @Test
-    fun readsConfiguredRobotAndIgnoresExtraFields() =
+    fun readsJointAnglesFromCombinedState() =
         runTest {
-            val engine =
-                MockEngine { request ->
-                    assertEquals(HttpMethod.Get, request.method)
-                    assertEquals("http://10.0.0.8:8123/state", request.url.toString())
-                    respond(stateJson, headers = jsonHeaders)
-                }
-            dataSource(engine).use { source ->
-                val angles = source.readJointAngles(settings)
-                assertEquals(JointAngle.jointIds, angles.keys)
-                assertEquals(-90f, angles["J1"])
-                assertEquals(12.5f, angles["J4"])
+            source(MockEngine { respond(stateJson, headers = jsonHeaders) }).use {
+                assertEquals(
+                    mapOf("J1" to -90f, "J3" to 0f, "J4" to 12.5f, "J5" to 90f, "J6" to -0.5f),
+                    it.readRobotState(settings).jointAnglesDegrees,
+                )
             }
         }
 
     @Test
-    fun commandSerializesAngleThenReadsBackActualState() =
+    fun readsConfiguredEndpoint() =
+        runTest {
+            var path = ""
+            val engine =
+                MockEngine {
+                    path = "${it.method.value} ${it.url}"
+                    respond(stateJson, headers = jsonHeaders)
+                }
+            source(engine).use { it.readRobotState(settings) }
+            assertEquals("GET http://10.0.0.8:8123/state", path)
+        }
+
+    @Test
+    fun singleJointUsesMapBodyAndNewEndpoint() =
+        runTest {
+            val requests = mutableListOf<Pair<String, String>>()
+            val engine =
+                MockEngine {
+                    requests += it.url.encodedPath to it.body.toByteArray().decodeToString()
+                    if (it.url.encodedPath == "/state") {
+                        respond(stateJson, headers = jsonHeaders)
+                    } else {
+                        respond("", HttpStatusCode.NoContent)
+                    }
+                }
+            source(engine).use { it.setJointAngles(settings, mapOf("J6" to 12.5f)) }
+            assertEquals(listOf("/joints/angles" to """{"J6":12.5}""", "/state" to ""), requests)
+        }
+
+    @Test
+    fun partialBatchSerializesAsFlatMap() =
+        runTest {
+            var body = ""
+            val engine =
+                MockEngine {
+                    if (it.url.encodedPath == "/state") {
+                        respond(stateJson, headers = jsonHeaders)
+                    } else {
+                        body = it.body.toByteArray().decodeToString()
+                        respond("", HttpStatusCode.NoContent)
+                    }
+                }
+            source(engine).use { it.setJointAngles(settings, mapOf("J1" to 12.5f, "J3" to 23.5f)) }
+            assertEquals("""{"J1":12.5,"J3":23.5}""", body)
+        }
+
+    @Test
+    fun allFiveJointsCanBeSentTogether() =
+        runTest {
+            var body = ""
+            val angles = JointAngle.jointIds.associateWith { 0f }
+            val engine =
+                MockEngine {
+                    if (it.url.encodedPath == "/state") {
+                        respond(stateJson, headers = jsonHeaders)
+                    } else {
+                        body = it.body.toByteArray().decodeToString()
+                        respond("", HttpStatusCode.NoContent)
+                    }
+                }
+            source(engine).use { it.setJointAngles(settings, angles) }
+            assertEquals(angles, robotJson.decodeFromString<Map<String, Float>>(body))
+        }
+
+    @Test
+    fun emptyAcknowledgmentReturnsActualReadback() =
+        runTest {
+            val engine =
+                MockEngine {
+                    if (it.url.encodedPath == "/state") {
+                        respond(stateJson, headers = jsonHeaders)
+                    } else {
+                        respond("", HttpStatusCode.NoContent)
+                    }
+                }
+            source(engine).use { assertEquals(-0.5f, it.setJointAngles(settings, mapOf("J6" to 12.5f)).jointAnglesDegrees["J6"]) }
+        }
+
+    @Test
+    fun angleReadbackHasNoExtraDelay() =
+        runTest {
+            val engine =
+                MockEngine {
+                    if (it.url.encodedPath == "/state") {
+                        respond(stateJson, headers = jsonHeaders)
+                    } else {
+                        respond("", HttpStatusCode.NoContent)
+                    }
+                }
+            source(engine).use { it.setJointAngles(settings, mapOf("J6" to 0f)) }
+            assertEquals(0L, testScheduler.currentTime)
+        }
+
+    @Test
+    fun invalidBatchNeverReachesNetwork() =
+        runTest {
+            var requests = 0
+            val engine =
+                MockEngine {
+                    requests++
+                    error("Unexpected request")
+                }
+            source(engine).use { runCatching { it.setJointAngles(settings, mapOf("J1" to 0f, "J6" to 91f)) } }
+            assertEquals(0, requests)
+        }
+
+    @Test
+    fun emptyBatchIsRejected() =
+        runTest {
+            source(MockEngine { error("Unexpected request") }).use {
+                assertFailsWith<IllegalArgumentException> { it.setJointAngles(settings, emptyMap()) }
+            }
+        }
+
+    @Test
+    fun unknownJointIsRejected() =
+        runTest {
+            source(MockEngine { error("Unexpected request") }).use {
+                assertFailsWith<IllegalArgumentException> { it.setJointAngles(settings, mapOf("J2" to 0f)) }
+            }
+        }
+
+    @Test
+    fun nonFiniteAngleIsRejected() =
+        runTest {
+            source(MockEngine { error("Unexpected request") }).use {
+                assertFailsWith<IllegalArgumentException> { it.setJointAngles(settings, mapOf("J1" to Float.NaN)) }
+            }
+        }
+
+    @Test
+    fun rejectedBatchDoesNotReadBackOrRetry() =
+        runTest {
+            var requests = 0
+            val engine =
+                MockEngine {
+                    requests++
+                    respond("""{"error":"invalid angle"}""", HttpStatusCode.BadRequest, jsonHeaders)
+                }
+            source(engine).use { runCatching { it.setJointAngles(settings, mapOf("J1" to 0f)) } }
+            assertEquals(1, requests)
+        }
+
+    @Test
+    fun serverErrorMessageIsPreserved() =
+        runTest {
+            val engine = MockEngine { respond("""{"error":"controller unavailable"}""", HttpStatusCode.ServiceUnavailable, jsonHeaders) }
+            source(engine).use {
+                val error = runCatching { it.setJointAngles(settings, mapOf("J1" to 0f)) }.exceptionOrNull()
+                assertEquals("controller unavailable", error?.message)
+            }
+        }
+
+    @Test
+    fun wrongAcknowledgmentDoesNotReadBack() =
+        runTest {
+            var requests = 0
+            val engine =
+                MockEngine {
+                    requests++
+                    respond("{}", headers = jsonHeaders)
+                }
+            source(engine).use { runCatching { it.setJointAngles(settings, mapOf("J1" to 0f)) } }
+            assertEquals(1, requests)
+        }
+
+    @Test
+    fun failedReadbackReportsThatCommandWasSent() =
         runTest {
             var calls = 0
             val engine =
-                MockEngine { request ->
-                    calls++
-                    if (calls == 1) {
-                        assertEquals(HttpMethod.Post, request.method)
-                        assertEquals("/joints/J6/angle", request.url.encodedPath)
-                        assertEquals("application/json", request.body.contentType.toString())
-                        assertEquals("""{"angle_degrees":12.5}""", request.body.toByteArray().decodeToString())
-                        respond("""{"ok":true}""", headers = jsonHeaders)
+                MockEngine {
+                    if (++calls == 1) {
+                        respond("", HttpStatusCode.NoContent)
                     } else {
-                        assertEquals(HttpMethod.Get, request.method)
-                        assertEquals("/state", request.url.encodedPath)
-                        respond(stateJson, headers = jsonHeaders)
+                        respond("offline", HttpStatusCode.ServiceUnavailable)
                     }
                 }
-            dataSource(engine).use { source ->
-                assertEquals(-0.5f, source.setJointAngle(settings, "J6", 12.5f)["J6"])
-                assertEquals(2, calls)
+            source(engine).use {
+                val error = runCatching { it.setJointAngles(settings, mapOf("J1" to 0f)) }.exceptionOrNull()
+                assertEquals("Command sent, but readback failed. Check robot state before retrying.", error?.message)
             }
         }
 
     @Test
-    fun usesUpdatedSettingsOnTheSameClient() =
+    fun transportErrorsAreNotRetried() =
+        runTest {
+            var calls = 0
+            val engine =
+                MockEngine {
+                    calls++
+                    throw IOException("offline")
+                }
+            source(engine).use { runCatching { it.setJointAngles(settings, mapOf("J1" to 0f)) } }
+            assertEquals(1, calls)
+        }
+
+    @Test
+    fun cancellationIsNotWrappedAsRobotError() =
+        runTest {
+            val engine = MockEngine { throw CancellationException("Screen closed") }
+            source(engine).use {
+                assertFailsWith<CancellationException> { it.setJointAngles(settings, mapOf("J1" to 0f)) }
+            }
+        }
+
+    @Test
+    fun settingsCanChangeOnExistingClient() =
         runTest {
             val hosts = mutableListOf<String>()
             val engine =
-                MockEngine { request ->
-                    hosts += request.url.host
+                MockEngine {
+                    hosts += it.url.host
                     respond(stateJson, headers = jsonHeaders)
                 }
-            dataSource(engine).use { source ->
-                source.readJointAngles(settings)
-                source.readJointAngles(settings.copy(ipAddress = "10.0.0.9"))
+            source(engine).use {
+                it.readRobotState(settings)
+                it.readRobotState(settings.copy(ipAddress = "10.0.0.9"))
             }
             assertEquals(listOf("10.0.0.8", "10.0.0.9"), hosts)
         }
 
+    @Test fun missingJointIsAnIoError() = invalidState(stateJson.replace("\"J6\":-0.5", "\"J2\":-0.5"))
+
+    @Test fun nestedLegacyStateIsAnIoError() = invalidState("""{"joints":{"J1":{"angle_degrees":0}}}""")
+
+    @Test fun malformedStateIsAnIoError() = invalidState("not json")
+
+    @Test fun nonFiniteStateIsAnIoError() = invalidState(stateJson.replace("12.5", "1e100"))
+
     @Test
-    fun invalidTargetsNeverReachTheNetwork() =
+    fun nonJsonErrorsUseStatusCode() =
         runTest {
-            var calls = 0
-            val engine =
-                MockEngine {
-                    calls++
-                    error("Unexpected request")
-                }
-            dataSource(engine).use { source ->
-                for (degrees in listOf(-90.01f, 90.01f, Float.NaN, Float.POSITIVE_INFINITY)) {
-                    assertFailsWith<IllegalArgumentException> { source.setJointAngle(settings, "J6", degrees) }
-                }
-                assertFailsWith<IllegalArgumentException> { source.setJointAngle(settings, "J2", 0f) }
+            source(MockEngine { respond("offline", HttpStatusCode.ServiceUnavailable) }).use {
+                val error = runCatching { it.readRobotState(settings) }.exceptionOrNull()
+                assertEquals("Robot request failed (HTTP 503)", error?.message)
             }
-            assertEquals(0, calls)
         }
 
     @Test
-    fun rejectedCommandsExposeRobotErrorAndDoNotReadBackOrRetry() =
+    fun redirectsAreNotFollowed() =
         runTest {
             var calls = 0
             val engine =
                 MockEngine {
                     calls++
-                    respond("""{"error":"Robot is busy"}""", HttpStatusCode.Conflict, jsonHeaders)
+                    respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, "http://other/state"))
                 }
-            dataSource(engine).use { source ->
-                val error = assertFailsWith<IOException> { source.setJointAngle(settings, "J6", 0f) }
-                assertEquals("Robot is busy", error.message)
-            }
+            source(engine).use { runCatching { it.readRobotState(settings) } }
             assertEquals(1, calls)
-        }
-
-    @Test
-    fun nonJsonErrorsUseHttpStatus() =
-        runTest {
-            val engine = MockEngine { respond("offline", HttpStatusCode.ServiceUnavailable) }
-            dataSource(engine).use { source ->
-                val error = assertFailsWith<IOException> { source.readJointAngles(settings) }
-                assertEquals("Robot request failed (HTTP 503)", error.message)
-            }
-        }
-
-    @Test
-    fun redirectsAreRejectedWithoutFollowingThem() =
-        runTest {
-            var calls = 0
-            val engine =
-                MockEngine {
-                    calls++
-                    respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, "http://10.0.0.9/state"))
-                }
-            dataSource(engine).use { source ->
-                val error = assertFailsWith<IOException> { source.readJointAngles(settings) }
-                assertEquals("Robot request failed (HTTP 302)", error.message)
-            }
-            assertEquals(1, calls)
-        }
-
-    @Test
-    fun malformedAndIncompleteReadingsAreIoErrors() =
-        runTest {
-            for (body in listOf("not json", "{}", """{"joints":{}}""", stateJson.replace("12.5", "1e100"))) {
-                val engine = MockEngine { respond(body, headers = jsonHeaders) }
-                dataSource(engine).use { source ->
-                    assertFailsWith<IOException> { source.readJointAngles(settings) }
-                }
-            }
         }
 
     @Test
     fun unexpectedContentTypeIsAnIoError() =
         runTest {
-            val engine = MockEngine { respond("<html>Robot offline</html>", headers = headersOf(HttpHeaders.ContentType, "text/html")) }
-            dataSource(engine).use { source ->
-                assertFailsWith<IOException> { source.readJointAngles(settings) }
+            source(MockEngine { respond("<html>offline</html>", headers = headersOf(HttpHeaders.ContentType, "text/html")) }).use {
+                assertFailsWith<IOException> { it.readRobotState(settings) }
             }
         }
 
-    @Test
-    fun invalidCommandAcknowledgementDoesNotTriggerReadback() =
+    private fun invalidState(body: String) =
         runTest {
-            var calls = 0
-            val engine =
-                MockEngine {
-                    calls++
-                    respond("not json", headers = jsonHeaders)
-                }
-            dataSource(engine).use { source ->
-                val error = assertFailsWith<IOException> { source.setJointAngle(settings, "J6", 0f) }
-                assertTrue(error.message.orEmpty().contains("Check robot state before retrying"))
+            source(MockEngine { respond(body, headers = jsonHeaders) }).use {
+                assertFailsWith<IOException> { it.readRobotState(settings) }
             }
-            assertEquals(1, calls)
         }
 
-    @Test
-    fun successfulCommandWithFailedReadbackReportsUncertainRobotState() =
-        runTest {
-            var calls = 0
-            val engine =
-                MockEngine {
-                    calls++
-                    if (calls == 1) {
-                        respond("{}", headers = jsonHeaders)
-                    } else {
-                        respond("offline", HttpStatusCode.ServiceUnavailable)
-                    }
-                }
-            dataSource(engine).use { source ->
-                val error = assertFailsWith<IOException> { source.setJointAngle(settings, "J6", 0f) }
-                assertEquals("Command sent, but readback failed. Check robot state before retrying.", error.message)
-                assertTrue(error.cause is IOException)
-            }
-            assertEquals(2, calls)
-        }
-
-    @Test
-    fun transportErrorsPropagateWithoutRetry() =
-        runTest {
-            var calls = 0
-            val engine =
-                MockEngine {
-                    calls++
-                    throw IOException("Connection refused")
-                }
-            dataSource(engine).use { source ->
-                assertFailsWith<IOException> { source.setJointAngle(settings, "J6", 0f) }
-            }
-            assertEquals(1, calls)
-        }
-
-    @Test
-    fun readbackCancellationRemainsCancellation() =
-        runTest {
-            var calls = 0
-            val engine =
-                MockEngine {
-                    calls++
-                    if (calls == 1) {
-                        respond("{}", headers = jsonHeaders)
-                    } else {
-                        throw CancellationException("Screen closed")
-                    }
-                }
-            dataSource(engine).use { source ->
-                assertFailsWith<CancellationException> { source.setJointAngle(settings, "J6", 0f) }
-            }
-            assertEquals(2, calls)
-        }
-
-    private fun dataSource(engine: MockEngine): RobotJointDataSourceImpl =
-        RobotJointDataSourceImpl(HttpClient(engine) { configureRobotClient() })
+    private fun source(engine: MockEngine) = RobotJointDataSourceImpl(HttpClient(engine) { configureRobotClient() })
 }

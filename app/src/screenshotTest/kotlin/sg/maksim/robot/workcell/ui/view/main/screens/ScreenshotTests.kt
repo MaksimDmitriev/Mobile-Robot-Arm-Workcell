@@ -7,10 +7,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
+import sg.maksim.robot.workcell.domain.model.JointAngle
 import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
+import sg.maksim.robot.workcell.domain.model.RobotState
 import sg.maksim.robot.workcell.ui.theme.WorkcellTheme
 import sg.maksim.robot.workcell.ui.view.AppUiState
+import sg.maksim.robot.workcell.ui.view.RobotControlUiState
+import sg.maksim.robot.workcell.ui.view.RobotUiState
 
 class ScreenshotTests {
     @PreviewTest
@@ -128,6 +132,20 @@ class ScreenshotTests {
     }
 
     @PreviewTest
+    @Preview(name = "Joint angles ready", showBackground = false, widthDp = 360, heightDp = 660)
+    @Composable
+    fun JointAnglesReady() {
+        ScreenshotRoot { ReadyJointAngles() }
+    }
+
+    @PreviewTest
+    @Preview(name = "Joint angles ready (dark)", showBackground = false, widthDp = 360, heightDp = 660)
+    @Composable
+    fun JointAnglesReadyDark() {
+        ScreenshotRoot(darkTheme = true) { ReadyJointAngles() }
+    }
+
+    @PreviewTest
     @Preview(name = "End effector position", showBackground = false, widthDp = 360, heightDp = 400)
     @Composable
     fun EndEffectorPosition() {
@@ -166,6 +184,17 @@ class ScreenshotTests {
             )
         }
     }
+}
+
+@Composable
+private fun ReadyJointAngles() {
+    JointAngleControls(
+        RobotControlUiState(
+            readings = RobotState(jointAnglesDegrees = JointAngle.jointIds.associateWith { 12.5f }),
+            robotUiState = RobotUiState.Connected,
+        ),
+        onSubmit = {},
+    )
 }
 
 @Composable

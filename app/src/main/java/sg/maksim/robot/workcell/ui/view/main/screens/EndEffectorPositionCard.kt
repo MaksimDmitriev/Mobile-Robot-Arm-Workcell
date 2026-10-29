@@ -13,7 +13,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -42,10 +44,21 @@ private const val Z_AXIS = "Z"
 internal fun EndEffectorPositionCard(
     enabled: Boolean,
     onSubmit: (EndEffectorPosition) -> Unit,
+    reportedPosition: EndEffectorPosition = EndEffectorPosition.EMPTY,
+    readbackRevision: Long = 0,
 ) {
-    var x by rememberSaveable { mutableStateOf("") }
-    var y by rememberSaveable { mutableStateOf("") }
-    var z by rememberSaveable { mutableStateOf("") }
+    var x by rememberSaveable { mutableStateOf(reportedPosition.x.toString()) }
+    var y by rememberSaveable { mutableStateOf(reportedPosition.y.toString()) }
+    var z by rememberSaveable { mutableStateOf(reportedPosition.z.toString()) }
+    var appliedRevision by rememberSaveable { mutableLongStateOf(readbackRevision) }
+    LaunchedEffect(readbackRevision) {
+        if (readbackRevision > 0 && readbackRevision != appliedRevision) {
+            x = reportedPosition.x.toString()
+            y = reportedPosition.y.toString()
+            z = reportedPosition.z.toString()
+            appliedRevision = readbackRevision
+        }
+    }
     val position = EndEffectorPosition.parse(x, y, z)
     val focusManager = LocalFocusManager.current
     Surface(

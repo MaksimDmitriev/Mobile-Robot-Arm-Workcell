@@ -1,6 +1,9 @@
 package sg.maksim.robot.workcell
 
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -21,6 +24,8 @@ import sg.maksim.robot.workcell.ui.view.main.screens.SEND_END_EFFECTOR_POSITION_
 class EndEffectorPositionInputTest {
     @get:Rule val composeRule = createComposeRule()
     private val submissions = mutableListOf<EndEffectorPosition>()
+    private val reportedPosition = mutableStateOf(EndEffectorPosition.EMPTY)
+    private val revision = mutableLongStateOf(0)
 
     @Test
     fun typingDoesNotMoveTheRobot() {
@@ -41,6 +46,7 @@ class EndEffectorPositionInputTest {
     fun incompleteCoordinatesDisableSend() {
         showCard()
         composeRule.onNodeWithTag(END_EFFECTOR_X_TAG).performTextReplacement("1")
+        composeRule.onNodeWithTag(END_EFFECTOR_Y_TAG).performTextReplacement("")
         composeRule.onNodeWithTag(SEND_END_EFFECTOR_POSITION_TAG).assertIsNotEnabled()
     }
 
@@ -76,8 +82,58 @@ class EndEffectorPositionInputTest {
         composeRule.onNodeWithText("Z (cm)").assertExists()
     }
 
+    @Test
+    fun initialReadbackPopulatesCoordinates() {
+        reportedPosition.value = EndEffectorPosition(-5.5f, 0f, 18.25f)
+        showCard()
+        composeRule.onNodeWithTag(END_EFFECTOR_X_TAG).assertTextContains("-5.5")
+    }
+
+    @Test
+    fun successfulReadbackRefreshesAllCoordinates() {
+        showCard()
+        enterCoordinates()
+        composeRule.runOnIdle {
+            reportedPosition.value = EndEffectorPosition(1f, 6f, 18f)
+            revision.longValue++
+        }
+        composeRule.waitForIdle()
+        val fields =
+            listOf(END_EFFECTOR_X_TAG, END_EFFECTOR_Y_TAG, END_EFFECTOR_Z_TAG).map { tag ->
+                composeRule.onNodeWithTag(tag).fetchSemanticsNode()
+                    .config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text
+            }
+        assertEquals(listOf("1.0", "6.0", "18.0"), fields)
+    }
+
+    @Test
+    fun identicalReadbackReplacesPositionDraft() {
+        reportedPosition.value = EndEffectorPosition(0f, 6f, 18f)
+        showCard()
+        composeRule.onNodeWithTag(END_EFFECTOR_X_TAG).performTextReplacement("12.5")
+        composeRule.runOnIdle { revision.longValue++ }
+        composeRule.onNodeWithTag(END_EFFECTOR_X_TAG).assertTextContains("0.0")
+    }
+
+    @Test
+    fun failedReadbackPreservesPositionDraft() {
+        reportedPosition.value = EndEffectorPosition(0f, 6f, 18f)
+        revision.longValue = 1
+        showCard()
+        composeRule.onNodeWithTag(END_EFFECTOR_X_TAG).performTextReplacement("12.5")
+        composeRule.runOnIdle {
+            reportedPosition.value = EndEffectorPosition.EMPTY
+            revision.longValue = 0
+        }
+        composeRule.onNodeWithTag(END_EFFECTOR_X_TAG).assertTextContains("12.5")
+    }
+
     private fun showCard(enabled: Boolean = true) {
-        composeRule.setContent { WorkcellTheme { EndEffectorPositionCard(enabled, submissions::add) } }
+        composeRule.setContent {
+            WorkcellTheme {
+                EndEffectorPositionCard(enabled, submissions::add, reportedPosition.value, revision.longValue)
+            }
+        }
     }
 
     private fun enterCoordinates() {

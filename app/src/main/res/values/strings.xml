@@ -18,6 +18,7 @@
     <string name="joint_degrees_content_description">%1$s angle in degrees</string>
     <string name="joint_degrees_suffix">°</string>
     <string name="joint_degrees_unavailable">—</string>
+    <string name="send_all_joint_angles">Send all angles to robot</string>
     <string name="end_effector_title">End effector position</string>
     <string name="end_effector_axis_label">%1$s (cm)</string>
     <string name="end_effector_send">Send position to robot</string>
@@ -47,4 +48,6 @@
     <string name="settings_report_no_crashes_message">No crashes to report 🎉</string>
     <string name="settings_report">Report</string>
     <string name="settings_app_version">App Version</string>
+    <string name="joint_increase_content_description">Increase %1$s angle</string>
+    <string name="joint_decrease_content_description">Decrease %1$s angle</string>
 </resources>

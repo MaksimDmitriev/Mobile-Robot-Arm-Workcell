@@ -1,6 +1,8 @@
 package sg.maksim.robot.workcell.ui.view
 
+import sg.maksim.robot.workcell.domain.model.RobotState
+
 data class RobotControlUiState(
-    val jointAnglesDegrees: Map<String, Float> = emptyMap(),
+    val readings: RobotState = RobotState.EMPTY,
     val robotUiState: RobotUiState = RobotUiState.Disconnected,
 )

@@ -46,6 +46,7 @@ import sg.maksim.robot.workcell.ui.base.daggerViewModel
 import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.ui.view.WorkcellViewModel
 import sg.maksim.robot.workcell.ui.view.main.components.EmergencyStopFab
+import sg.maksim.robot.workcell.ui.view.main.components.RobotSnackbarEffect
 import sg.maksim.robot.workcell.ui.view.main.screens.SettingsScreen
 import java.util.Locale
 
@@ -56,6 +57,7 @@ private const val TWO_COLUMNS_SETTINGS_WEIGHT = 0.46f
 fun WorkcellApp() {
     val viewModel: WorkcellViewModel = daggerViewModel()
     val snackbarHostState = remember { SnackbarHostState() }
+    RobotSnackbarEffect(viewModel.messages, snackbarHostState, viewModel::dismissMessage)
     var route by rememberSaveable { mutableStateOf(NavRoutes.MANUAL_CONTROL) }
     val displayArea = rememberScreenDisplayArea()
 

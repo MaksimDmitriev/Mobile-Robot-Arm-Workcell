@@ -28,13 +28,6 @@ internal fun RobotStatusField(
             RobotUiState.ExecutingCommand -> stringResource(R.string.robot_status_in_progress)
             RobotUiState.Connected -> stringResource(R.string.robot_status_connected)
             RobotUiState.Disconnected -> stringResource(R.string.robot_status_not_connected)
-            is RobotUiState.Error -> robotUiState.message
-        }
-    val color =
-        if (robotUiState is RobotUiState.Error) {
-            MaterialTheme.colorScheme.error
-        } else {
-            MaterialTheme.colorScheme.onSurface
         }
     Text(
         text = text,
@@ -44,7 +37,7 @@ internal fun RobotStatusField(
                 .testTag(ROBOT_STATUS_FIELD_TAG)
                 .horizontalScroll(rememberScrollState())
                 .semantics { liveRegion = LiveRegionMode.Polite },
-        color = color,
+        color = MaterialTheme.colorScheme.onSurface,
         minLines = 1,
         maxLines = 1,
         softWrap = false,

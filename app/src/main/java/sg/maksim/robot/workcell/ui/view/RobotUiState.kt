@@ -10,6 +10,4 @@ sealed class RobotUiState {
     data object Connecting : Active()
 
     data object ExecutingCommand : Active()
-
-    data class Error(val message: String) : RobotUiState()
 }

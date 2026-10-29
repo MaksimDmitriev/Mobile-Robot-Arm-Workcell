@@ -10,6 +10,7 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.URLProtocol
 import io.ktor.http.contentType
 import io.ktor.http.encodedPath
@@ -18,14 +19,25 @@ import io.ktor.serialization.ContentConvertException
 import kotlinx.coroutines.delay
 import kotlinx.io.IOException
 import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.JsonObject
 import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.JointAngle
+import sg.maksim.robot.workcell.domain.model.JointDirection
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
+import sg.maksim.robot.workcell.domain.model.RobotState
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
 
 internal const val COMMAND_READBACK_DELAY_MILLIS = 6_000L
+private const val READBACK_FAILED_MESSAGE = "Command sent, but readback failed. Check robot state before retrying."
+
+// These command responses mean no movement was dispatched; controller failures (503) may be ambiguous.
+private val COMMAND_REJECTION_STATUSES =
+    setOf(
+        HttpStatusCode.BadRequest,
+        HttpStatusCode.NotFound,
+        HttpStatusCode.Conflict,
+        HttpStatusCode.UnprocessableEntity,
+    )
 
 /** Owns its HTTP client. Reuse one instance and close it when its owner is disposed. */
 class RobotJointDataSourceImpl internal constructor(
@@ -38,47 +50,80 @@ class RobotJointDataSourceImpl internal constructor(
     override suspend fun setEndEffectorPosition(
         settings: RobotConnectionSettings,
         position: EndEffectorPosition,
-    ): Map<String, Float> {
-        request<JsonObject>(
+    ): RobotState {
+        sendCommand(
             settings,
-            "/end-effector/position",
-            robotJson.encodeToString(EndEffectorPositionRequest(position.x, position.y, position.z)),
+            RobotApiEndpoints.END_EFFECTOR_POSITION,
+            robotJson.encodeToString(EndEffectorPositionPayload(position.x, position.y, position.z)),
         )
         delay(COMMAND_READBACK_DELAY_MILLIS.milliseconds)
         return readAfterCommand(settings)
     }
 
     @Throws(CancellationException::class, IOException::class, IllegalArgumentException::class)
-    override suspend fun setJointAngle(
+    override suspend fun setJointAngles(
         settings: RobotConnectionSettings,
-        jointId: String,
-        degrees: Float,
-    ): Map<String, Float> {
-        JointAngle.validate(jointId, degrees)
-        request<JsonObject>(settings, "/joints/$jointId/angle", robotJson.encodeToString(SetJointAngleRequest(degrees)))
+        angles: Map<String, Float>,
+    ): RobotState {
+        JointAngle.validate(angles)
+        sendCommand(settings, RobotApiEndpoints.JOINT_ANGLES, robotJson.encodeToString(angles))
         return readAfterCommand(settings)
     }
 
-    private suspend fun readAfterCommand(settings: RobotConnectionSettings): Map<String, Float> =
+    @Throws(CancellationException::class, IOException::class, IllegalArgumentException::class)
+    override suspend fun stepJoint(
+        settings: RobotConnectionSettings,
+        jointId: String,
+        direction: JointDirection,
+    ): RobotState {
+        JointAngle.validateJointId(jointId)
+        sendCommand(
+            settings,
+            RobotApiEndpoints.jointStep(jointId),
+            robotJson.encodeToString(JointStepRequest(direction)),
+        )
+        return readAfterCommand(settings)
+    }
+
+    private suspend fun sendCommand(
+        settings: RobotConnectionSettings,
+        path: String,
+        body: String,
+    ) {
+        val response = sendRequest(settings, path, body)
+        if (response.status != HttpStatusCode.NoContent) {
+            throw RobotApiException("Invalid robot acknowledgment. Check robot state before retrying.")
+        }
+    }
+
+    private suspend fun readAfterCommand(settings: RobotConnectionSettings): RobotState =
         try {
-            readJointAngles(settings)
+            readRobotState(settings)
+        } catch (exception: RobotApiException) {
+            throw RobotApiException(READBACK_FAILED_MESSAGE, exception)
         } catch (exception: IOException) {
-            throw IOException(
-                "Command sent, but readback failed. Check robot state before retrying.",
-                exception,
-            )
+            throw IOException(READBACK_FAILED_MESSAGE, exception)
         }
 
     @Throws(CancellationException::class, IOException::class)
-    override suspend fun readJointAngles(settings: RobotConnectionSettings): Map<String, Float> {
-        val state = request<RobotStateResponse>(settings, "/state")
-        return JointAngle.jointIds.associateWith { id ->
-            val angle = state.joints[id]?.angleDegrees
-            if (angle == null || !angle.isFinite()) {
-                throw IOException("Robot returned invalid joint readings for $id.")
+    override suspend fun readRobotState(settings: RobotConnectionSettings): RobotState {
+        val response = request<RobotStateResponse>(settings, RobotApiEndpoints.STATE)
+        val angles =
+            JointAngle.jointIds.associateWith { id ->
+                val angle = response.joints[id]
+                if (angle == null || !angle.isFinite()) {
+                    throw RobotApiException("Robot returned invalid joint readings for $id.")
+                }
+                angle
             }
-            angle
+        val position = response.endEffectorPosition
+        if (!position.x.isFinite() || !position.y.isFinite() || !position.z.isFinite()) {
+            throw RobotApiException("Robot returned invalid end effector coordinates.")
         }
+        return RobotState(
+            jointAnglesDegrees = angles,
+            endEffectorPosition = EndEffectorPosition(position.x, position.y, position.z),
+        )
     }
 
     override fun close() {
@@ -90,6 +135,21 @@ class RobotJointDataSourceImpl internal constructor(
         path: String,
         body: String? = null,
     ): T {
+        val response = sendRequest(settings, path, body)
+        return try {
+            response.body<T>()
+        } catch (exception: NoTransformationFoundException) {
+            throw invalidResponse(exception)
+        } catch (exception: ContentConvertException) {
+            throw invalidResponse(exception)
+        }
+    }
+
+    private suspend fun sendRequest(
+        settings: RobotConnectionSettings,
+        path: String,
+        body: String? = null,
+    ): HttpResponse {
         val response =
             client.request {
                 url {
@@ -113,20 +173,15 @@ class RobotJointDataSourceImpl internal constructor(
                 } catch (_: SerializationException) {
                     null
                 }
-            throw IOException(message ?: "Robot request failed (HTTP ${response.status.value})")
+            val errorMessage = message ?: "Robot request failed (HTTP ${response.status.value})"
+            if (body != null && response.status in COMMAND_REJECTION_STATUSES) {
+                throw RobotCommandRejectedException(errorMessage)
+            }
+            throw RobotApiException(errorMessage)
         }
-        return decodeResponse(response)
+        return response
     }
 
-    private suspend inline fun <reified T> decodeResponse(response: HttpResponse): T =
-        try {
-            response.body<T>()
-        } catch (exception: NoTransformationFoundException) {
-            throw invalidResponse(exception)
-        } catch (exception: ContentConvertException) {
-            throw invalidResponse(exception)
-        }
-
     private fun invalidResponse(cause: Exception): IOException =
-        IOException("Invalid robot response. Check robot state before retrying.", cause)
+        RobotApiException("Invalid robot response. Check robot state before retrying.", cause)
 }

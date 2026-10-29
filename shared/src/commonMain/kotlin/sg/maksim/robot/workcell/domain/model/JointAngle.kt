@@ -1,8 +1,14 @@
 package sg.maksim.robot.workcell.domain.model
 
 object JointAngle {
+    const val BASE_ID = "J6"
+    const val SHOULDER_ID = "J5"
+    const val ELBOW_ID = "J4"
+    const val WRIST_ID = "J3"
+    const val GRIPPER_ID = "J1"
+
     const val LIMIT = 90
-    val jointIds = setOf("J1", "J3", "J4", "J5", "J6")
+    val jointIds = setOf(GRIPPER_ID, WRIST_ID, ELBOW_ID, SHOULDER_ID, BASE_ID)
     private val inputPattern = Regex("-?[0-9]*([.][0-9]*)?")
 
     fun acceptsInput(text: String): Boolean =
@@ -15,14 +21,25 @@ object JointAngle {
     fun parse(text: String): Float? = if (acceptsInput(text)) text.toFloatOrNull()?.takeIf { it.isFinite() } else null
 
     @Throws(IllegalArgumentException::class)
+    fun validate(angles: Map<String, Float>) {
+        require(angles.isNotEmpty()) { "At least one joint angle is required" }
+        angles.forEach { (joint, degrees) -> validate(joint, degrees) }
+    }
+
+    @Throws(IllegalArgumentException::class)
     fun validate(
         jointId: String,
         degrees: Float,
     ) {
-        require(jointId in jointIds) { "Unknown joint: $jointId" }
+        validateJointId(jointId)
         require(degrees.isFinite() && degrees in -LIMIT.toFloat()..LIMIT.toFloat()) {
             "Joint angle must be from -$LIMIT to $LIMIT degrees"
         }
+    }
+
+    @Throws(IllegalArgumentException::class)
+    fun validateJointId(jointId: String) {
+        require(jointId in jointIds) { "Unknown joint: $jointId" }
     }
 
     private fun isWithinLimit(text: String): Boolean {
