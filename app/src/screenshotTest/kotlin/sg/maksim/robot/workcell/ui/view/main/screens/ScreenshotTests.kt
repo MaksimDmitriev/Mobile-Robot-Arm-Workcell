@@ -128,6 +128,20 @@ class ScreenshotTests {
     }
 
     @PreviewTest
+    @Preview(name = "End effector position", showBackground = false, widthDp = 360, heightDp = 400)
+    @Composable
+    fun EndEffectorPosition() {
+        ScreenshotRoot { EndEffectorPositionCard(enabled = true, onSubmit = {}) }
+    }
+
+    @PreviewTest
+    @Preview(name = "End effector position (dark)", showBackground = false, widthDp = 360, heightDp = 400)
+    @Composable
+    fun EndEffectorPositionDark() {
+        ScreenshotRoot(darkTheme = true) { EndEffectorPositionCard(enabled = true, onSubmit = {}) }
+    }
+
+    @PreviewTest
     @Preview(name = "Control content - auto", showBackground = false, widthDp = 360, heightDp = 600)
     @Composable
     fun ControlContentAuto() {

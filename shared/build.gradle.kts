@@ -30,6 +30,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(libs.kotlinx.coroutines.core)
             api(libs.kotlinx.io.core)
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.content.negotiation)

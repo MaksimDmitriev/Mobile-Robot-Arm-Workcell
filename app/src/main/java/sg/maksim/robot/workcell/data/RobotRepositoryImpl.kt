@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.JointAngle
 import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
@@ -24,6 +25,17 @@ class RobotRepositoryImpl
         private val robotState = MutableStateFlow(RobotState.EMPTY)
 
         override fun observeRobotState(): Flow<RobotState> = robotState.asStateFlow()
+
+        override suspend fun setEndEffectorPosition(position: EndEffectorPosition) {
+            try {
+                val settings = connectionPreferences.connection.first()
+                val angles = robotJointDataSource.setEndEffectorPosition(settings, position)
+                robotState.value = RobotState(jointAnglesDegrees = angles)
+            } catch (exception: IOException) {
+                robotState.value = RobotState.EMPTY
+                throw exception
+            }
+        }
 
         override suspend fun connect() {
             robotState.value = RobotState.EMPTY

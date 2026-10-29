@@ -1,6 +1,7 @@
 package sg.maksim.robot.workcell.domain.repository
 
 import kotlinx.coroutines.flow.Flow
+import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.model.RobotState
@@ -13,6 +14,8 @@ interface RobotRepository {
     fun observeConnectionSettings(): Flow<RobotConnectionSettings>
 
     suspend fun connect()
+
+    suspend fun setEndEffectorPosition(position: EndEffectorPosition)
 
     suspend fun setJointAngle(
         jointId: String,

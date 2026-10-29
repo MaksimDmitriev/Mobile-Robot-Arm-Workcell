@@ -4,6 +4,9 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
+internal data class EndEffectorPositionRequest(val x: Float, val y: Float, val z: Float)
+
+@Serializable
 internal data class SetJointAngleRequest(
     @SerialName("angle_degrees") val angleDegrees: Float,
 )

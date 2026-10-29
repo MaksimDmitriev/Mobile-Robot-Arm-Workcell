@@ -1,0 +1,125 @@
+package sg.maksim.robot.workcell.data
+
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.toByteArray
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
+import sg.maksim.robot.workcell.domain.model.JointAngle
+import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class EndEffectorHttpTest {
+    private val settings = RobotConnectionSettings("10.0.0.8", 8123)
+    private val position = EndEffectorPosition(-5.5f, 0f, 18.25f)
+    private val headers = headersOf(HttpHeaders.ContentType, "application/json")
+    private val state = """{"joints":{${JointAngle.jointIds.joinToString(",") { "\"$it\":{\"angle_degrees\":-3.0}" }}}}"""
+
+    @Test
+    fun submitsFlatCoordinateBody() =
+        runTest {
+            var body = ""
+            val engine =
+                MockEngine { request ->
+                    if (request.url.encodedPath == "/state") {
+                        respond(state, headers = headers)
+                    } else {
+                        body = request.body.toByteArray().decodeToString()
+                        respond("{}", headers = headers)
+                    }
+                }
+            source(engine).use { it.setEndEffectorPosition(settings, position) }
+            assertEquals("""{"x":-5.5,"y":0.0,"z":18.25}""", body)
+        }
+
+    @Test
+    fun sendsToConfiguredPositionEndpointThenReadsState() =
+        runTest {
+            val requests = mutableListOf<String>()
+            val engine =
+                MockEngine { request ->
+                    requests += "${request.method.value} ${request.url}"
+                    respond(if (request.url.encodedPath == "/state") state else "{}", headers = headers)
+                }
+            source(engine).use { it.setEndEffectorPosition(settings, position) }
+            assertEquals(listOf("POST http://10.0.0.8:8123/end-effector/position", "GET http://10.0.0.8:8123/state"), requests)
+        }
+
+    @Test
+    fun returnsActualJointReadback() =
+        runTest {
+            val engine =
+                MockEngine { request ->
+                    respond(if (request.url.encodedPath == "/state") state else "{}", headers = headers)
+                }
+            source(engine).use { assertEquals(-3f, it.setEndEffectorPosition(settings, position)["J6"]) }
+        }
+
+    @Test
+    fun waitsSixSecondsAfterAcknowledgment() =
+        runTest {
+            var acknowledgedAt = 0L
+            var readAt = 0L
+            val engine =
+                MockEngine { request ->
+                    if (request.url.encodedPath == "/state") {
+                        readAt = testScheduler.currentTime
+                        respond(state, headers = headers)
+                    } else {
+                        delay(200)
+                        acknowledgedAt = testScheduler.currentTime
+                        respond("{}", headers = headers)
+                    }
+                }
+            source(engine).use { it.setEndEffectorPosition(settings, position) }
+            assertEquals(6000L, readAt - acknowledgedAt)
+        }
+
+    @Test
+    fun unreachableTargetIsNotRetriedOrReadBack() =
+        runTest {
+            var requests = 0
+            val engine =
+                MockEngine {
+                    requests++
+                    respond("""{"error":"unreachable"}""", HttpStatusCode.UnprocessableEntity, headers)
+                }
+            source(engine).use { runCatching { it.setEndEffectorPosition(settings, position) } }
+            assertEquals(1, requests)
+        }
+
+    @Test
+    fun cancellationPreventsReadback() =
+        runTest {
+            var requests = 0
+            val received = CompletableDeferred<Unit>()
+            val engine =
+                MockEngine {
+                    requests++
+                    received.complete(Unit)
+                    respond("{}", headers = headers)
+                }
+            source(engine).use {
+                val command = launch { it.setEndEffectorPosition(settings, position) }
+                received.await()
+                runCurrent()
+                command.cancelAndJoin()
+            }
+            assertEquals(1, requests)
+        }
+
+    private fun source(engine: MockEngine): RobotJointDataSourceImpl =
+        RobotJointDataSourceImpl(HttpClient(engine) { configureRobotClient() })
+}

@@ -72,3 +72,25 @@ running under Java 25 (which some Android Studio installations bundle).
 ./gradlew :shared:iosSimulatorArm64Test  # macOS with a simulator runtime installed
 ./gradlew regularBuild                # includes shared JVM tests
 ```
+
+## XYZ command
+
+`setEndEffectorPosition(settings, EndEffectorPosition(x, y, z))` sends
+`POST /end-effector/position` with a flat JSON body, in centimetres:
+
+```json
+{"x": -5.5, "y": 0.0, "z": 18.25}
+```
+
+All three values must be finite numbers. Positive, negative, and zero values
+are accepted without arbitrary workspace bounds; robot IK checks reachability.
+An unreachable coordinate is returned as an HTTP 422 error without retrying.
+The attached robot server calls `MasterPiKinematics.move_to`, matching the
+dashboard `KinematicsArm.move_to` pitch defaults (-90, -90, 0), with a
+three-second movement duration and the existing shared controller board.
+
+After XYZ acknowledgment, `COMMAND_READBACK_DELAY_MILLIS` waits six seconds in
+`commonMain` before reading actual joint angles. This behavior applies to Android
+and future iOS callers. Android shows X (cm), Y (cm), Z (cm) in a column below
+the joint controls, with a Send position to robot button. Typing does not send
+requests. The existing busy state excludes overlapping movement commands.

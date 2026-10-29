@@ -13,9 +13,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.ui.theme.WorkcellTheme
-import sg.maksim.robot.workcell.ui.view.main.screens.ControlContent
+import sg.maksim.robot.workcell.ui.view.main.screens.ManualControlContent
 
 @OptIn(ExperimentalTestApi::class)
 @Suppress("MagicNumber")
@@ -58,10 +57,7 @@ class JointAngleInputTest {
         val submissions = mutableListOf<Pair<String, Float>>()
         composeRule.setContent {
             WorkcellTheme {
-                ControlContent(
-                    desiredMode = OperationMode.MANUAL,
-                    selectedMode = OperationMode.MANUAL,
-                    onSetMode = {},
+                ManualControlContent(
                     onSetJointAngle = { joint, angle -> submissions += joint to angle },
                 )
             }

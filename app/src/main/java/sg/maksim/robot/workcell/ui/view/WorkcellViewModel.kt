@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.repository.CrashReportRepository
@@ -25,6 +26,10 @@ class WorkcellViewModel
         val ui: StateFlow<WorkcellUiState> = _ui.asStateFlow()
 
         private val robotUiStateFlow = MutableStateFlow<RobotUiState>(RobotUiState.Disconnected)
+
+        fun setEndEffectorPosition(position: EndEffectorPosition) {
+            runRobotOperation(RobotUiState.ExecutingCommand) { repo.setEndEffectorPosition(position) }
+        }
 
         fun setJointAngle(
             jointId: String,

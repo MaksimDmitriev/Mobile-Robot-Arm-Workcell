@@ -18,6 +18,7 @@ import sg.maksim.robot.workcell.data.RobotJointDataSource
 import sg.maksim.robot.workcell.data.RobotModeDataSourceImpl
 import sg.maksim.robot.workcell.data.RobotRepositoryImpl
 import sg.maksim.robot.workcell.domain.model.CrashReport
+import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.repository.CrashReportRepository
 import sg.maksim.robot.workcell.domain.validation.DefaultConnectionSettingsValidator
@@ -62,6 +63,22 @@ class RobotUiStateTest {
             assertEquals(listOf("connect", "command"), source.requests)
             source.result.complete(READINGS)
             assertEquals(RobotUiState.Connected, awaitSettled(model))
+        }
+
+    @Test
+    fun positionCommandExcludesOtherMovementsWhileActive() =
+        runBlocking<Unit> {
+            val model = createModel()
+            onMain { model.setEndEffectorPosition(EndEffectorPosition(0f, 6f, 18f)) }
+            awaitState(model, RobotUiState.ExecutingCommand)
+            source.awaitRequest()
+            onMain {
+                model.setJointAngle(JOINT_ID, 0f)
+                model.setEndEffectorPosition(EndEffectorPosition(1f, 6f, 18f))
+            }
+            assertEquals(listOf("position"), source.requests)
+            source.result.complete(READINGS)
+            awaitSettled(model)
         }
 
     @Test
@@ -180,6 +197,11 @@ class RobotUiStateTest {
             jointId: String,
             degrees: Float,
         ): Map<String, Float> = respond("command")
+
+        override suspend fun setEndEffectorPosition(
+            settings: RobotConnectionSettings,
+            position: EndEffectorPosition,
+        ): Map<String, Float> = respond("position")
 
         fun prepareNextRequest() {
             result = CompletableDeferred()

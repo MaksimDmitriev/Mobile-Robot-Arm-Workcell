@@ -53,7 +53,9 @@ class RobotJointHttpTest {
                                     }
                                 val bytes = response.toByteArray()
                                 socket.getOutputStream().apply {
-                                    val headers = "HTTP/1.1 200 OK\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n"
+                                    val headers =
+                                        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n" +
+                                            "Content-Length: ${bytes.size}\r\nConnection: close\r\n\r\n"
                                     write(headers.toByteArray())
                                     write(bytes)
                                     flush()

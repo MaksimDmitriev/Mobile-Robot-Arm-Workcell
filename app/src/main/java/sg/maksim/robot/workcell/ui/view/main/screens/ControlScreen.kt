@@ -46,6 +46,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import sg.maksim.robot.workcell.R
+import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.JointAngle
 import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.ui.base.daggerViewModel
@@ -69,6 +70,7 @@ private val JOINT_BUTTON_SIZE = 72.dp
 private val COMPACT_JOINT_BUTTON_SIZE = 48.dp
 private val JOINT_ROW_COMPACT_WIDTH = 400.dp
 private val JOINT_DEGREES_FIELD_WIDTH = 88.dp
+private val MANUAL_CONTROL_BOTTOM_PADDING = 120.dp
 const val MANUAL_CONTROL_SCREEN_TAG = "manual_control_screen"
 const val AUTO_CONTROL_SCREEN_TAG = "auto_control_screen"
 
@@ -77,14 +79,23 @@ fun ControlScreen(
     desiredMode: OperationMode,
     viewModel: WorkcellViewModel = daggerViewModel(),
 ) {
-    val uiState by viewModel.ui.collectAsStateWithLifecycle()
-    ControlContent(
-        desiredMode = desiredMode,
-        selectedMode = uiState.app.selectedMode,
-        onSetMode = viewModel::setMode,
-        robotControlUiState = uiState.robot,
-        onSetJointAngle = viewModel::setJointAngle,
-    )
+    val controlState by viewModel.ui.collectAsStateWithLifecycle()
+    LaunchedEffect(desiredMode, controlState.app.selectedMode) {
+        if (controlState.app.selectedMode != desiredMode) viewModel.setMode(desiredMode)
+    }
+    ControlLayout(controlState.robot.robotUiState) {
+        when (desiredMode) {
+            OperationMode.MANUAL -> {
+                val uiState by viewModel.ui.collectAsStateWithLifecycle()
+                ManualControlContent(
+                    robot = uiState.robot,
+                    onSetJointAngle = viewModel::setJointAngle,
+                    onSetEndEffectorPosition = viewModel::setEndEffectorPosition,
+                )
+            }
+            OperationMode.AUTO -> AutoControlScreen()
+        }
+    }
 }
 
 @Composable
@@ -93,7 +104,6 @@ internal fun ControlContent(
     selectedMode: OperationMode,
     onSetMode: (OperationMode) -> Unit,
     robotControlUiState: RobotControlUiState = RobotControlUiState(),
-    onSetJointAngle: (String, Float) -> Unit = { _, _ -> },
 ) {
     // Keep the repository / VM mode aligned with the selected destination.
     LaunchedEffect(desiredMode, selectedMode) {
@@ -102,17 +112,25 @@ internal fun ControlContent(
         }
     }
 
+    ControlLayout(robotControlUiState.robotUiState) {
+        when (desiredMode) {
+            OperationMode.MANUAL -> ManualControlContent(robotControlUiState)
+            OperationMode.AUTO -> AutoControlScreen()
+        }
+    }
+}
+
+@Composable
+private fun ControlLayout(
+    robotUiState: RobotUiState,
+    content: @Composable () -> Unit,
+) {
     Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium),
     ) {
-        RobotStatusField(robotUiState = robotControlUiState.robotUiState)
-        Box(Modifier.weight(1f)) {
-            when (desiredMode) {
-                OperationMode.MANUAL -> ManualControlScreen(robotControlUiState, onSetJointAngle)
-                OperationMode.AUTO -> AutoControlScreen()
-            }
-        }
+        RobotStatusField(robotUiState = robotUiState)
+        Box(Modifier.weight(1f)) { content() }
     }
 }
 
@@ -125,9 +143,10 @@ private fun AutoControlScreen() {
 }
 
 @Composable
-private fun ManualControlScreen(
-    robot: RobotControlUiState,
-    onSetJointAngle: (String, Float) -> Unit,
+internal fun ManualControlContent(
+    robot: RobotControlUiState = RobotControlUiState(),
+    onSetJointAngle: (String, Float) -> Unit = { _, _ -> },
+    onSetEndEffectorPosition: (EndEffectorPosition) -> Unit = {},
 ) {
     val scrollState = rememberScrollState()
     val onSubmit: (String, Float) -> Unit = { joint, angle ->
@@ -138,7 +157,8 @@ private fun ManualControlScreen(
             Modifier
                 .testTag(MANUAL_CONTROL_SCREEN_TAG)
                 .fillMaxSize()
-                .verticalScroll(scrollState),
+                .verticalScroll(scrollState)
+                .padding(bottom = MANUAL_CONTROL_BOTTOM_PADDING),
         verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium),
     ) {
         JointControlsSection {
@@ -173,6 +193,10 @@ private fun ManualControlScreen(
                 onSetJointAngle = onSubmit,
             )
         }
+        EndEffectorPositionCard(
+            enabled = robot.robotUiState !is RobotUiState.Active,
+            onSubmit = onSetEndEffectorPosition,
+        )
     }
 }
 

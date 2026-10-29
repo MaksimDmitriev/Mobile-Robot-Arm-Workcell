@@ -11,6 +11,7 @@ import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.verifyNoInteractions
 import org.mockito.Mockito.`when`
+import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.model.RobotState
@@ -135,6 +136,17 @@ class RobotRepositoryImplTest {
         assertThrows(IOException::class.java) { runBlocking { repo.connect() } }
         runBlocking { assertEquals(RobotState.EMPTY, repo.observeRobotState().first()) }
     }
+
+    @Test
+    fun `position command updates actual joint readings`() =
+        runBlocking {
+            val settings = RobotConnectionSettings.DEFAULT
+            val target = EndEffectorPosition(-5.5f, 0f, 18.25f)
+            val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences(), jointDataSource)
+            `when`(jointDataSource.setEndEffectorPosition(settings, target)).thenReturn(mapOf("J6" to 12.5f))
+            repo.setEndEffectorPosition(target)
+            assertEquals(mapOf("J6" to 12.5f), repo.observeRobotState().first().jointAnglesDegrees)
+        }
 
     private class FakeRobotModeDataSource(
         initial: OperationMode = OperationMode.AUTO,

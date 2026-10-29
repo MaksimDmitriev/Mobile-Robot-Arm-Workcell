@@ -15,12 +15,17 @@ import io.ktor.http.contentType
 import io.ktor.http.encodedPath
 import io.ktor.http.isSuccess
 import io.ktor.serialization.ContentConvertException
+import kotlinx.coroutines.delay
 import kotlinx.io.IOException
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonObject
+import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.JointAngle
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.milliseconds
+
+internal const val COMMAND_READBACK_DELAY_MILLIS = 6_000L
 
 /** Owns its HTTP client. Reuse one instance and close it when its owner is disposed. */
 class RobotJointDataSourceImpl internal constructor(
@@ -30,14 +35,32 @@ class RobotJointDataSourceImpl internal constructor(
     constructor() : this(createPlatformHttpClient())
 
     @Throws(CancellationException::class, IOException::class, IllegalArgumentException::class)
+    override suspend fun setEndEffectorPosition(
+        settings: RobotConnectionSettings,
+        position: EndEffectorPosition,
+    ): Map<String, Float> {
+        request<JsonObject>(
+            settings,
+            "/end-effector/position",
+            robotJson.encodeToString(EndEffectorPositionRequest(position.x, position.y, position.z)),
+        )
+        delay(COMMAND_READBACK_DELAY_MILLIS.milliseconds)
+        return readAfterCommand(settings)
+    }
+
+    @Throws(CancellationException::class, IOException::class, IllegalArgumentException::class)
     override suspend fun setJointAngle(
         settings: RobotConnectionSettings,
         jointId: String,
         degrees: Float,
     ): Map<String, Float> {
         JointAngle.validate(jointId, degrees)
-        request<JsonObject>(settings, "/joints/$jointId/angle", SetJointAngleRequest(degrees))
-        return try {
+        request<JsonObject>(settings, "/joints/$jointId/angle", robotJson.encodeToString(SetJointAngleRequest(degrees)))
+        return readAfterCommand(settings)
+    }
+
+    private suspend fun readAfterCommand(settings: RobotConnectionSettings): Map<String, Float> =
+        try {
             readJointAngles(settings)
         } catch (exception: IOException) {
             throw IOException(
@@ -45,7 +68,6 @@ class RobotJointDataSourceImpl internal constructor(
                 exception,
             )
         }
-    }
 
     @Throws(CancellationException::class, IOException::class)
     override suspend fun readJointAngles(settings: RobotConnectionSettings): Map<String, Float> {
@@ -66,7 +88,7 @@ class RobotJointDataSourceImpl internal constructor(
     private suspend inline fun <reified T> request(
         settings: RobotConnectionSettings,
         path: String,
-        body: SetJointAngleRequest? = null,
+        body: String? = null,
     ): T {
         val response =
             client.request {
