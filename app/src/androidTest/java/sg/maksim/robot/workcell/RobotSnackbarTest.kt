@@ -7,13 +7,17 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import sg.maksim.robot.workcell.data.RobotReadbackFailure
 import sg.maksim.robot.workcell.ui.theme.WorkcellTheme
 import sg.maksim.robot.workcell.ui.view.RobotMessage
+import sg.maksim.robot.workcell.ui.view.RobotMessages
 import sg.maksim.robot.workcell.ui.view.main.components.RobotSnackbarEffect
+import java.io.IOException
 
 class RobotSnackbarTest {
     @get:Rule val composeRule = createComposeRule()
@@ -33,6 +37,18 @@ class RobotSnackbarTest {
         showHost()
         composeRule.runOnIdle { messages.value = listOf(RobotMessage(1, "Controller is busy")) }
         composeRule.onNodeWithText("Controller is busy").assertIsDisplayed()
+    }
+
+    @Test
+    fun readbackFailureUsesLocalizedResource() {
+        val expected = InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.robot_readback_failed)
+        val errors = RobotMessages()
+        errors.add(object : IOException("Diagnostic text"), RobotReadbackFailure {})
+        showHost()
+        composeRule.runOnIdle {
+            messages.value = errors.messages.value
+        }
+        composeRule.onNodeWithText(expected).assertIsDisplayed()
     }
 
     @Test

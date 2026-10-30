@@ -217,7 +217,8 @@ class RobotJointDataSourceImplTest {
                 }
             source(engine).use {
                 val error = runCatching { it.setJointAngles(settings, mapOf("J1" to 0f)) }.exceptionOrNull()
-                assertEquals("Command sent, but readback failed. Check robot state before retrying.", error?.message)
+                assertEquals(true, error is RobotReadbackFailure)
+                assertEquals("Robot request failed (HTTP 503)", error?.cause?.message)
             }
         }
 
