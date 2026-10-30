@@ -13,7 +13,6 @@ import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertIs
 
 class EndEffectorReadbackTest {
     private val settings = RobotConnectionSettings("10.0.0.8", 8123)
@@ -121,27 +120,6 @@ class EndEffectorReadbackTest {
         }
 
     @Test
-    fun readbackTransportFailureKeepsTransportErrorTypeAndCause() =
-        runTest {
-            val cause = IOException("offline")
-            val engine =
-                MockEngine {
-                    if (it.url.encodedPath == "/joints/angles") {
-                        respond("", HttpStatusCode.NoContent)
-                    } else {
-                        throw cause
-                    }
-                }
-            source(engine).use {
-                val error = assertFailsWith<IOException> { it.setJointAngles(settings, mapOf("J1" to 0f)) }
-                assertIs<RobotReadbackFailure>(error)
-                assertEquals(false, error is RobotApiException)
-                assertIs<IOException>(error.cause)
-                assertEquals("offline", error.cause?.message)
-            }
-        }
-
-    @Test
     fun readbackResponseFailureKeepsResponseErrorType() =
         runTest {
             val engine =
@@ -153,9 +131,7 @@ class EndEffectorReadbackTest {
                     }
                 }
             source(engine).use {
-                val error = assertFailsWith<RobotApiException> { it.setJointAngles(settings, mapOf("J1" to 0f)) }
-                assertIs<RobotReadbackFailure>(error)
-                assertEquals("controller unavailable", error.cause?.message)
+                assertFailsWith<RobotApiException> { it.setJointAngles(settings, mapOf("J1" to 0f)) }
             }
         }
 

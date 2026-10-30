@@ -28,6 +28,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
 
 internal const val COMMAND_READBACK_DELAY_MILLIS = 6_000L
+private const val READBACK_FAILED_MESSAGE = "Command sent, but readback failed. Check robot state before retrying."
 
 // These command responses mean no movement was dispatched; controller failures (503) may be ambiguous.
 private val COMMAND_REJECTION_STATUSES =
@@ -41,9 +42,10 @@ private val COMMAND_REJECTION_STATUSES =
 /** Owns its HTTP client. Reuse one instance and close it when its owner is disposed. */
 class RobotJointDataSourceImpl internal constructor(
     private val client: HttpClient,
+    private val readbackFailedMessage: String = READBACK_FAILED_MESSAGE,
 ) : RobotJointDataSource,
     AutoCloseable {
-    constructor() : this(createPlatformHttpClient())
+    constructor(readbackFailedMessage: String = READBACK_FAILED_MESSAGE) : this(createPlatformHttpClient(), readbackFailedMessage)
 
     @Throws(CancellationException::class, IOException::class, IllegalArgumentException::class)
     override suspend fun setEndEffectorPosition(
@@ -99,9 +101,9 @@ class RobotJointDataSourceImpl internal constructor(
         try {
             readRobotState(settings)
         } catch (exception: RobotApiException) {
-            throw RobotReadbackApiException(exception)
+            throw RobotApiException(readbackFailedMessage, exception)
         } catch (exception: IOException) {
-            throw RobotReadbackTransportException(exception)
+            throw IOException(readbackFailedMessage, exception)
         }
 
     @Throws(CancellationException::class, IOException::class)
