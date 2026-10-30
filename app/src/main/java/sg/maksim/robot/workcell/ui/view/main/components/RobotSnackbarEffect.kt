@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -22,13 +21,11 @@ internal fun RobotSnackbarEffect(
     onDismissed: (Long) -> Unit,
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
-    val resources = LocalResources.current
     val dismissMessage by rememberUpdatedState(onDismissed)
-    LaunchedEffect(lifecycleOwner, messages, snackbarHostState, resources) {
+    LaunchedEffect(lifecycleOwner, messages, snackbarHostState) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             messages.map { it.firstOrNull() }.distinctUntilChanged().filterNotNull().collect { error ->
-                val message = error.messageResId?.let(resources::getString) ?: error.message
-                snackbarHostState.showSnackbar(message, withDismissAction = true)
+                snackbarHostState.showSnackbar(error.message, withDismissAction = true)
                 dismissMessage(error.id)
             }
         }

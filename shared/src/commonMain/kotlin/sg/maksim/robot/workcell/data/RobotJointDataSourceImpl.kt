@@ -28,6 +28,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
 
 internal const val COMMAND_READBACK_DELAY_MILLIS = 6_000L
+private const val READBACK_FAILED_MESSAGE = "Command sent, but readback failed. Check robot state before retrying."
 
 // These command responses mean no movement was dispatched; controller failures (503) may be ambiguous.
 private val COMMAND_REJECTION_STATUSES =
@@ -99,9 +100,9 @@ class RobotJointDataSourceImpl internal constructor(
         try {
             readRobotState(settings)
         } catch (exception: RobotApiException) {
-            throw RobotReadbackApiException(exception)
+            throw RobotApiException(READBACK_FAILED_MESSAGE, exception)
         } catch (exception: IOException) {
-            throw RobotReadbackTransportException(exception)
+            throw IOException(READBACK_FAILED_MESSAGE, exception)
         }
 
     @Throws(CancellationException::class, IOException::class)

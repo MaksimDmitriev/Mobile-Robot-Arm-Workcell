@@ -28,9 +28,6 @@
     <string name="robot_status_connected">Connected</string>
     <string name="robot_status_in_progress">In progress…</string>
 
-    <!-- Robot errors -->
-    <string name="robot_readback_failed">Command sent, but readback failed. Check robot state before retrying.</string>
-
     <!-- Operation modes -->
     <string name="operation_mode_manual_label">Manual</string>
     <string name="operation_mode_auto_label">Auto</string>

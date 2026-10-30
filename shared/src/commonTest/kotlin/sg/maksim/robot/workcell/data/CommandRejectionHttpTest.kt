@@ -11,7 +11,6 @@ import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertIs
 
 class CommandRejectionHttpTest {
     private val settings = RobotConnectionSettings("10.0.0.8", 8123)
@@ -61,8 +60,7 @@ class CommandRejectionHttpTest {
                 }
             source(engine).use {
                 val error = runCatching { it.setJointAngles(settings, mapOf("J6" to 0f)) }.exceptionOrNull()
-                assertIs<RobotApiException>(error)
-                assertEquals(false, error is RobotCommandRejectedException)
+                assertEquals(RobotApiException::class, error?.let { exception -> exception::class })
             }
         }
 
