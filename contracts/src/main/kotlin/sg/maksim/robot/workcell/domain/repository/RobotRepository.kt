@@ -1,19 +1,29 @@
 package sg.maksim.robot.workcell.domain.repository
 
 import kotlinx.coroutines.flow.Flow
+import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
+import sg.maksim.robot.workcell.domain.model.JointDirection
 import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.model.RobotState
-import sg.maksim.robot.workcell.domain.model.TaskPreset
 
 interface RobotRepository {
     fun observeRobotState(): Flow<RobotState>
 
-    fun observeTaskPresets(): Flow<List<TaskPreset>>
-
     fun observeMode(): Flow<OperationMode>
 
     fun observeConnectionSettings(): Flow<RobotConnectionSettings>
+
+    suspend fun connect()
+
+    suspend fun setEndEffectorPosition(position: EndEffectorPosition)
+
+    suspend fun stepJoint(
+        jointId: String,
+        direction: JointDirection,
+    )
+
+    suspend fun setJointAngles(angles: Map<String, Float>)
 
     suspend fun setMode(mode: OperationMode)
 

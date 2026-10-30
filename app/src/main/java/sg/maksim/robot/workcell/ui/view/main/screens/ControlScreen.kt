@@ -1,62 +1,57 @@
 package sg.maksim.robot.workcell.ui.view.main.screens
 
-import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import sg.maksim.robot.workcell.R
+import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
+import sg.maksim.robot.workcell.domain.model.JointDirection
 import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.ui.base.daggerViewModel
-import sg.maksim.robot.workcell.ui.theme.CARD_BORDER_ALPHA
 import sg.maksim.robot.workcell.ui.theme.Dimens
-import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
-import sg.maksim.robot.workcell.util.AppLog
+import sg.maksim.robot.workcell.ui.view.RobotControlUiState
+import sg.maksim.robot.workcell.ui.view.RobotUiState
+import sg.maksim.robot.workcell.ui.view.WorkcellViewModel
+import sg.maksim.robot.workcell.ui.view.main.components.RobotStatusField
 
-private const val TAG = "ControlScreen"
-
-private const val JOINT_ID_J1 = "J1"
-private const val JOINT_ID_J2 = "J2"
-private const val JOINT_ID_J3 = "J3"
-private const val JOINT_ID_J4 = "J4"
-
-private val JOINT_BUTTON_SIZE = 72.dp
+private val MANUAL_CONTROL_BOTTOM_PADDING = 120.dp
 const val MANUAL_CONTROL_SCREEN_TAG = "manual_control_screen"
 const val AUTO_CONTROL_SCREEN_TAG = "auto_control_screen"
 
 @Composable
 fun ControlScreen(
     desiredMode: OperationMode,
-    viewModel: RoboPilotViewModel = daggerViewModel(),
+    viewModel: WorkcellViewModel = daggerViewModel(),
 ) {
-    val uiState by viewModel.ui.collectAsStateWithLifecycle()
-    ControlContent(
-        desiredMode = desiredMode,
-        selectedMode = uiState.selectedMode,
-        onSetMode = viewModel::setMode,
-    )
+    val controlState by viewModel.ui.collectAsStateWithLifecycle()
+    LaunchedEffect(desiredMode, controlState.app.selectedMode) {
+        if (controlState.app.selectedMode != desiredMode) viewModel.setMode(desiredMode)
+    }
+    ControlLayout(controlState.robot.robotUiState) {
+        when (desiredMode) {
+            OperationMode.MANUAL -> {
+                val uiState by viewModel.ui.collectAsStateWithLifecycle()
+                ManualControlContent(
+                    robot = uiState.robot,
+                    onSetJointAngles = viewModel::setJointAngles,
+                    onStepJoint = viewModel::stepJoint,
+                    onSetEndEffectorPosition = viewModel::setEndEffectorPosition,
+                )
+            }
+            OperationMode.AUTO -> AutoControlScreen()
+        }
+    }
 }
 
 @Composable
@@ -64,6 +59,7 @@ internal fun ControlContent(
     desiredMode: OperationMode,
     selectedMode: OperationMode,
     onSetMode: (OperationMode) -> Unit,
+    robotControlUiState: RobotControlUiState = RobotControlUiState(),
 ) {
     // Keep the repository / VM mode aligned with the selected destination.
     LaunchedEffect(desiredMode, selectedMode) {
@@ -72,9 +68,25 @@ internal fun ControlContent(
         }
     }
 
-    when (desiredMode) {
-        OperationMode.MANUAL -> ManualControlScreen()
-        OperationMode.AUTO -> AutoControlScreen()
+    ControlLayout(robotControlUiState.robotUiState) {
+        when (desiredMode) {
+            OperationMode.MANUAL -> ManualControlContent(robotControlUiState)
+            OperationMode.AUTO -> AutoControlScreen()
+        }
+    }
+}
+
+@Composable
+private fun ControlLayout(
+    robotUiState: RobotUiState,
+    content: @Composable () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium),
+    ) {
+        RobotStatusField(robotUiState = robotUiState)
+        Box(Modifier.weight(1f)) { content() }
     }
 }
 
@@ -87,133 +99,28 @@ private fun AutoControlScreen() {
 }
 
 @Composable
-private fun ManualControlScreen() {
+internal fun ManualControlContent(
+    robot: RobotControlUiState = RobotControlUiState(),
+    onSetJointAngles: (Map<String, Float>) -> Unit = {},
+    onStepJoint: (String, JointDirection) -> Unit = { _, _ -> },
+    onSetEndEffectorPosition: (EndEffectorPosition) -> Unit = {},
+) {
     val scrollState = rememberScrollState()
     Column(
         modifier =
             Modifier
                 .testTag(MANUAL_CONTROL_SCREEN_TAG)
                 .fillMaxSize()
-                .verticalScroll(scrollState),
+                .verticalScroll(scrollState)
+                .padding(bottom = MANUAL_CONTROL_BOTTOM_PADDING),
         verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium),
     ) {
-        JointControlsSection {
-            JointControlRow(
-                jointId = JOINT_ID_J1,
-                jointNameRes = R.string.joint_base,
-                onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J1 decrease") },
-                onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J1 increase") },
-            )
-            JointControlRow(
-                jointId = JOINT_ID_J2,
-                jointNameRes = R.string.joint_shoulder,
-                onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J2 decrease") },
-                onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J2 increase") },
-            )
-            JointControlRow(
-                jointId = JOINT_ID_J3,
-                jointNameRes = R.string.joint_elbow,
-                onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J3 decrease") },
-                onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J3 increase") },
-            )
-            JointControlRow(
-                jointId = JOINT_ID_J4,
-                jointNameRes = R.string.joint_wrist_1,
-                onDecrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J4 decrease") },
-                onIncrease = { AppLog.d(TAG, "Robot control: $JOINT_ID_J4 increase") },
-            )
-        }
-    }
-}
-
-@Composable
-private fun JointControlsSection(
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium),
-    ) {
-        content()
-    }
-}
-
-@Composable
-private fun JointControlRow(
-    jointId: String,
-    @StringRes jointNameRes: Int,
-    onDecrease: () -> Unit,
-    onIncrease: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
-        color = MaterialTheme.colorScheme.surface,
-        border =
-            BorderStroke(
-                Dimens.borderThin,
-                MaterialTheme.colorScheme.outlineVariant.copy(alpha = CARD_BORDER_ALPHA),
-            ),
-    ) {
-        Row(
-            modifier = Modifier.padding(Dimens.paddingMedium),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.paddingMedium),
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = jointId,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = stringResource(jointNameRes),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(Dimens.paddingMedium)) {
-                JointStepButton(
-                    symbol = "−",
-                    onClick = onDecrease,
-                )
-                JointStepButton(
-                    symbol = "+",
-                    onClick = onIncrease,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun JointStepButton(
-    symbol: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier.size(JOINT_BUTTON_SIZE),
-        shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        border =
-            BorderStroke(
-                width = Dimens.borderThin,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = CARD_BORDER_ALPHA),
-            ),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = symbol,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
+        JointAngleControls(robot, onSetJointAngles, onStepJoint)
+        EndEffectorPositionCard(
+            enabled = robot.robotUiState !is RobotUiState.Active,
+            onSubmit = onSetEndEffectorPosition,
+            reportedPosition = robot.readings.endEffectorPosition,
+            readbackRevision = robot.readings.readbackRevision,
+        )
     }
 }

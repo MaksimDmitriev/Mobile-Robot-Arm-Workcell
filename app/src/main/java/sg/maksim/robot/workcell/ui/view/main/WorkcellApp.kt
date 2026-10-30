@@ -44,8 +44,9 @@ import sg.maksim.robot.workcell.nav.ScreenDisplayArea
 import sg.maksim.robot.workcell.nav.rememberScreenDisplayArea
 import sg.maksim.robot.workcell.ui.base.daggerViewModel
 import sg.maksim.robot.workcell.ui.theme.Dimens
-import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
+import sg.maksim.robot.workcell.ui.view.WorkcellViewModel
 import sg.maksim.robot.workcell.ui.view.main.components.EmergencyStopFab
+import sg.maksim.robot.workcell.ui.view.main.components.RobotSnackbarEffect
 import sg.maksim.robot.workcell.ui.view.main.screens.SettingsScreen
 import java.util.Locale
 
@@ -53,9 +54,10 @@ private const val TWO_COLUMNS_MAIN_CONTENT_WEIGHT = 0.54f
 private const val TWO_COLUMNS_SETTINGS_WEIGHT = 0.46f
 
 @Composable
-fun RoboPilot() {
-    val viewModel: RoboPilotViewModel = daggerViewModel()
+fun WorkcellApp() {
+    val viewModel: WorkcellViewModel = daggerViewModel()
     val snackbarHostState = remember { SnackbarHostState() }
+    RobotSnackbarEffect(viewModel.messages, snackbarHostState, viewModel::dismissMessage)
     var route by rememberSaveable { mutableStateOf(NavRoutes.MANUAL_CONTROL) }
     val displayArea = rememberScreenDisplayArea()
 
@@ -68,7 +70,7 @@ fun RoboPilot() {
 
     when (displayArea) {
         ScreenDisplayArea.SINGLE_COLUMN ->
-            RoboPilotScreenSingleColumn(
+            WorkcellScreenSingleColumn(
                 route = route,
                 onRouteChange = { route = it },
                 snackbarHostState = snackbarHostState,
@@ -76,7 +78,7 @@ fun RoboPilot() {
             )
 
         ScreenDisplayArea.TWO_COLUMNS ->
-            RoboPilotScreenTwoColumns(
+            WorkcellScreenTwoColumns(
                 route = route,
                 onRouteChange = { route = it },
                 snackbarHostState = snackbarHostState,
@@ -86,7 +88,7 @@ fun RoboPilot() {
 }
 
 @Composable
-fun RoboPilotScreenSingleColumn(
+fun WorkcellScreenSingleColumn(
     route: NavRoutes,
     onRouteChange: (NavRoutes) -> Unit,
     snackbarHostState: SnackbarHostState,
@@ -97,7 +99,7 @@ fun RoboPilotScreenSingleColumn(
             Column {
                 @OptIn(ExperimentalMaterial3Api::class)
                 TopAppBar(
-                    title = { Text(stringResource(R.string.robo_pilot_top_bar_title)) },
+                    title = { Text(stringResource(R.string.workcell_top_bar_title)) },
                 )
                 HorizontalDivider()
             }
@@ -125,7 +127,7 @@ fun RoboPilotScreenSingleColumn(
         },
         floatingActionButtonPosition = FabPosition.End,
         bottomBar = {
-            RoboPilotScreenBottomBar(
+            WorkcellScreenBottomBar(
                 route = route,
                 onRouteChange = onRouteChange,
                 items = navItemsFor(ScreenDisplayArea.SINGLE_COLUMN),
@@ -144,7 +146,7 @@ fun RoboPilotScreenSingleColumn(
 }
 
 @Composable
-private fun RoboPilotScreenBottomBar(
+private fun WorkcellScreenBottomBar(
     route: NavRoutes,
     onRouteChange: (NavRoutes) -> Unit,
     items: List<NavItem>,
@@ -175,7 +177,7 @@ private fun RoboPilotScreenBottomBar(
 }
 
 @Composable
-fun RoboPilotScreenTwoColumns(
+fun WorkcellScreenTwoColumns(
     route: NavRoutes,
     onRouteChange: (NavRoutes) -> Unit,
     snackbarHostState: SnackbarHostState,
@@ -204,12 +206,12 @@ fun RoboPilotScreenTwoColumns(
         },
         floatingActionButtonPosition = FabPosition.End,
     ) { inner ->
-        RoboPilotScreenTwoColumnsContent(inner, route, onRouteChange)
+        WorkcellScreenTwoColumnsContent(inner, route, onRouteChange)
     }
 }
 
 @Composable
-private fun RoboPilotScreenTwoColumnsContent(
+private fun WorkcellScreenTwoColumnsContent(
     inner: PaddingValues,
     route: NavRoutes,
     onRouteChange: (NavRoutes) -> Unit,
@@ -220,7 +222,7 @@ private fun RoboPilotScreenTwoColumnsContent(
                 .padding(inner)
                 .fillMaxSize(),
     ) {
-        // Left: RoboPilot rail + settings panel
+        // Left: Workcell rail + settings panel
         Row(
             modifier =
                 Modifier
@@ -231,7 +233,7 @@ private fun RoboPilotScreenTwoColumnsContent(
                 header = {
                     Column(Modifier.padding(Dimens.paddingMedium)) {
                         Text(
-                            stringResource(R.string.robo_pilot_rail_header),
+                            stringResource(R.string.workcell_rail_header),
                             style = MaterialTheme.typography.titleSmall,
                         )
                     }

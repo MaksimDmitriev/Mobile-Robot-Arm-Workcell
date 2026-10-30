@@ -23,4 +23,5 @@ dependencyResolutionManagement {
 rootProject.name = "Robot Arm Workcell"
 include(":app")
 include(":contracts")
+include(":shared")
 include(":lint-rules")

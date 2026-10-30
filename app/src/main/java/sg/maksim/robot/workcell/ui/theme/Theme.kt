@@ -49,7 +49,7 @@ private val LightColorScheme =
     )
 
 @Composable
-fun RoboPilotTheme(
+fun WorkcellTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
     content: @Composable () -> Unit,

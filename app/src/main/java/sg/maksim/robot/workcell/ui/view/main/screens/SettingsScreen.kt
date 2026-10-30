@@ -38,8 +38,8 @@ import sg.maksim.robot.workcell.ui.base.daggerViewModel
 import sg.maksim.robot.workcell.ui.theme.CARD_BORDER_ALPHA
 import sg.maksim.robot.workcell.ui.theme.CapsLetterSpacing
 import sg.maksim.robot.workcell.ui.theme.Dimens
-import sg.maksim.robot.workcell.ui.view.RoboPilotUiState
-import sg.maksim.robot.workcell.ui.view.RoboPilotViewModel
+import sg.maksim.robot.workcell.ui.view.AppUiState
+import sg.maksim.robot.workcell.ui.view.WorkcellViewModel
 import java.util.Locale
 
 private const val DEBUG = "debug"
@@ -53,11 +53,11 @@ data class ConnectionValidation(
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,
-    viewModel: RoboPilotViewModel = daggerViewModel(),
+    viewModel: WorkcellViewModel = daggerViewModel(),
 ) {
     val uiState by viewModel.ui.collectAsStateWithLifecycle()
     SettingsContent(
-        uiState = uiState,
+        uiState = uiState.app,
         onConnect = viewModel::setConnectionSettings,
         onReportClick = viewModel::reportPendingCrashReports,
         connectionValidation =
@@ -75,7 +75,7 @@ fun SettingsScreen(
  */
 @Composable
 fun SettingsContent(
-    uiState: RoboPilotUiState,
+    uiState: AppUiState,
     onConnect: (RobotConnectionSettings) -> Unit,
     onReportClick: () -> Unit,
     connectionValidation: ConnectionValidation,
@@ -92,7 +92,7 @@ fun SettingsContent(
         verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium),
     ) {
         ConnectionCard(
-            initialSettings = uiState.connection,
+            initialSettings = uiState.connectionSettings,
             onConnect = onConnect,
             isValidIpAddress = connectionValidation.isValidIpAddress,
             parsePort = connectionValidation.parsePort,

@@ -18,7 +18,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import sg.maksim.robot.workcell.nav.ScreenDisplayArea
 import sg.maksim.robot.workcell.nav.resolveScreenDisplayArea
-import sg.maksim.robot.workcell.ui.view.main.RoboPilotActivity
+import sg.maksim.robot.workcell.ui.view.main.WorkcellActivity
 import sg.maksim.robot.workcell.ui.view.main.screens.AUTO_CONTROL_SCREEN_TAG
 import sg.maksim.robot.workcell.ui.view.main.screens.MANUAL_CONTROL_SCREEN_TAG
 import sg.maksim.robot.workcell.ui.view.main.screens.SETTINGS_SCREEN_TAG
@@ -26,7 +26,7 @@ import sg.maksim.robot.workcell.ui.view.main.screens.SETTINGS_SCREEN_TAG
 @RunWith(AndroidJUnit4::class)
 class SmokeInstrumentedTest {
     @get:Rule
-    val composeRule = createAndroidComposeRule<RoboPilotActivity>()
+    val composeRule = createAndroidComposeRule<WorkcellActivity>()
 
     @Test
     fun auto_mode_persists_after_rotation() {
