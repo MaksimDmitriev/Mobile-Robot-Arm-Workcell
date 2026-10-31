@@ -42,9 +42,10 @@ private val COMMAND_REJECTION_STATUSES =
 /** Owns its HTTP client. Reuse one instance and close it when its owner is disposed. */
 class RobotJointDataSourceImpl internal constructor(
     private val client: HttpClient,
+    private val readbackFailedMessage: String = READBACK_FAILED_MESSAGE,
 ) : RobotJointDataSource,
     AutoCloseable {
-    constructor() : this(createPlatformHttpClient())
+    constructor(readbackFailedMessage: String) : this(createPlatformHttpClient(), readbackFailedMessage)
 
     @Throws(CancellationException::class, IOException::class, IllegalArgumentException::class)
     override suspend fun setEndEffectorPosition(
@@ -100,9 +101,9 @@ class RobotJointDataSourceImpl internal constructor(
         try {
             readRobotState(settings)
         } catch (exception: RobotApiException) {
-            throw RobotApiException(READBACK_FAILED_MESSAGE, exception)
+            throw RobotApiException(readbackFailedMessage, exception)
         } catch (exception: IOException) {
-            throw IOException(READBACK_FAILED_MESSAGE, exception)
+            throw IOException(readbackFailedMessage, exception)
         }
 
     @Throws(CancellationException::class, IOException::class)

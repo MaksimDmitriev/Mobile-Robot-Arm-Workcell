@@ -204,8 +204,9 @@ class RobotJointDataSourceImplTest {
         }
 
     @Test
-    fun failedReadbackReportsThatCommandWasSent() =
+    fun failedReadbackUsesProvidedMessage() =
         runTest {
+            val message = "Localized readback failure"
             var calls = 0
             val engine =
                 MockEngine {
@@ -215,9 +216,9 @@ class RobotJointDataSourceImplTest {
                         respond("offline", HttpStatusCode.ServiceUnavailable)
                     }
                 }
-            source(engine).use {
+            RobotJointDataSourceImpl(HttpClient(engine) { configureRobotClient() }, message).use {
                 val error = runCatching { it.setJointAngles(settings, mapOf("J1" to 0f)) }.exceptionOrNull()
-                assertEquals("Command sent, but readback failed. Check robot state before retrying.", error?.message)
+                assertEquals(message, error?.message)
             }
         }
 
