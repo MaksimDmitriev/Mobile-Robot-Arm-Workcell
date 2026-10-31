@@ -69,12 +69,17 @@ The future iOS app must configure local-network access and App Transport Securit
 for the robot's local HTTP endpoint. Framework integration, permission text, and
 device-level networking must be validated in that app.
 
-For example, inside a Swift async function:
+Pass the app's localized readback-failure message when creating the client. For
+example, inside a Swift async function, with `robot_readback_failed` defined in
+the app's string resources:
 
 ```swift
+import Foundation
 import RobotShared
 
-let client = RobotJointDataSourceImpl()
+let client = RobotJointDataSourceImpl(
+    readbackFailedMessage: NSLocalizedString("robot_readback_failed", comment: "Readback failure after a command")
+)
 defer { client.close() }
 let settings = RobotConnectionSettings(ipAddress: "192.168.149.1", port: 8000)
 let state = try await client.readRobotState(settings: settings)

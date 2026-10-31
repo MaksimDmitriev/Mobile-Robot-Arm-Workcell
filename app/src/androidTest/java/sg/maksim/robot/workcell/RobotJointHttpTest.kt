@@ -1,5 +1,6 @@
 package sg.maksim.robot.workcell
 
+import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -15,6 +16,7 @@ class RobotJointHttpTest {
     @Test
     fun sendsAngleBatchWithEmptyAcknowledgmentThenReadsCombinedState() =
         runBlocking {
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
             val requests = CopyOnWriteArrayList<Pair<String, String>>()
             ServerSocket(0, 0, InetAddress.getByName("127.0.0.1")).use { server ->
                 server.soTimeout = 5000
@@ -60,7 +62,7 @@ class RobotJointHttpTest {
                             }
                         }
                     }
-                RobotJointDataSourceImpl().use {
+                RobotJointDataSourceImpl(context.getString(R.string.robot_readback_failed)).use {
                     it.setJointAngles(
                         RobotConnectionSettings("127.0.0.1", server.localPort),
                         mapOf("J6" to 12.5f, "J3" to 23.5f),

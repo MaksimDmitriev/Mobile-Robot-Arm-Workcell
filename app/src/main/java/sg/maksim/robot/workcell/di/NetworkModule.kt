@@ -1,8 +1,10 @@
 package sg.maksim.robot.workcell.di
 
+import android.content.Context
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
+import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.data.CrashReportRepositoryImpl
 import sg.maksim.robot.workcell.data.RobotJointDataSource
 import sg.maksim.robot.workcell.data.RobotJointDataSourceImpl
@@ -16,7 +18,8 @@ interface NetworkModule {
     companion object {
         @Provides
         @Singleton
-        fun providesRobotJointDataSource(): RobotJointDataSource = RobotJointDataSourceImpl()
+        fun providesRobotJointDataSource(context: Context): RobotJointDataSource =
+            RobotJointDataSourceImpl(context.getString(R.string.robot_readback_failed))
     }
 
     @Binds
