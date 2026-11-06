@@ -6,7 +6,43 @@ on:
   workflow_dispatch:
 
 jobs:
+  check-changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: read
+    outputs:
+      should-run: ${{ steps.check.outputs.result }}
+    steps:
+      - name: Check for changes since previous nightly
+        id: check
+        uses: actions/github-script@v9
+        with:
+          script: |
+            if (context.eventName === 'workflow_dispatch') {
+              return true;
+            }
+
+            const { data } = await github.rest.actions.listWorkflowRuns({
+              ...context.repo,
+              workflow_id: 'nightly.yml',
+              branch: 'main',
+              status: 'completed',
+              per_page: 1
+            });
+
+            const previous = data.workflow_runs[0];
+            const shouldRun = !previous || previous.head_sha !== context.sha;
+
+            core.info(shouldRun
+              ? 'Changes found; running nightly.'
+              : 'No changes; skipping nightly.');
+
+            return shouldRun;
+
   nightly-build:
+    needs: check-changes
+    if: needs.check-changes.outputs.should-run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
