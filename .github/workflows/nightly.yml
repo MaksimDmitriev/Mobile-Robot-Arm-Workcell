@@ -118,7 +118,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         include:
           - name: tablet-1
@@ -126,9 +126,11 @@ jobs:
             arch: x86_64
             wm-size: "1600x2560"
             wm-density: "320"
-            portrait: "width expanded, height medium"
-            landscape: "width medium"
+            portrait: "width medium"
+            landscape: "width expanded, height medium"
             columns-from-port-to-land: "TWO_COLUMNS > TWO_COLUMNS"
+            portrait-layout: TWO_COLUMNS
+            landscape-layout: TWO_COLUMNS
 
           - name: tablet-2
             api-level: 36
@@ -138,6 +140,8 @@ jobs:
             portrait: "width compact"
             landscape: "width expanded, height medium"
             columns-from-port-to-land: "SINGLE_COLUMN > TWO_COLUMNS"
+            portrait-layout: SINGLE_COLUMN
+            landscape-layout: TWO_COLUMNS
 
           - name: phone
             api-level: 36
@@ -147,6 +151,8 @@ jobs:
             portrait: "width compact"
             landscape: "width expanded, height less than medium"
             columns-from-port-to-land: "SINGLE_COLUMN > SINGLE_COLUMN"
+            portrait-layout: SINGLE_COLUMN
+            landscape-layout: SINGLE_COLUMN
 
     steps:
       - name: Checkout sources
@@ -187,13 +193,16 @@ jobs:
           api-level: ${{ matrix.api-level }}
           arch: ${{ matrix.arch }}
           emulator-boot-timeout: 300
+          # A fixed framebuffer keeps the intended geometry across activity rotations.
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin ${{ matrix.wm-size }}
+          pre-emulator-launch-script: echo 'hw.lcd.density=${{ matrix.wm-density }}' >> "$ANDROID_AVD_HOME/test.avd/config.ini"
           script: |
-            adb shell wm size "${{ matrix.wm-size }}"
-            adb shell wm density "${{ matrix.wm-density }}"
+            adb shell wm size
+            adb shell wm density
 
-            # Each script line runs in a separate shell; keep the exit trap and tests together.
-            # Capture before emulator shutdown, including test failures, without changing the test exit status.
-            trap 'timeout --kill-after=5s 30s adb logcat -d > "logcat-${{ matrix.name }}.txt" || true' EXIT; ./gradlew :app:connectedDebugAndroidTest --no-build-cache --no-configuration-cache --stacktrace --no-daemon
+            # Each script line runs in a separate shell. Keep capture and tests together,
+            # leaving time for logcat before the action's 20-minute hard limit.
+            trap 'timeout --kill-after=5s 30s adb logcat -d > "logcat-${{ matrix.name }}.txt" || true' EXIT; timeout --kill-after=30s 15m ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.expectedPortraitLayout=${{ matrix.portrait-layout }} -Pandroid.testInstrumentationRunnerArguments.expectedLandscapeLayout=${{ matrix.landscape-layout }} --no-build-cache --no-configuration-cache --stacktrace --no-daemon
 
       - name: Upload UI test reports and logcat
         if: always()
