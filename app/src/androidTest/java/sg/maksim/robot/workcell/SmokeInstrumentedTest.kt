@@ -2,7 +2,6 @@ package sg.maksim.robot.workcell
 
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
-import android.util.Log
 import android.view.WindowManager
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.assertIsDisplayed
@@ -32,6 +31,9 @@ import sg.maksim.robot.workcell.ui.view.main.WorkcellActivity
 import sg.maksim.robot.workcell.ui.view.main.screens.AUTO_CONTROL_SCREEN_TAG
 import sg.maksim.robot.workcell.ui.view.main.screens.MANUAL_CONTROL_SCREEN_TAG
 import sg.maksim.robot.workcell.ui.view.main.screens.SETTINGS_SCREEN_TAG
+import sg.maksim.robot.workcell.util.AppLog
+
+private const val TAG = "SmokeInstrumentedTest"
 
 @RunWith(AndroidJUnit4::class)
 class SmokeInstrumentedTest {
@@ -196,7 +198,7 @@ class SmokeInstrumentedTest {
                             "laidOut=${decor?.isLaidOut}, windowInOrientation=$windowInOrientation, " +
                             "focus=${decor?.hasWindowFocus()}"
                     if (state != lastState) {
-                        Log.i("RotationTest", state)
+                        AppLog.i(TAG, state)
                         lastState = state
                     }
                     // Global input focus is independent of activity lifecycle and layout.
