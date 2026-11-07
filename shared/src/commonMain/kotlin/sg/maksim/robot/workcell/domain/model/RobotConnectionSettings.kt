@@ -5,6 +5,9 @@ data class RobotConnectionSettings(
     val port: Int,
 ) {
     companion object {
-        val DEFAULT = RobotConnectionSettings(ipAddress = "192.168.149.1", port = 8000)
+        const val DEFAULT_IP_ADDRESS = "192.168.149.1"
+        const val DEFAULT_PORT = 8000
+
+        val DEFAULT = RobotConnectionSettings(ipAddress = DEFAULT_IP_ADDRESS, port = DEFAULT_PORT)
     }
 }
