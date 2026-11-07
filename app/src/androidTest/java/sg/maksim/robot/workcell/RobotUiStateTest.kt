@@ -13,12 +13,13 @@ import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import sg.maksim.robot.workcell.data.AppRepositoryImpl
 import sg.maksim.robot.workcell.data.ConnectionPreferences
 import sg.maksim.robot.workcell.data.RobotApiException
 import sg.maksim.robot.workcell.data.RobotCommandRejectedException
+import sg.maksim.robot.workcell.data.RobotControlRepositoryImpl
 import sg.maksim.robot.workcell.data.RobotJointDataSource
 import sg.maksim.robot.workcell.data.RobotModeDataSourceImpl
-import sg.maksim.robot.workcell.data.RobotRepositoryImpl
 import sg.maksim.robot.workcell.domain.model.CrashReport
 import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.JointDirection
@@ -315,6 +316,21 @@ class RobotUiStateTest {
             awaitSettled(model)
         }
 
+    @Test
+    fun connectionSettingsAreSharedAcrossRepositories() =
+        runBlocking<Unit> {
+            val model = createModel()
+            val settings = CONFIGURED_CONNECTION
+            onMain { model.setConnectionSettings(settings) }
+            awaitState(model, RobotUiState.Connecting)
+            source.awaitRequest()
+
+            assertEquals(settings, source.connectionSettings.single())
+            source.result.complete(ROBOT_STATE)
+            awaitSettled(model)
+            assertEquals(settings, model.ui.value.app.connectionSettings)
+        }
+
     private suspend fun connectModel(): WorkcellViewModel {
         val model = createModel()
         onMain { model.setConnectionSettings(RobotConnectionSettings.DEFAULT) }
@@ -345,9 +361,11 @@ class RobotUiStateTest {
 
                     override suspend fun reportPendingCrashReports() = Unit
                 }
+            val modeDataSource = RobotModeDataSourceImpl()
             model =
                 WorkcellViewModel(
-                    RobotRepositoryImpl(RobotModeDataSourceImpl(), preferences, source),
+                    AppRepositoryImpl(modeDataSource, preferences),
+                    RobotControlRepositoryImpl(modeDataSource, preferences, source),
                     crashes,
                     DefaultConnectionSettingsValidator(),
                 )
@@ -375,10 +393,14 @@ class RobotUiStateTest {
 
     private class SuspendedJointDataSource : RobotJointDataSource {
         val requests = CopyOnWriteArrayList<String>()
+        val connectionSettings = CopyOnWriteArrayList<RobotConnectionSettings>()
         var result = CompletableDeferred<RobotState>()
         private var started = CompletableDeferred<Unit>()
 
-        override suspend fun readRobotState(settings: RobotConnectionSettings): RobotState = respond("connect")
+        override suspend fun readRobotState(settings: RobotConnectionSettings): RobotState {
+            connectionSettings += settings
+            return respond("connect")
+        }
 
         override suspend fun stepJoint(
             settings: RobotConnectionSettings,
@@ -415,6 +437,7 @@ class RobotUiStateTest {
     private companion object {
         const val TIMEOUT_MILLIS = 5000L
         const val JOINT_ID = "J6"
+        val CONFIGURED_CONNECTION = RobotConnectionSettings("10.0.0.8", 8123)
         val READINGS = mapOf(JOINT_ID to 0f)
         val POSITION = EndEffectorPosition(0f, 6f, 18f)
         val ROBOT_STATE = RobotState(jointAnglesDegrees = READINGS, endEffectorPosition = POSITION)

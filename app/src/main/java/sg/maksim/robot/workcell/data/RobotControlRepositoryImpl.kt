@@ -8,22 +8,20 @@ import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.JointAngle
 import sg.maksim.robot.workcell.domain.model.JointDirection
 import sg.maksim.robot.workcell.domain.model.OperationMode
-import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.model.RobotState
-import sg.maksim.robot.workcell.domain.repository.RobotRepository
+import sg.maksim.robot.workcell.domain.repository.RobotControlRepository
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-@Suppress("TooManyFunctions")
-class RobotRepositoryImpl
+class RobotControlRepositoryImpl
     @Inject
     constructor(
         private val robotModeDataSource: RobotModeDataSource,
         private val connectionPreferences: ConnectionPreferences,
         private val robotJointDataSource: RobotJointDataSource,
-    ) : RobotRepository {
+    ) : RobotControlRepository {
         private val robotState = MutableStateFlow(RobotState.EMPTY)
         private var readbackRevision = 0L
 
@@ -81,18 +79,6 @@ class RobotRepositoryImpl
 
         private fun publishReadback(readings: RobotState) {
             robotState.value = readings.copy(readbackRevision = ++readbackRevision)
-        }
-
-        override fun observeMode(): Flow<OperationMode> = robotModeDataSource.mode
-
-        override fun observeConnectionSettings(): Flow<RobotConnectionSettings> = connectionPreferences.connection
-
-        override suspend fun setMode(mode: OperationMode) {
-            robotModeDataSource.setMode(mode)
-        }
-
-        override suspend fun setConnectionSettings(settings: RobotConnectionSettings) {
-            connectionPreferences.setConnection(settings)
         }
 
         override suspend fun emergencyStop() {

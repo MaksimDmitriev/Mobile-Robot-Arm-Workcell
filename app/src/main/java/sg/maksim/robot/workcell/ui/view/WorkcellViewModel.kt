@@ -1,91 +1,63 @@
 package sg.maksim.robot.workcell.ui.view
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import sg.maksim.robot.workcell.data.RobotApiException
 import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.JointDirection
 import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
+import sg.maksim.robot.workcell.domain.repository.AppRepository
 import sg.maksim.robot.workcell.domain.repository.CrashReportRepository
-import sg.maksim.robot.workcell.domain.repository.RobotRepository
+import sg.maksim.robot.workcell.domain.repository.RobotControlRepository
 import sg.maksim.robot.workcell.domain.validation.ConnectionSettingsValidator
 import sg.maksim.robot.workcell.util.safeLaunch
-import java.io.IOException
 import javax.inject.Inject
 
-@Suppress("TooManyFunctions")
 class WorkcellViewModel
     @Inject
     constructor(
-        private val repo: RobotRepository,
+        private val appRepository: AppRepository,
+        private val robotControlRepository: RobotControlRepository,
         private val crashReportRepository: CrashReportRepository,
         private val connectionSettingsValidator: ConnectionSettingsValidator,
     ) : ViewModel() {
         private val _ui = MutableStateFlow(WorkcellUiState())
         val ui: StateFlow<WorkcellUiState> = _ui.asStateFlow()
 
-        private val errorMessages = RobotMessages()
-        val messages: StateFlow<List<RobotMessage>> = errorMessages.messages
+        private val operations = RobotOperations(viewModelScope)
+        val messages: StateFlow<List<RobotMessage>> = operations.messages
 
         fun dismissMessage(id: Long) {
-            errorMessages.dismiss(id)
+            operations.dismissMessage(id)
         }
 
-        private val robotUiStateFlow = MutableStateFlow<RobotUiState>(RobotUiState.Disconnected)
-
         fun setEndEffectorPosition(position: EndEffectorPosition) {
-            runRobotOperation(RobotUiState.ExecutingCommand) { repo.setEndEffectorPosition(position) }
+            operations.run(RobotUiState.ExecutingCommand) { robotControlRepository.setEndEffectorPosition(position) }
         }
 
         fun stepJoint(
             jointId: String,
             direction: JointDirection,
         ) {
-            runRobotOperation(RobotUiState.ExecutingCommand) { repo.stepJoint(jointId, direction) }
+            operations.run(RobotUiState.ExecutingCommand) { robotControlRepository.stepJoint(jointId, direction) }
         }
 
         fun setJointAngles(angles: Map<String, Float>) {
-            runRobotOperation(RobotUiState.ExecutingCommand) { repo.setJointAngles(angles) }
-        }
-
-        private fun runRobotOperation(
-            robotUiState: RobotUiState.Active,
-            operation: suspend () -> Unit,
-        ) {
-            val currentRobotUiState = robotUiStateFlow.value
-            if (currentRobotUiState is RobotUiState.Active) return
-            if (!robotUiStateFlow.compareAndSet(currentRobotUiState, robotUiState)) return
-            safeLaunch {
-                var resultingRobotUiState = currentRobotUiState
-                try {
-                    operation()
-                    resultingRobotUiState = RobotUiState.Connected
-                } catch (exception: IllegalArgumentException) {
-                    errorMessages.add(exception)
-                } catch (exception: RobotApiException) {
-                    resultingRobotUiState = RobotUiState.Connected
-                    errorMessages.add(exception)
-                } catch (exception: IOException) {
-                    resultingRobotUiState = RobotUiState.Disconnected
-                    errorMessages.add(exception)
-                } finally {
-                    robotUiStateFlow.value = resultingRobotUiState
-                }
-            }
+            operations.run(RobotUiState.ExecutingCommand) { robotControlRepository.setJointAngles(angles) }
         }
 
         init {
             safeLaunch {
                 combine(
-                    repo.observeRobotState(),
-                    repo.observeMode(),
-                    repo.observeConnectionSettings(),
+                    robotControlRepository.observeRobotState(),
+                    appRepository.observeMode(),
+                    appRepository.observeConnectionSettings(),
                     crashReportRepository.observePendingCrashReports(),
-                    robotUiStateFlow,
+                    operations.state,
                 ) { robot, mode, connection, pendingCrashReports, robotUiState ->
                     WorkcellUiState(
                         app =
@@ -106,20 +78,20 @@ class WorkcellViewModel
 
         fun setMode(mode: OperationMode) {
             safeLaunch {
-                repo.setMode(mode)
+                appRepository.setMode(mode)
             }
         }
 
         fun emergencyStop() {
             safeLaunch {
-                repo.emergencyStop()
+                robotControlRepository.emergencyStop()
             }
         }
 
         fun setConnectionSettings(settings: RobotConnectionSettings) {
-            runRobotOperation(RobotUiState.Connecting) {
-                repo.setConnectionSettings(settings)
-                repo.connect()
+            operations.run(RobotUiState.Connecting) {
+                appRepository.setConnectionSettings(settings)
+                robotControlRepository.connect()
             }
         }
 
