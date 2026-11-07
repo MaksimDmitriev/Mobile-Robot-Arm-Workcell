@@ -3,6 +3,8 @@ package sg.maksim.robot.workcell
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.util.Log
+import android.view.WindowManager
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -18,6 +20,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -37,6 +40,33 @@ class SmokeInstrumentedTest {
     // Compose 1.10's JUnit rule has no test timeout. Bound lifecycle/frame waits too.
     @get:Rule
     val rules: RuleChain = RuleChain.outerRule(Timeout.seconds(60)).around(composeRule)
+
+    @Test
+    fun orientation_readiness_does_not_require_window_focus() {
+        setOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
+        try {
+            composeRule.activityRule.scenario.onActivity { activity ->
+                activity.window.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
+            }
+            composeRule.waitUntil("Window focus released", 5_000) {
+                var unfocused = false
+                composeRule.activityRule.scenario.onActivity { activity ->
+                    unfocused = !activity.window.decorView.hasWindowFocus()
+                }
+                unfocused
+            }
+
+            setOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
+            composeRule.activityRule.scenario.onActivity { activity ->
+                assertFalse(activity.window.decorView.hasWindowFocus())
+            }
+            composeRule.onNodeWithTag(MANUAL_CONTROL_SCREEN_TAG).assertIsDisplayed()
+        } finally {
+            composeRule.activityRule.scenario.onActivity { activity ->
+                activity.window.clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
+            }
+        }
+    }
 
     @Test
     fun auto_mode_persists_after_rotation() {
@@ -135,42 +165,57 @@ class SmokeInstrumentedTest {
 
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         var displayArea: ScreenDisplayArea? = null
+        var lastState = "No activity state observed"
         // Do not synchronize Compose against a root that Android is about to detach.
         // requestedOrientation only acknowledges the request; it does not await recreation.
-        composeRule.waitUntil("Resumed activity and laid-out window in orientation $orientation", 10_000) {
-            instrumentation.runOnMainSync {
-                val activity =
-                    ActivityLifecycleMonitorRegistry
-                        .getInstance()
-                        .getActivitiesInStage(Stage.RESUMED)
-                        .filterIsInstance<WorkcellActivity>()
-                        .singleOrNull()
-                val config = activity?.resources?.configuration
-                val decor = activity?.window?.decorView
-                val windowInOrientation =
-                    decor != null &&
-                        if (expectedOrientation == Configuration.ORIENTATION_PORTRAIT) {
-                            decor.height > decor.width
-                        } else {
-                            decor.width > decor.height
-                        }
-                if (activity != null &&
-                    (!recreationExpected || activity !== previousActivity) &&
-                    !activity.isChangingConfigurations &&
-                    config?.orientation == expectedOrientation &&
-                    decor?.isAttachedToWindow == true &&
-                    decor.isLaidOut &&
-                    decor.hasWindowFocus() &&
-                    windowInOrientation
-                ) {
-                    displayArea = resolveScreenDisplayArea(config.screenWidthDp, config.screenHeightDp)
-                    Log.i(
-                        "RotationTest",
-                        "orientation=$expectedOrientation, ${config.screenWidthDp}x${config.screenHeightDp}dp, layout=$displayArea",
-                    )
+        try {
+            composeRule.waitUntil("Resumed activity and laid-out window in orientation $orientation", 10_000) {
+                instrumentation.runOnMainSync {
+                    val activities =
+                        ActivityLifecycleMonitorRegistry
+                            .getInstance()
+                            .getActivitiesInStage(Stage.RESUMED)
+                            .filterIsInstance<WorkcellActivity>()
+                    val activity = activities.singleOrNull()
+                    val config = activity?.resources?.configuration
+                    val decor = activity?.window?.decorView
+                    val recreationComplete = !recreationExpected || activity !== previousActivity
+                    val windowInOrientation =
+                        decor != null &&
+                            if (expectedOrientation == Configuration.ORIENTATION_PORTRAIT) {
+                                decor.height > decor.width
+                            } else {
+                                decor.width > decor.height
+                            }
+                    val state =
+                        "resumed=${activities.size}, recreationExpected=$recreationExpected, " +
+                            "recreationComplete=$recreationComplete, changing=${activity?.isChangingConfigurations}, " +
+                            "orientation=${config?.orientation}/$expectedOrientation, " +
+                            "config=${config?.screenWidthDp}x${config?.screenHeightDp}dp, " +
+                            "decor=${decor?.width}x${decor?.height}px, attached=${decor?.isAttachedToWindow}, " +
+                            "laidOut=${decor?.isLaidOut}, windowInOrientation=$windowInOrientation, " +
+                            "focus=${decor?.hasWindowFocus()}"
+                    if (state != lastState) {
+                        Log.i("RotationTest", state)
+                        lastState = state
+                    }
+                    // Global input focus is independent of activity lifecycle and layout.
+                    // Keep it in diagnostics, but do not block rotation readiness on it.
+                    if (activity != null &&
+                        recreationComplete &&
+                        !activity.isChangingConfigurations &&
+                        config?.orientation == expectedOrientation &&
+                        decor?.isAttachedToWindow == true &&
+                        decor.isLaidOut &&
+                        windowInOrientation
+                    ) {
+                        displayArea = resolveScreenDisplayArea(config.screenWidthDp, config.screenHeightDp)
+                    }
                 }
+                displayArea != null
             }
-            displayArea != null
+        } catch (timeout: ComposeTimeoutException) {
+            throw AssertionError("Rotation to orientation $orientation timed out. Last state: $lastState", timeout)
         }
 
         composeRule.waitForIdle()
