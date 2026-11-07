@@ -55,6 +55,8 @@ import sg.maksim.robot.workcell.ui.view.RobotUiState
 const val SEND_ALL_JOINT_ANGLES_TAG = "send_all_joint_angles"
 private const val JOINT_DEGREES_TAG_PREFIX = "joint_degrees_"
 private const val JOINT_STEP_TAG_PREFIX = "joint_step_"
+private const val JOINT_DECREASE_SYMBOL = "−"
+private const val JOINT_INCREASE_SYMBOL = "+"
 private val JOINT_BUTTON_SIZE = 72.dp
 private val COMPACT_JOINT_BUTTON_SIZE = 48.dp
 private val JOINT_ROW_COMPACT_WIDTH = 400.dp
@@ -175,7 +177,7 @@ private fun JointControlRow(
                 JointDegreesField(joint.id, text, enabled, onEdit, onSubmit)
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens.paddingMedium)) {
                     JointStepButton(
-                        "−",
+                        JOINT_DECREASE_SYMBOL,
                         enabled,
                         { onStep(JointDirection.DECREASE) },
                         Modifier.size(buttonSize)
@@ -183,7 +185,7 @@ private fun JointControlRow(
                             .semantics { contentDescription = decreaseDescription },
                     )
                     JointStepButton(
-                        "+",
+                        JOINT_INCREASE_SYMBOL,
                         enabled,
                         { onStep(JointDirection.INCREASE) },
                         Modifier.size(buttonSize)
