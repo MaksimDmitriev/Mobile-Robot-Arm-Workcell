@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import org.mockito.Mockito.mock
@@ -301,17 +302,34 @@ class RobotRepositoryImplTest {
         }
 
     @Test
-    fun `unreachable position preserves all readings and revision`() =
+    fun `rejected position command preserves all readings and revision and propagates error`() =
         runBlocking {
             val repo = connectedRepository()
             val previous = repo.observeRobotState().first()
             val target = EndEffectorPosition(1000f, 0f, 0f)
+            val error = RobotCommandRejectedException("End effector coordinate is unreachable")
             `when`(jointDataSource.setEndEffectorPosition(RobotConnectionSettings.DEFAULT, target))
-                .thenThrow(RobotCommandRejectedException("End effector coordinate is unreachable"))
+                .thenThrow(error)
 
-            runCatching { repo.setEndEffectorPosition(target) }
+            val result = runCatching { repo.setEndEffectorPosition(target) }
 
+            assertSame(error, result.exceptionOrNull())
             assertEquals(previous, repo.observeRobotState().first())
+        }
+
+    @Test
+    fun `failed position command clears readings and propagates error`() =
+        runBlocking {
+            val repo = connectedRepository()
+            val target = EndEffectorPosition(1f, 2f, 3f)
+            val error = IOException("Connection lost")
+            `when`(jointDataSource.setEndEffectorPosition(RobotConnectionSettings.DEFAULT, target))
+                .thenThrow(error)
+
+            val result = runCatching { repo.setEndEffectorPosition(target) }
+
+            assertSame(error, result.exceptionOrNull())
+            assertEquals(RobotState.EMPTY, repo.observeRobotState().first())
         }
 
     @Test
