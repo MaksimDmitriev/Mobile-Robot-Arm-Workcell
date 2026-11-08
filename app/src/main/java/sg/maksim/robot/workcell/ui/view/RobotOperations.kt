@@ -1,0 +1,49 @@
+package sg.maksim.robot.workcell.ui.view
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import sg.maksim.robot.workcell.data.RobotApiException
+import sg.maksim.robot.workcell.util.CrashReporter.globalCoroutineExceptionHandler
+import java.io.IOException
+
+/** Serializes robot requests and owns their connection status and transient errors. */
+internal class RobotOperations(private val scope: CoroutineScope) {
+    private val robotUiState = MutableStateFlow<RobotUiState>(RobotUiState.Disconnected)
+    val state: StateFlow<RobotUiState> = robotUiState.asStateFlow()
+
+    private val errorMessages = RobotMessages()
+    val messages: StateFlow<List<RobotMessage>> = errorMessages.messages
+
+    fun dismissMessage(id: Long) {
+        errorMessages.dismiss(id)
+    }
+
+    fun run(
+        activeState: RobotUiState.Active,
+        operation: suspend () -> Unit,
+    ) {
+        val currentState = robotUiState.value
+        if (currentState is RobotUiState.Active) return
+        if (!robotUiState.compareAndSet(currentState, activeState)) return
+        scope.launch(globalCoroutineExceptionHandler) {
+            var resultingState = currentState
+            try {
+                operation()
+                resultingState = RobotUiState.Connected
+            } catch (exception: IllegalArgumentException) {
+                errorMessages.add(exception)
+            } catch (exception: RobotApiException) {
+                resultingState = RobotUiState.Connected
+                errorMessages.add(exception)
+            } catch (exception: IOException) {
+                resultingState = RobotUiState.Disconnected
+                errorMessages.add(exception)
+            } finally {
+                robotUiState.value = resultingState
+            }
+        }
+    }
+}

@@ -20,7 +20,7 @@ import sg.maksim.robot.workcell.domain.model.RobotState
 import java.io.IOException
 
 @Suppress("MagicNumber")
-class RobotRepositoryImplTest {
+class RobotControlRepositoryImplTest {
     private val jointDataSource = mock(RobotJointDataSource::class.java)
 
     private val reportedPosition = EndEffectorPosition(-5.5f, 0f, 18.25f)
@@ -34,7 +34,7 @@ class RobotRepositoryImplTest {
     @Test
     fun `observeRobotState emits empty state by default`() =
         runBlocking {
-            val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences(), jointDataSource)
+            val repo = newRepository()
 
             val robotState = repo.observeRobotState().first()
 
@@ -42,35 +42,13 @@ class RobotRepositoryImplTest {
         }
 
     @Test
-    fun `setMode delegates to mode data source`() =
-        runBlocking {
-            val modeDataSource = FakeRobotModeDataSource(initial = OperationMode.MANUAL)
-            val repo = RobotRepositoryImpl(modeDataSource, FakeConnectionPreferences(), jointDataSource)
-
-            repo.setMode(OperationMode.AUTO)
-            assertEquals(OperationMode.AUTO, modeDataSource.mode.first())
-        }
-
-    @Test
     fun `emergencyStop sets manual mode`() =
         runBlocking {
             val modeDataSource = FakeRobotModeDataSource(initial = OperationMode.AUTO)
-            val repo = RobotRepositoryImpl(modeDataSource, FakeConnectionPreferences(), jointDataSource)
+            val repo = RobotControlRepositoryImpl(modeDataSource, FakeConnectionPreferences(), jointDataSource)
 
             repo.emergencyStop()
             assertEquals(OperationMode.MANUAL, modeDataSource.mode.first())
-        }
-
-    @Test
-    fun `setConnectionSettings delegates to connection preferences`() =
-        runBlocking {
-            val connectionPreferences = FakeConnectionPreferences()
-            val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), connectionPreferences, jointDataSource)
-            val updated = RobotConnectionSettings(ipAddress = "10.0.0.2", port = 31000)
-
-            repo.setConnectionSettings(updated)
-
-            assertEquals(updated, connectionPreferences.connection.first())
         }
 
     @Test
@@ -78,7 +56,7 @@ class RobotRepositoryImplTest {
         runBlocking {
             val settings = RobotConnectionSettings(ipAddress = "10.0.0.8", port = 8000)
             val repo =
-                RobotRepositoryImpl(
+                RobotControlRepositoryImpl(
                     FakeRobotModeDataSource(),
                     FakeConnectionPreferences(settings),
                     jointDataSource,
@@ -95,7 +73,7 @@ class RobotRepositoryImplTest {
 
     @Test
     fun `invalid targets never reach robot`() {
-        val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences(), jointDataSource)
+        val repo = newRepository()
         for (degrees in listOf(-90.01f, 90.01f, Float.NaN, Float.POSITIVE_INFINITY)) {
             assertThrows(IllegalArgumentException::class.java) {
                 runBlocking { repo.setJointAngles(mapOf("J6" to degrees)) }
@@ -108,7 +86,7 @@ class RobotRepositoryImplTest {
     @Test
     fun `failed command clears stale readings and propagates error`() {
         val settings = RobotConnectionSettings.DEFAULT
-        val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences(), jointDataSource)
+        val repo = newRepository()
         runBlocking {
             `when`(jointDataSource.setJointAngles(settings, mapOf("J6" to 0f)))
                 .thenReturn(readings(mapOf("J6" to 0f)))
@@ -125,7 +103,7 @@ class RobotRepositoryImplTest {
         runBlocking {
             val settings = RobotConnectionSettings("10.0.0.8", 8000)
             val repo =
-                RobotRepositoryImpl(
+                RobotControlRepositoryImpl(
                     FakeRobotModeDataSource(),
                     FakeConnectionPreferences(settings),
                     jointDataSource,
@@ -142,7 +120,7 @@ class RobotRepositoryImplTest {
 
     @Test
     fun `failed reconnect clears previous readings`() {
-        val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences(), jointDataSource)
+        val repo = newRepository()
         runBlocking {
             `when`(jointDataSource.readRobotState(RobotConnectionSettings.DEFAULT))
                 .thenReturn(readings(mapOf("J6" to 0f)))
@@ -159,7 +137,7 @@ class RobotRepositoryImplTest {
         runBlocking {
             val settings = RobotConnectionSettings.DEFAULT
             val target = EndEffectorPosition(-5.5f, 0f, 18.25f)
-            val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences(), jointDataSource)
+            val repo = newRepository()
             `when`(jointDataSource.setEndEffectorPosition(settings, target))
                 .thenReturn(readings(mapOf("J6" to 12.5f)))
             repo.setEndEffectorPosition(target)
@@ -169,7 +147,7 @@ class RobotRepositoryImplTest {
     @Test
     fun `identical successful reads advance revision`() =
         runBlocking {
-            val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences(), jointDataSource)
+            val repo = newRepository()
             `when`(jointDataSource.readRobotState(RobotConnectionSettings.DEFAULT))
                 .thenReturn(readings(mapOf("J6" to 0f)))
             repo.connect()
@@ -180,7 +158,7 @@ class RobotRepositoryImplTest {
     @Test
     fun `command readback advances revision`() =
         runBlocking {
-            val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences(), jointDataSource)
+            val repo = newRepository()
             val angles = mapOf("J6" to 0f)
             `when`(jointDataSource.readRobotState(RobotConnectionSettings.DEFAULT))
                 .thenReturn(readings(angles))
@@ -194,7 +172,7 @@ class RobotRepositoryImplTest {
     @Test
     fun `failed reads do not consume a successful revision`() =
         runBlocking {
-            val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences(), jointDataSource)
+            val repo = newRepository()
             `when`(jointDataSource.readRobotState(RobotConnectionSettings.DEFAULT))
                 .thenReturn(readings(mapOf("J6" to 0f)))
                 .thenThrow(IOException("offline"))
@@ -208,7 +186,7 @@ class RobotRepositoryImplTest {
     @Test
     fun `connect reads reported end effector position`() =
         runBlocking {
-            val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences(), jointDataSource)
+            val repo = newRepository()
             `when`(jointDataSource.readRobotState(RobotConnectionSettings.DEFAULT))
                 .thenReturn(readings(mapOf("J6" to 0f)))
             repo.connect()
@@ -218,7 +196,7 @@ class RobotRepositoryImplTest {
     @Test
     fun `joint command refreshes end effector position`() =
         runBlocking {
-            val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences(), jointDataSource)
+            val repo = newRepository()
             val angles = mapOf("J6" to 0f)
             `when`(jointDataSource.setJointAngles(RobotConnectionSettings.DEFAULT, angles))
                 .thenReturn(readings(angles))
@@ -229,7 +207,7 @@ class RobotRepositoryImplTest {
     @Test
     fun `position command publishes measured position instead of requested target`() =
         runBlocking {
-            val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences(), jointDataSource)
+            val repo = newRepository()
             val target = EndEffectorPosition(1f, 2f, 3f)
             `when`(jointDataSource.setEndEffectorPosition(RobotConnectionSettings.DEFAULT, target))
                 .thenReturn(readings(mapOf("J6" to 0f)))
@@ -240,7 +218,7 @@ class RobotRepositoryImplTest {
     @Test
     fun `failed combined read does not publish partial state`() =
         runBlocking {
-            val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences(), jointDataSource)
+            val repo = newRepository()
             `when`(jointDataSource.readRobotState(RobotConnectionSettings.DEFAULT))
                 .thenThrow(RobotApiException("FK unavailable"))
             runCatching { repo.connect() }
@@ -250,7 +228,7 @@ class RobotRepositoryImplTest {
     @Test
     fun `step publishes complete readback with a new revision`() =
         runBlocking {
-            val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences(), jointDataSource)
+            val repo = newRepository()
             val state = readings(mapOf("J6" to 4.5f))
             `when`(jointDataSource.stepJoint(RobotConnectionSettings.DEFAULT, "J6", JointDirection.INCREASE))
                 .thenReturn(state)
@@ -263,7 +241,7 @@ class RobotRepositoryImplTest {
         runBlocking<Unit> {
             val settings = RobotConnectionSettings("10.0.0.8", 8000)
             val repo =
-                RobotRepositoryImpl(
+                RobotControlRepositoryImpl(
                     FakeRobotModeDataSource(),
                     FakeConnectionPreferences(settings),
                     jointDataSource,
@@ -357,8 +335,15 @@ class RobotRepositoryImplTest {
             assertEquals(RobotState.EMPTY, repo.observeRobotState().first())
         }
 
-    private suspend fun connectedRepository(): RobotRepositoryImpl {
-        val repo = RobotRepositoryImpl(FakeRobotModeDataSource(), FakeConnectionPreferences(), jointDataSource)
+    private fun newRepository() =
+        RobotControlRepositoryImpl(
+            FakeRobotModeDataSource(),
+            FakeConnectionPreferences(),
+            jointDataSource,
+        )
+
+    private suspend fun connectedRepository(): RobotControlRepositoryImpl {
+        val repo = newRepository()
         val angles = mapOf("J1" to 0f, "J3" to 12.5f, "J4" to -45f, "J5" to 30f, "J6" to 90f)
         `when`(jointDataSource.readRobotState(RobotConnectionSettings.DEFAULT)).thenReturn(readings(angles))
         repo.connect()
