@@ -25,6 +25,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -113,6 +115,8 @@ private fun ConnectionCard(
     parsePort: (String) -> Int?,
     modifier: Modifier = Modifier,
 ) {
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
     var ipAddress by rememberSaveable(initialSettings.ipAddress) {
         mutableStateOf(initialSettings.ipAddress)
     }
@@ -131,6 +135,8 @@ private fun ConnectionCard(
     val onConnectClick = onConnectClick@{
         val port = parsedPort ?: return@onConnectClick
         if (!isIpValid) return@onConnectClick
+        focusManager.clearFocus()
+        keyboardController?.hide()
         onConnect(RobotConnectionSettings(ipAddress = trimmedIp, port = port))
     }
     val formState =
