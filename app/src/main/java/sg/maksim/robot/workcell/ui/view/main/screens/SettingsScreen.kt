@@ -112,6 +112,7 @@ fun SettingsContent(
             hasCrashesToReport = uiState.pendingCrashReportsCount > 0,
             onReportClick = onReportClick,
         )
+        DebugCrashCard()
         AboutCard()
     }
 }
@@ -309,7 +310,7 @@ fun AboutCard() {
 }
 
 @Composable
-private fun SettingsCard(
+internal fun SettingsCard(
     title: String,
     content: @Composable () -> Unit,
     modifier: Modifier = Modifier,
