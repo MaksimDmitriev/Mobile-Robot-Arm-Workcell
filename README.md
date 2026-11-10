@@ -4,6 +4,29 @@ Android robot workcell app with a Kotlin Multiplatform robot client.
 See [the shared module documentation](shared/README.md) for client architecture,
 platform targets, and verification commands.
 
+## Robot Wi-Fi and state readback
+
+Update, 10 November 2026: follow-up testing traced the command timeouts and missing
+state readback reported in
+[#58](https://github.com/MaksimDmitriev/Mobile-Robot-Arm-Workcell/issues/58)
+(keyboard Done/Enter),
+[#59](https://github.com/MaksimDmitriev/Mobile-Robot-Arm-Workcell/issues/59)
+(send all angles),
+[#61](https://github.com/MaksimDmitriev/Mobile-Robot-Arm-Workcell/issues/61)
+(joint +/− steps), and
+[#62](https://github.com/MaksimDmitriev/Mobile-Robot-Arm-Workcell/issues/62)
+(XYZ commands) to the robot's own Wi-Fi hotspot.
+
+| Network setup | Server location | State readback |
+|---|---|---|
+| Phone connected to the robot's Wi-Fi hotspot | On the robot | Timeouts or missing readback occurred |
+| Robot and phone connected to the home router | On the robot | No readback issue observed |
+
+The server remained on the robot in both setups. The reported failures were
+caused by the robot's Wi-Fi hotspot connection; no server or mobile-client defect
+was found for these failures. Use the shared home-router connection for reliable
+readback while continuing to run the server on the robot.
+
 ## Dependency layout and build-time benchmark
 
 Measured on 24 October 2026. **Layout A is retained:** `contracts` exports `shared`
