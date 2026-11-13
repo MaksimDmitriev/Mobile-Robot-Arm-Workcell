@@ -34,13 +34,18 @@
     <!-- Operation modes -->
     <string name="operation_mode_manual_label">Manual</string>
     <string name="operation_mode_auto_label">Auto</string>
+    <string name="auto_status_idle">Auto is idle</string>
+    <string name="auto_status_running">Auto is running</string>
+    <string name="auto_unavailable">Auto is not available yet.</string>
+    <string name="auto_start">Start Auto</string>
 
     <!-- Emergency stop -->
     <string name="emergency_stop_button_label">Stop</string>
     <string name="emergency_stop_button_content_description">Emergency stop</string>
-    <string name="emergency_stop_triggered_snackbar">Emergency stop triggered</string>
+    <string name="emergency_stop_unavailable_snackbar">Emergency stop is not available yet.</string>
 
     <!-- Settings -->
+    <string name="settings_auto_active">Settings are unavailable while Auto is active.</string>
     <string name="settings_connection_section_title">Connection</string>
     <string name="settings_robot_ip_address_label">Robot IP Address</string>
     <string name="settings_robot_port_label">Port</string>

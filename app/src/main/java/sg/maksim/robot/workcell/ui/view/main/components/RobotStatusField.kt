@@ -25,7 +25,8 @@ internal fun RobotStatusField(
     val text =
         when (robotUiState) {
             RobotUiState.Connecting -> stringResource(R.string.robot_status_connecting)
-            RobotUiState.ExecutingCommand -> stringResource(R.string.robot_status_in_progress)
+            RobotUiState.ExecutingManualCommand -> stringResource(R.string.robot_status_in_progress)
+            RobotUiState.ExecutingAutoCommand -> stringResource(R.string.auto_status_running)
             RobotUiState.Connected -> stringResource(R.string.robot_status_connected)
             RobotUiState.Disconnected -> stringResource(R.string.robot_status_not_connected)
         }

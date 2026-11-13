@@ -9,5 +9,9 @@ sealed class RobotUiState {
 
     data object Connecting : Active()
 
-    data object ExecutingCommand : Active()
+    data object ExecutingManualCommand : Active()
+
+    data object ExecutingAutoCommand : Active()
 }
+
+fun RobotUiState.canExecuteCommand(): Boolean = this is RobotUiState.Connected

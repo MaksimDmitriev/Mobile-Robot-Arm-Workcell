@@ -50,6 +50,7 @@ import sg.maksim.robot.workcell.ui.theme.CARD_BORDER_ALPHA
 import sg.maksim.robot.workcell.ui.theme.CapsLetterSpacing
 import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.ui.view.AppUiState
+import sg.maksim.robot.workcell.ui.view.RobotUiState
 import sg.maksim.robot.workcell.ui.view.WorkcellViewModel
 import java.util.Locale
 
@@ -65,8 +66,13 @@ data class ConnectionValidation(
 fun SettingsScreen(
     modifier: Modifier = Modifier,
     viewModel: WorkcellViewModel = daggerViewModel(),
+    enabled: Boolean = true,
 ) {
     val uiState by viewModel.ui.collectAsStateWithLifecycle()
+    if (!enabled || uiState.robot.robotUiState == RobotUiState.ExecutingAutoCommand) {
+        Text(stringResource(R.string.settings_auto_active), modifier.testTag(SETTINGS_SCREEN_TAG))
+        return
+    }
     SettingsContent(
         uiState = uiState.app,
         onConnect = viewModel::setConnectionSettings,

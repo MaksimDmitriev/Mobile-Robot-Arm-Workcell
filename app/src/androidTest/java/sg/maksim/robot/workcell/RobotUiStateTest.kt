@@ -27,6 +27,7 @@ import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.model.RobotState
 import sg.maksim.robot.workcell.domain.repository.CrashReportRepository
 import sg.maksim.robot.workcell.domain.validation.DefaultConnectionSettingsValidator
+import sg.maksim.robot.workcell.ui.view.RobotOperations
 import sg.maksim.robot.workcell.ui.view.RobotUiState
 import sg.maksim.robot.workcell.ui.view.WorkcellViewModel
 import java.io.IOException
@@ -36,6 +37,53 @@ import kotlin.time.Duration.Companion.milliseconds
 class RobotUiStateTest {
     private val store = ViewModelStore()
     private val source = SuspendedJointDataSource()
+
+    @Test
+    fun disconnectedManualCommandsAreIgnoredButConnectingEnablesThem() =
+        runBlocking<Unit> {
+            val model = createModel()
+            onMain {
+                model.setJointAngles(mapOf(JOINT_ID to 0f))
+                model.stepJoint(JOINT_ID, JointDirection.INCREASE)
+                model.setEndEffectorPosition(POSITION)
+            }
+            assertEquals(emptyList<String>(), source.requests.toList())
+            assertEquals(RobotUiState.Disconnected, model.ui.value.robot.robotUiState)
+
+            onMain { model.setConnectionSettings(RobotConnectionSettings.DEFAULT) }
+            source.awaitRequest()
+            source.result.complete(ROBOT_STATE)
+            awaitState(model, RobotUiState.Connected)
+
+            source.prepareNextRequest()
+            onMain { model.setJointAngles(mapOf(JOINT_ID to 0f)) }
+            source.awaitRequest()
+            assertEquals(listOf("connect", "command"), source.requests.toList())
+            source.result.complete(ROBOT_STATE)
+            awaitSettled(model)
+        }
+
+    @Test
+    fun autoExecutionBlocksOtherOperationsUntilCompletion() =
+        runBlocking<Unit> {
+            val operations = RobotOperations(this)
+            operations.run(RobotUiState.Connecting) {}
+            withTimeout(TIMEOUT_MILLIS.milliseconds) { operations.state.first { it == RobotUiState.Connected } }
+
+            val completion = CompletableDeferred<Unit>()
+            val requests = mutableListOf<String>()
+            operations.run(RobotUiState.ExecutingAutoCommand) { completion.await() }
+            operations.run(RobotUiState.ExecutingManualCommand) { requests += "manual" }
+            operations.run(RobotUiState.Connecting) { requests += "connect" }
+            assertEquals(RobotUiState.ExecutingAutoCommand, operations.state.value)
+            assertEquals(emptyList<String>(), requests)
+
+            completion.complete(Unit)
+            withTimeout(TIMEOUT_MILLIS.milliseconds) { operations.state.first { it == RobotUiState.Connected } }
+            operations.run(RobotUiState.ExecutingManualCommand) { requests += "manual" }
+            withTimeout(TIMEOUT_MILLIS.milliseconds) { operations.state.first { it == RobotUiState.Connected } }
+            assertEquals(listOf("manual"), requests)
+        }
 
     @After
     fun clearViewModels() {
@@ -59,7 +107,7 @@ class RobotUiStateTest {
 
             source.prepareNextRequest()
             onMain { model.setJointAngles(mapOf(JOINT_ID to 0f)) }
-            assertEquals(RobotUiState.ExecutingCommand, awaitState(model, RobotUiState.ExecutingCommand))
+            assertEquals(RobotUiState.ExecutingManualCommand, awaitState(model, RobotUiState.ExecutingManualCommand))
             source.awaitRequest()
             onMain {
                 model.setConnectionSettings(RobotConnectionSettings.DEFAULT)
@@ -73,15 +121,15 @@ class RobotUiStateTest {
     @Test
     fun positionCommandExcludesOtherMovementsWhileActive() =
         runBlocking<Unit> {
-            val model = createModel()
+            val model = connectModel()
             onMain { model.setEndEffectorPosition(EndEffectorPosition(0f, 6f, 18f)) }
-            awaitState(model, RobotUiState.ExecutingCommand)
+            awaitState(model, RobotUiState.ExecutingManualCommand)
             source.awaitRequest()
             onMain {
                 model.setJointAngles(mapOf(JOINT_ID to 0f))
                 model.setEndEffectorPosition(EndEffectorPosition(1f, 6f, 18f))
             }
-            assertEquals(listOf("position"), source.requests)
+            assertEquals(listOf("connect", "position"), source.requests)
             source.result.complete(ROBOT_STATE)
             awaitSettled(model)
         }
@@ -126,13 +174,13 @@ class RobotUiStateTest {
         }
 
     @Test
-    fun cancellationReleasesCommandStateAndAllowsReconnection() =
+    fun cancellationReleasesConnectionStateAndAllowsReconnection() =
         runBlocking {
             val model = createModel()
-            onMain { model.setJointAngles(mapOf(JOINT_ID to 0f)) }
-            awaitState(model, RobotUiState.ExecutingCommand)
+            onMain { model.setConnectionSettings(RobotConnectionSettings.DEFAULT) }
+            awaitState(model, RobotUiState.Connecting)
             source.awaitRequest()
-            assertEquals(RobotUiState.ExecutingCommand, awaitState(model, RobotUiState.ExecutingCommand))
+            assertEquals(RobotUiState.Connecting, awaitState(model, RobotUiState.Connecting))
             source.result.cancel()
             val robotUiState = awaitSettled(model)
             assertEquals(RobotUiState.Disconnected, robotUiState)
@@ -157,7 +205,7 @@ class RobotUiStateTest {
     @Test
     fun invalidCommandProducesTransientMessage() =
         runBlocking<Unit> {
-            val model = createModel()
+            val model = connectModel()
             onMain { model.setJointAngles(emptyMap()) }
             assertEquals("At least one joint angle is required", awaitMessage(model))
         }
@@ -165,10 +213,10 @@ class RobotUiStateTest {
     @Test
     fun invalidCommandNeverCallsRobot() =
         runBlocking<Unit> {
-            val model = createModel()
+            val model = connectModel()
             onMain { model.setJointAngles(emptyMap()) }
             awaitMessage(model)
-            assertEquals(emptyList<String>(), source.requests.toList())
+            assertEquals(listOf("connect"), source.requests.toList())
         }
 
     @Test
@@ -186,7 +234,7 @@ class RobotUiStateTest {
     @Test
     fun serverErrorsProduceTransientMessages() =
         runBlocking<Unit> {
-            val model = createModel()
+            val model = connectModel()
             onMain { model.setJointAngles(mapOf(JOINT_ID to 0f)) }
             source.awaitRequest()
             source.result.completeExceptionally(RobotApiException("Controller is busy"))
@@ -196,7 +244,7 @@ class RobotUiStateTest {
     @Test
     fun transportFailureProducesTransientMessage() =
         runBlocking<Unit> {
-            val model = createModel()
+            val model = connectModel()
             onMain { model.setJointAngles(mapOf(JOINT_ID to 0f)) }
             source.awaitRequest()
             source.result.completeExceptionally(IOException("offline"))
@@ -206,7 +254,7 @@ class RobotUiStateTest {
     @Test
     fun dismissingMessageConsumesIt() =
         runBlocking<Unit> {
-            val model = createModel()
+            val model = connectModel()
             onMain { model.setJointAngles(emptyMap()) }
             awaitMessage(model)
             val id = model.messages.value.first().id
@@ -217,7 +265,7 @@ class RobotUiStateTest {
     @Test
     fun repeatedErrorsHaveDifferentIds() =
         runBlocking<Unit> {
-            val model = createModel()
+            val model = connectModel()
             onMain { model.setJointAngles(emptyMap()) }
             awaitMessage(model)
             awaitSettled(model)
@@ -279,7 +327,7 @@ class RobotUiStateTest {
     @Test
     fun limitErrorProducesSnackbarMessage() =
         runBlocking<Unit> {
-            val model = createModel()
+            val model = connectModel()
             onMain { model.stepJoint(JOINT_ID, JointDirection.INCREASE) }
             source.awaitRequest()
             source.result.completeExceptionally(RobotCommandRejectedException("Joint angle limit reached"))
@@ -303,7 +351,7 @@ class RobotUiStateTest {
     @Test
     fun activeStepExcludesOtherMovements() =
         runBlocking<Unit> {
-            val model = createModel()
+            val model = connectModel()
             onMain { model.stepJoint(JOINT_ID, JointDirection.INCREASE) }
             source.awaitRequest()
             onMain {
@@ -311,7 +359,7 @@ class RobotUiStateTest {
                 model.setJointAngles(mapOf(JOINT_ID to 0f))
                 model.setEndEffectorPosition(POSITION)
             }
-            assertEquals(listOf("step"), source.requests.toList())
+            assertEquals(listOf("connect", "step"), source.requests.toList())
             source.result.complete(ROBOT_STATE)
             awaitSettled(model)
         }
@@ -338,6 +386,7 @@ class RobotUiStateTest {
         source.awaitRequest()
         source.result.complete(ROBOT_STATE)
         awaitSettled(model)
+        source.prepareNextRequest()
         return model
     }
 

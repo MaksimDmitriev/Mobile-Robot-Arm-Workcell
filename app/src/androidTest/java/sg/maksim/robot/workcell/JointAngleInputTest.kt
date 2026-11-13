@@ -96,14 +96,14 @@ class JointAngleInputTest {
     @Test
     fun busyStateDisablesEditing() {
         showControls()
-        composeRule.runOnIdle { robot.value = robot.value.copy(robotUiState = RobotUiState.ExecutingCommand) }
+        composeRule.runOnIdle { robot.value = robot.value.copy(robotUiState = RobotUiState.ExecutingManualCommand) }
         field("J6").assertIsNotEnabled()
     }
 
     @Test
     fun busyStateDisablesSendAll() {
         showControls()
-        composeRule.runOnIdle { robot.value = robot.value.copy(robotUiState = RobotUiState.ExecutingCommand) }
+        composeRule.runOnIdle { robot.value = robot.value.copy(robotUiState = RobotUiState.ExecutingManualCommand) }
         composeRule.onNodeWithTag(SEND_ALL_JOINT_ANGLES_TAG).assertIsNotEnabled()
     }
 
@@ -183,7 +183,7 @@ class JointAngleInputTest {
     @Test
     fun activeCommandDisablesStepButtons() {
         showControls()
-        composeRule.runOnIdle { robot.value = robot.value.copy(robotUiState = RobotUiState.ExecutingCommand) }
+        composeRule.runOnIdle { robot.value = robot.value.copy(robotUiState = RobotUiState.ExecutingManualCommand) }
         composeRule.onNodeWithTag(jointStepTestTag("J6", JointDirection.INCREASE)).assertIsNotEnabled()
     }
 

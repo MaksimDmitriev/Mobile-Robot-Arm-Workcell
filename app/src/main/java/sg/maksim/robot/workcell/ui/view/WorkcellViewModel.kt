@@ -36,18 +36,20 @@ class WorkcellViewModel
         }
 
         fun setEndEffectorPosition(position: EndEffectorPosition) {
-            operations.run(RobotUiState.ExecutingCommand) { robotControlRepository.setEndEffectorPosition(position) }
+            operations.run(RobotUiState.ExecutingManualCommand) {
+                robotControlRepository.setEndEffectorPosition(position)
+            }
         }
 
         fun stepJoint(
             jointId: String,
             direction: JointDirection,
         ) {
-            operations.run(RobotUiState.ExecutingCommand) { robotControlRepository.stepJoint(jointId, direction) }
+            operations.run(RobotUiState.ExecutingManualCommand) { robotControlRepository.stepJoint(jointId, direction) }
         }
 
         fun setJointAngles(angles: Map<String, Float>) {
-            operations.run(RobotUiState.ExecutingCommand) { robotControlRepository.setJointAngles(angles) }
+            operations.run(RobotUiState.ExecutingManualCommand) { robotControlRepository.setJointAngles(angles) }
         }
 
         init {
@@ -66,17 +68,14 @@ class WorkcellViewModel
                                 connectionSettings = connection,
                                 pendingCrashReportsCount = pendingCrashReports.size,
                             ),
-                        robot =
-                            RobotControlUiState(
-                                readings = robot,
-                                robotUiState = robotUiState,
-                            ),
+                        robot = RobotControlUiState(readings = robot, robotUiState = robotUiState),
                     )
                 }.collect { _ui.value = it }
             }
         }
 
         fun setMode(mode: OperationMode) {
+            if (operations.state.value == RobotUiState.ExecutingAutoCommand) return
             safeLaunch {
                 appRepository.setMode(mode)
             }

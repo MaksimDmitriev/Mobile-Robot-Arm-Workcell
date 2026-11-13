@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,6 +22,7 @@ import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.ui.view.RobotControlUiState
 import sg.maksim.robot.workcell.ui.view.RobotUiState
 import sg.maksim.robot.workcell.ui.view.WorkcellViewModel
+import sg.maksim.robot.workcell.ui.view.canExecuteCommand
 import sg.maksim.robot.workcell.ui.view.main.components.RobotStatusField
 
 private val MANUAL_CONTROL_BOTTOM_PADDING = 120.dp
@@ -40,16 +40,14 @@ fun ControlScreen(
     }
     ControlLayout(controlState.robot.robotUiState) {
         when (desiredMode) {
-            OperationMode.MANUAL -> {
-                val uiState by viewModel.ui.collectAsStateWithLifecycle()
+            OperationMode.MANUAL ->
                 ManualControlContent(
-                    robot = uiState.robot,
+                    robot = controlState.robot,
                     onSetJointAngles = viewModel::setJointAngles,
                     onStepJoint = viewModel::stepJoint,
                     onSetEndEffectorPosition = viewModel::setEndEffectorPosition,
                 )
-            }
-            OperationMode.AUTO -> AutoControlScreen()
+            OperationMode.AUTO -> AutoControlContent(controlState.robot.robotUiState)
         }
     }
 }
@@ -71,7 +69,7 @@ internal fun ControlContent(
     ControlLayout(robotControlUiState.robotUiState) {
         when (desiredMode) {
             OperationMode.MANUAL -> ManualControlContent(robotControlUiState)
-            OperationMode.AUTO -> AutoControlScreen()
+            OperationMode.AUTO -> AutoControlContent(robotControlUiState.robotUiState)
         }
     }
 }
@@ -88,14 +86,6 @@ private fun ControlLayout(
         RobotStatusField(robotUiState = robotUiState)
         Box(Modifier.weight(1f)) { content() }
     }
-}
-
-@Composable
-private fun AutoControlScreen() {
-    Text(
-        text = "auto",
-        modifier = Modifier.testTag(AUTO_CONTROL_SCREEN_TAG),
-    )
 }
 
 @Composable
@@ -117,7 +107,7 @@ internal fun ManualControlContent(
     ) {
         JointAngleControls(robot, onSetJointAngles, onStepJoint)
         EndEffectorPositionCard(
-            enabled = robot.robotUiState !is RobotUiState.Active,
+            enabled = robot.robotUiState.canExecuteCommand(),
             onSubmit = onSetEndEffectorPosition,
             reportedPosition = robot.readings.endEffectorPosition,
             readbackRevision = robot.readings.readbackRevision,

@@ -35,7 +35,8 @@ class RobotStatusFieldTest {
                 RobotControlUiState() to "Not connected",
                 RobotControlUiState(robotUiState = RobotUiState.Connecting) to "Connecting…",
                 RobotControlUiState(robotUiState = RobotUiState.Connected) to "Connected",
-                RobotControlUiState(robotUiState = RobotUiState.ExecutingCommand) to "In progress…",
+                RobotControlUiState(robotUiState = RobotUiState.ExecutingManualCommand) to "In progress…",
+                RobotControlUiState(robotUiState = RobotUiState.ExecutingAutoCommand) to "Auto is running",
                 RobotControlUiState(robotUiState = RobotUiState.Connected) to "Connected",
             )
         for ((next, title) in states) {
