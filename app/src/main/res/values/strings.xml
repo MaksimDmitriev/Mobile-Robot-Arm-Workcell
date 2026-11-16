@@ -24,9 +24,9 @@
     <string name="end_effector_send">Send position to robot</string>
     <!-- Robot status -->
     <string name="robot_status_not_connected">Not connected</string>
-    <string name="robot_status_connecting">Connecting…</string>
+    <string name="robot_status_connecting">Connecting</string>
     <string name="robot_status_connected">Connected</string>
-    <string name="robot_status_in_progress">In progress…</string>
+    <string name="robot_link_content_description">Robot link: %1$s</string>
 
     <!-- Robot errors -->
     <string name="robot_readback_failed">Command sent, but readback failed. Check robot state before retrying.</string>

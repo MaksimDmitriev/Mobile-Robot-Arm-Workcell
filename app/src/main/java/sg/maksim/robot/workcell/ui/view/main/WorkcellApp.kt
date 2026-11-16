@@ -4,10 +4,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -22,7 +26,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,6 +50,7 @@ import sg.maksim.robot.workcell.ui.base.daggerViewModel
 import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.ui.view.RobotUiState
 import sg.maksim.robot.workcell.ui.view.WorkcellViewModel
+import sg.maksim.robot.workcell.ui.view.main.components.ConsoleHeader
 import sg.maksim.robot.workcell.ui.view.main.components.EmergencyStopFab
 import sg.maksim.robot.workcell.ui.view.main.components.RobotSnackbarEffect
 import sg.maksim.robot.workcell.ui.view.main.screens.SettingsScreen
@@ -103,15 +107,7 @@ fun WorkcellScreenSingleColumn(
     robotUiState: RobotUiState = RobotUiState.Disconnected,
 ) {
     Scaffold(
-        topBar = {
-            Column {
-                @OptIn(ExperimentalMaterial3Api::class)
-                TopAppBar(
-                    title = { Text(stringResource(R.string.workcell_top_bar_title)) },
-                )
-                HorizontalDivider()
-            }
-        },
+        topBar = { WorkcellTopBar(robotUiState) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             if (robotUiState == RobotUiState.ExecutingAutoCommand) {
@@ -181,6 +177,7 @@ fun WorkcellScreenTwoColumns(
     robotUiState: RobotUiState = RobotUiState.Disconnected,
 ) {
     Scaffold(
+        topBar = { WorkcellTopBar(robotUiState) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             if (robotUiState == RobotUiState.ExecutingAutoCommand) {
@@ -190,6 +187,15 @@ fun WorkcellScreenTwoColumns(
         floatingActionButtonPosition = FabPosition.End,
     ) { inner ->
         WorkcellScreenTwoColumnsContent(inner, route, onRouteChange, robotUiState)
+    }
+}
+
+@Composable
+private fun WorkcellTopBar(robotUiState: RobotUiState) {
+    val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+    Column(Modifier.windowInsetsPadding(insets)) {
+        ConsoleHeader(robotUiState)
+        HorizontalDivider()
     }
 }
 

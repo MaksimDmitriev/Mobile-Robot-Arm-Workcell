@@ -3,6 +3,7 @@ package sg.maksim.robot.workcell
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -24,6 +25,7 @@ import sg.maksim.robot.workcell.ui.view.RobotControlUiState
 import sg.maksim.robot.workcell.ui.view.RobotUiState
 import sg.maksim.robot.workcell.ui.view.main.WorkcellScreenSingleColumn
 import sg.maksim.robot.workcell.ui.view.main.WorkcellScreenTwoColumns
+import sg.maksim.robot.workcell.ui.view.main.components.ROBOT_STATUS_FIELD_TAG
 import sg.maksim.robot.workcell.ui.view.main.screens.END_EFFECTOR_X_TAG
 import sg.maksim.robot.workcell.ui.view.main.screens.ManualControlContent
 import sg.maksim.robot.workcell.ui.view.main.screens.jointDegreesTestTag
@@ -51,6 +53,7 @@ class AutoControlTest {
             navigation("Settings").assertIsEnabled()
         }
         composeRule.runOnIdle { robotUiState.value = RobotUiState.ExecutingAutoCommand }
+        composeRule.onNodeWithTag(ROBOT_STATUS_FIELD_TAG).assertContentDescriptionEquals("Robot link: Connected")
         composeRule.onNodeWithContentDescription("Emergency stop").assertIsDisplayed()
         navigation("Manual").assertIsNotEnabled().performClick()
         navigation("Settings").assertIsNotEnabled().performClick()
@@ -73,6 +76,7 @@ class AutoControlTest {
         composeRule.onNodeWithText("Robot IP Address").assertExists()
 
         composeRule.runOnIdle { robotUiState.value = RobotUiState.ExecutingAutoCommand }
+        composeRule.onNodeWithTag(ROBOT_STATUS_FIELD_TAG).assertContentDescriptionEquals("Robot link: Connected")
         composeRule.onNodeWithContentDescription("Emergency stop").assertIsDisplayed()
         navigation("Manual").assertIsNotEnabled()
         composeRule.onNodeWithText("Robot IP Address").assertDoesNotExist()
