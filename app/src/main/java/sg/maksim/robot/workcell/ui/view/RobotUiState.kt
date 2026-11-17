@@ -14,21 +14,4 @@ sealed class RobotUiState {
     data object ExecutingAutoCommand : Active()
 }
 
-enum class LinkStatus {
-    Disconnected,
-    Connecting,
-    Connected,
-}
-
-val RobotUiState.linkStatus: LinkStatus
-    get() =
-        when (this) {
-            RobotUiState.Disconnected -> LinkStatus.Disconnected
-            RobotUiState.Connecting -> LinkStatus.Connecting
-            RobotUiState.Connected,
-            RobotUiState.ExecutingManualCommand,
-            RobotUiState.ExecutingAutoCommand,
-            -> LinkStatus.Connected
-        }
-
-fun RobotUiState.canExecuteCommand(): Boolean = linkStatus == LinkStatus.Connected && this !is RobotUiState.Active
+fun RobotUiState.canExecuteCommand(): Boolean = this == RobotUiState.Connected

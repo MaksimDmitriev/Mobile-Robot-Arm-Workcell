@@ -3,9 +3,7 @@ package sg.maksim.robot.workcell.ui.view.main.screens
 import androidx.annotation.StringRes
 import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.ui.theme.AutoTone
-import sg.maksim.robot.workcell.ui.view.LinkStatus
 import sg.maksim.robot.workcell.ui.view.RobotUiState
-import sg.maksim.robot.workcell.ui.view.linkStatus
 
 internal enum class AutoControlPhase(
     @param:StringRes val title: Int,
@@ -49,10 +47,10 @@ internal enum class AutoControlPhase(
 
     companion object {
         fun forRobotState(state: RobotUiState) =
-            when {
-                state == RobotUiState.ExecutingAutoCommand -> Running
-                state.linkStatus == LinkStatus.Connected -> Ready
-                else -> NotReady
+            when (state) {
+                RobotUiState.Disconnected, RobotUiState.Connecting -> NotReady
+                RobotUiState.Connected, RobotUiState.ExecutingManualCommand -> Ready
+                RobotUiState.ExecutingAutoCommand -> Running
             }
     }
 }

@@ -12,6 +12,7 @@ class AutoControlPhaseTest {
                 RobotUiState.Disconnected to AutoControlPhase.NotReady,
                 RobotUiState.Connecting to AutoControlPhase.NotReady,
                 RobotUiState.Connected to AutoControlPhase.Ready,
+                RobotUiState.ExecutingManualCommand to AutoControlPhase.Ready,
             )
         assertEquals(expected, expected.keys.associateWith { AutoControlPhase.forRobotState(it) })
     }

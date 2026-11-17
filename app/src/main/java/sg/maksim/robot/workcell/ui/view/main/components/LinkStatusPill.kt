@@ -39,9 +39,7 @@ import sg.maksim.robot.workcell.ui.theme.LinkConnecting
 import sg.maksim.robot.workcell.ui.theme.LinkConnectingOnLight
 import sg.maksim.robot.workcell.ui.theme.LinkDisconnected
 import sg.maksim.robot.workcell.ui.theme.LinkDisconnectedOnLight
-import sg.maksim.robot.workcell.ui.view.LinkStatus
 import sg.maksim.robot.workcell.ui.view.RobotUiState
-import sg.maksim.robot.workcell.ui.view.linkStatus
 
 // Preserve the existing status hook for UI tests and accessibility clients.
 const val ROBOT_STATUS_FIELD_TAG = "robot_status_field"
@@ -66,12 +64,13 @@ internal val LinkStatusLabelInsets = LINK_DOT_SIZE + LINK_LABEL_SPACING + LINK_H
 private const val ROBOT_LINK_LABEL = "robot link"
 
 @Composable
-internal fun linkStatusLabel(status: LinkStatus): String =
+internal fun robotStatusLabel(state: RobotUiState): String =
     stringResource(
-        when (status) {
-            LinkStatus.Disconnected -> R.string.robot_status_not_connected
-            LinkStatus.Connecting -> R.string.robot_status_connecting
-            LinkStatus.Connected -> R.string.robot_status_connected
+        when (state) {
+            RobotUiState.Disconnected -> R.string.robot_status_not_connected
+            RobotUiState.Connecting -> R.string.robot_status_connecting
+            RobotUiState.Connected -> R.string.robot_status_connected
+            RobotUiState.ExecutingManualCommand, RobotUiState.ExecutingAutoCommand -> R.string.robot_status_in_progress
         },
     )
 
@@ -80,29 +79,27 @@ internal fun LinkStatusPill(
     robotUiState: RobotUiState,
     modifier: Modifier = Modifier,
 ) {
-    val link = robotUiState.linkStatus
     val busy = robotUiState is RobotUiState.Active
-    val inProgress = busy && link == LinkStatus.Connected
-    val label = if (inProgress) stringResource(R.string.robot_status_in_progress) else linkStatusLabel(link)
+    val inProgress = busy && robotUiState != RobotUiState.Connecting
+    val label = robotStatusLabel(robotUiState)
     val description =
         stringResource(
             if (inProgress) R.string.robot_status_content_description else R.string.robot_link_content_description,
             label,
         )
-    val status = if (busy) LinkStatus.Connecting else link
     val tint =
-        when (status) {
-            LinkStatus.Disconnected -> LinkDisconnected
-            LinkStatus.Connecting -> LinkConnecting
-            LinkStatus.Connected -> LinkConnected
+        when (robotUiState) {
+            RobotUiState.Disconnected -> LinkDisconnected
+            RobotUiState.Connected -> LinkConnected
+            is RobotUiState.Active -> LinkConnecting
         }
     // As in Figma, use deeper label colors on light surfaces for legible status text.
     val labelColor =
         if (MaterialTheme.colorScheme.background.luminance() > MaterialTheme.colorScheme.onBackground.luminance()) {
-            when (status) {
-                LinkStatus.Disconnected -> LinkDisconnectedOnLight
-                LinkStatus.Connecting -> LinkConnectingOnLight
-                LinkStatus.Connected -> LinkConnectedOnLight
+            when (robotUiState) {
+                RobotUiState.Disconnected -> LinkDisconnectedOnLight
+                RobotUiState.Connected -> LinkConnectedOnLight
+                is RobotUiState.Active -> LinkConnectingOnLight
             }
         } else {
             tint
