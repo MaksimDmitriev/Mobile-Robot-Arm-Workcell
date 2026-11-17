@@ -22,13 +22,6 @@ import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.ui.view.RobotUiState
 
 private val MIN_TITLE_WIDTH = 128.dp
-private val STATUS_LABEL_STATES =
-    listOf(
-        RobotUiState.Disconnected,
-        RobotUiState.Connecting,
-        RobotUiState.Connected,
-        RobotUiState.ExecutingManualCommand,
-    )
 
 @Composable
 internal fun ConsoleHeader(
@@ -37,7 +30,7 @@ internal fun ConsoleHeader(
 ) {
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
-    val labels = STATUS_LABEL_STATES.map { robotStatusLabel(it) }
+    val labels = RobotUiState.statusLabelResources.map { stringResource(it) }
     // Reserve the widest localized label so changing state never shifts the controls below.
     val labelWidth = labels.maxOf { measurer.measure(it, LinkStatusTextStyle, softWrap = false).size.width }
     val pillWidth = with(density) { labelWidth.toDp() } + LinkStatusLabelInsets

@@ -64,24 +64,13 @@ internal val LinkStatusLabelInsets = LINK_DOT_SIZE + LINK_LABEL_SPACING + LINK_H
 private const val ROBOT_LINK_LABEL = "robot link"
 
 @Composable
-internal fun robotStatusLabel(state: RobotUiState): String =
-    stringResource(
-        when (state) {
-            RobotUiState.Disconnected -> R.string.robot_status_not_connected
-            RobotUiState.Connecting -> R.string.robot_status_connecting
-            RobotUiState.Connected -> R.string.robot_status_connected
-            RobotUiState.ExecutingManualCommand, RobotUiState.ExecutingAutoCommand -> R.string.robot_status_in_progress
-        },
-    )
-
-@Composable
 internal fun LinkStatusPill(
     robotUiState: RobotUiState,
     modifier: Modifier = Modifier,
 ) {
     val busy = robotUiState is RobotUiState.Active
     val inProgress = busy && robotUiState != RobotUiState.Connecting
-    val label = robotStatusLabel(robotUiState)
+    val label = stringResource(robotUiState.statusLabelRes)
     val description =
         stringResource(
             if (inProgress) R.string.robot_status_content_description else R.string.robot_link_content_description,
