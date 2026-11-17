@@ -71,16 +71,16 @@ class RobotStatusFieldTest {
         val jointTop = composeRule.onNodeWithTag("joint_degrees_J6").fetchSemanticsNode().boundsInRoot.top
         val states =
             listOf(
-                RobotUiState.Disconnected to "Not connected",
-                RobotUiState.Connecting to "Connecting",
-                RobotUiState.Connected to "Connected",
-                RobotUiState.ExecutingManualCommand to "Connected",
-                RobotUiState.ExecutingAutoCommand to "Connected",
-                RobotUiState.Disconnected to "Not connected",
+                RobotUiState.Disconnected to "Robot link: Not connected",
+                RobotUiState.Connecting to "Robot link: Connecting",
+                RobotUiState.Connected to "Robot link: Connected",
+                RobotUiState.ExecutingManualCommand to "Robot status: In progress",
+                RobotUiState.ExecutingAutoCommand to "Robot status: In progress",
+                RobotUiState.Disconnected to "Robot link: Not connected",
             )
-        for ((next, label) in states) {
+        for ((next, description) in states) {
             composeRule.runOnIdle { state.value = next }
-            status().assertIsDisplayed().assertContentDescriptionEquals("Robot link: $label")
+            status().assertIsDisplayed().assertContentDescriptionEquals(description)
             status().assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
             // One spoken description, with no duplicate child Text announcement.
             status().assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Text))
@@ -104,23 +104,27 @@ class RobotStatusFieldTest {
         composeRule.runOnIdle { mode.value = OperationMode.AUTO }
         composeRule.onNodeWithTag(AUTO_CONTROL_SCREEN_TAG).assertIsDisplayed()
         status().assertContentDescriptionEquals("Robot link: Connected")
+        composeRule.onNodeWithText("Start").performScrollTo()
         assertEquals(bounds, status().fetchSemanticsNode().boundsInRoot)
     }
 
     @Test
-    fun onlyConnectingAnimatesAndLeavingItStopsTheHalo() {
+    fun busyStatesAnimateAndIdleStatesAreStatic() {
         showConsole()
         status().assertIsDisplayed()
         // Compose cancels infinite animations if they start while the test clock auto-advances.
         composeRule.mainClock.autoAdvance = false
-        composeRule.runOnIdle { state.value = RobotUiState.Connecting }
-        composeRule.mainClock.advanceTimeByFrame()
-        composeRule.mainClock.advanceTimeByFrame()
-        val before = status().captureToImage().asAndroidBitmap()
-        composeRule.mainClock.advanceTimeBy(750)
-        val during = status().captureToImage().asAndroidBitmap()
-        assertFalse("Connecting halo should change the rendered pill", before.sameAs(during))
-        saveConsole("connecting-halo")
+        val busyStates = listOf(RobotUiState.Connecting, RobotUiState.ExecutingManualCommand, RobotUiState.ExecutingAutoCommand)
+        for (busy in busyStates) {
+            composeRule.runOnIdle { state.value = busy }
+            composeRule.mainClock.advanceTimeByFrame()
+            composeRule.mainClock.advanceTimeByFrame()
+            val before = status().captureToImage().asAndroidBitmap()
+            composeRule.mainClock.advanceTimeBy(750)
+            val during = status().captureToImage().asAndroidBitmap()
+            assertFalse("The halo should animate during $busy", before.sameAs(during))
+            if (busy == RobotUiState.Connecting) saveConsole("connecting-halo")
+        }
 
         for (next in listOf(RobotUiState.Connected, RobotUiState.Disconnected)) {
             composeRule.runOnIdle { state.value = next }

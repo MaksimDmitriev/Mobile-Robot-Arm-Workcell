@@ -77,50 +77,44 @@ fun WorkcellApp() {
         }
     }
 
+    val navigation = WorkcellNavigation(displayedRoute, robotUiState) { route = it }
     when (displayArea) {
         ScreenDisplayArea.SINGLE_COLUMN ->
             WorkcellScreenSingleColumn(
-                route = displayedRoute,
-                onRouteChange = { route = it },
+                navigation = navigation,
                 snackbarHostState = snackbarHostState,
                 onEmergencyStop = viewModel::emergencyStop,
-                robotUiState = robotUiState,
             )
 
         ScreenDisplayArea.TWO_COLUMNS ->
             WorkcellScreenTwoColumns(
-                route = displayedRoute,
-                onRouteChange = { route = it },
+                navigation = navigation,
                 snackbarHostState = snackbarHostState,
                 onEmergencyStop = viewModel::emergencyStop,
-                robotUiState = robotUiState,
             )
     }
 }
 
 @Composable
-fun WorkcellScreenSingleColumn(
-    route: NavRoutes,
-    onRouteChange: (NavRoutes) -> Unit,
+internal fun WorkcellScreenSingleColumn(
+    navigation: WorkcellNavigation,
     snackbarHostState: SnackbarHostState,
     onEmergencyStop: () -> Unit,
-    robotUiState: RobotUiState = RobotUiState.Disconnected,
+    content: @Composable () -> Unit = { AppNavHost(navigation.route) },
 ) {
     Scaffold(
-        topBar = { WorkcellTopBar(robotUiState) },
+        topBar = { WorkcellTopBar(navigation.robotUiState) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            if (robotUiState == RobotUiState.ExecutingAutoCommand) {
+            if (navigation.autoActive) {
                 WorkcellEmergencyStop(onEmergencyStop, snackbarHostState)
             }
         },
         floatingActionButtonPosition = FabPosition.End,
         bottomBar = {
             WorkcellScreenBottomBar(
-                route = route,
-                onRouteChange = onRouteChange,
+                navigation = navigation,
                 items = navItemsFor(ScreenDisplayArea.SINGLE_COLUMN),
-                robotUiState = robotUiState,
             )
         },
     ) { inner ->
@@ -130,25 +124,23 @@ fun WorkcellScreenSingleColumn(
                 .padding(Dimens.paddingMedium)
                 .fillMaxSize(),
         ) {
-            AppNavHost(route = route)
+            content()
         }
     }
 }
 
 @Composable
 private fun WorkcellScreenBottomBar(
-    route: NavRoutes,
-    onRouteChange: (NavRoutes) -> Unit,
+    navigation: WorkcellNavigation,
     items: List<NavItem>,
-    robotUiState: RobotUiState,
 ) {
     NavigationBar {
         items.forEach { item ->
-            val selected = route == item.route
+            val selected = navigation.route == item.route
             NavigationBarItem(
                 selected = selected,
-                enabled = robotUiState != RobotUiState.ExecutingAutoCommand || item.route == NavRoutes.AUTO_CONTROL,
-                onClick = { onRouteChange(item.route) },
+                enabled = navigation.isEnabled(item.route),
+                onClick = { navigation.onRouteChange(item.route) },
                 icon = {
                     Icon(
                         if (selected) item.selectedIcon else item.unselectedIcon,
@@ -169,24 +161,24 @@ private fun WorkcellScreenBottomBar(
 }
 
 @Composable
-fun WorkcellScreenTwoColumns(
-    route: NavRoutes,
-    onRouteChange: (NavRoutes) -> Unit,
+internal fun WorkcellScreenTwoColumns(
+    navigation: WorkcellNavigation,
     snackbarHostState: SnackbarHostState,
     onEmergencyStop: () -> Unit,
-    robotUiState: RobotUiState = RobotUiState.Disconnected,
+    settings: @Composable (Boolean) -> Unit = { SettingsScreen(enabled = it) },
+    content: @Composable () -> Unit = { AppNavHost(navigation.route) },
 ) {
     Scaffold(
-        topBar = { WorkcellTopBar(robotUiState) },
+        topBar = { WorkcellTopBar(navigation.robotUiState) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            if (robotUiState == RobotUiState.ExecutingAutoCommand) {
+            if (navigation.autoActive) {
                 WorkcellEmergencyStop(onEmergencyStop, snackbarHostState)
             }
         },
         floatingActionButtonPosition = FabPosition.End,
     ) { inner ->
-        WorkcellScreenTwoColumnsContent(inner, route, onRouteChange, robotUiState)
+        WorkcellScreenTwoColumnsContent(inner, navigation, settings, content)
     }
 }
 
@@ -202,9 +194,9 @@ private fun WorkcellTopBar(robotUiState: RobotUiState) {
 @Composable
 private fun WorkcellScreenTwoColumnsContent(
     inner: PaddingValues,
-    route: NavRoutes,
-    onRouteChange: (NavRoutes) -> Unit,
-    robotUiState: RobotUiState,
+    navigation: WorkcellNavigation,
+    settings: @Composable (Boolean) -> Unit,
+    content: @Composable () -> Unit,
 ) {
     Row(
         modifier =
@@ -230,10 +222,8 @@ private fun WorkcellScreenTwoColumnsContent(
                 },
             ) {
                 NavigationRailContent(
-                    route = route,
-                    onRouteChange = onRouteChange,
+                    navigation = navigation,
                     items = navItemsFor(ScreenDisplayArea.TWO_COLUMNS),
-                    robotUiState = robotUiState,
                 )
             }
 
@@ -245,7 +235,7 @@ private fun WorkcellScreenTwoColumnsContent(
                         .padding(Dimens.paddingMedium)
                         .fillMaxSize(),
             ) {
-                SettingsScreen(enabled = robotUiState != RobotUiState.ExecutingAutoCommand)
+                settings(!navigation.autoActive)
             }
         }
 
@@ -259,7 +249,7 @@ private fun WorkcellScreenTwoColumnsContent(
                     .fillMaxHeight()
                     .padding(Dimens.paddingMedium),
         ) {
-            AppNavHost(route = route)
+            content()
         }
     }
 }
@@ -285,17 +275,15 @@ private fun WorkcellEmergencyStop(
 
 @Composable
 private fun NavigationRailContent(
-    route: NavRoutes,
-    onRouteChange: (NavRoutes) -> Unit,
+    navigation: WorkcellNavigation,
     items: List<NavItem>,
-    robotUiState: RobotUiState,
 ) {
     items.forEach { item ->
-        val selected = route == item.route
+        val selected = navigation.route == item.route
         NavigationRailItem(
             selected = selected,
-            enabled = robotUiState != RobotUiState.ExecutingAutoCommand || item.route == NavRoutes.AUTO_CONTROL,
-            onClick = { onRouteChange(item.route) },
+            enabled = navigation.isEnabled(item.route),
+            onClick = { navigation.onRouteChange(item.route) },
             icon = {
                 Icon(
                     if (selected) item.selectedIcon else item.unselectedIcon,

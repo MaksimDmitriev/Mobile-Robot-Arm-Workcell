@@ -18,15 +18,3 @@ private fun ControlContentManualPreview() {
         )
     }
 }
-
-@Preview(name = "Control - Auto", showBackground = true, widthDp = 360, heightDp = 640)
-@Composable
-private fun ControlContentAutoPreview() {
-    WorkcellTheme {
-        ControlContent(
-            desiredMode = OperationMode.AUTO,
-            selectedMode = OperationMode.AUTO,
-            onSetMode = {},
-        )
-    }
-}

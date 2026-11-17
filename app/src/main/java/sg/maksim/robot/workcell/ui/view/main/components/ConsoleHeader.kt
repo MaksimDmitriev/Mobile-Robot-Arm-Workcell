@@ -21,7 +21,6 @@ import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.ui.view.LinkStatus
 import sg.maksim.robot.workcell.ui.view.RobotUiState
-import sg.maksim.robot.workcell.ui.view.linkStatus
 
 private val MIN_TITLE_WIDTH = 128.dp
 
@@ -32,7 +31,7 @@ internal fun ConsoleHeader(
 ) {
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
-    val labels = LinkStatus.entries.map { linkStatusLabel(it) }
+    val labels = LinkStatus.entries.map { linkStatusLabel(it) } + stringResource(R.string.robot_status_in_progress)
     // Reserve the widest localized label so changing state never shifts the controls below.
     val labelWidth = labels.maxOf { measurer.measure(it, LinkStatusTextStyle, softWrap = false).size.width }
     val pillWidth = with(density) { labelWidth.toDp() } + LinkStatusLabelInsets
@@ -41,7 +40,7 @@ internal fun ConsoleHeader(
             // Accessibility text can outgrow a narrow row. Keep both labels complete in the header.
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dimens.paddingSmall)) {
                 ConsoleTitle()
-                LinkStatusPill(robotUiState.linkStatus, Modifier.align(Alignment.End))
+                LinkStatusPill(robotUiState, Modifier.align(Alignment.End))
             }
         } else {
             Row(
@@ -50,7 +49,7 @@ internal fun ConsoleHeader(
             ) {
                 ConsoleTitle(Modifier.weight(1f))
                 Box(Modifier.width(pillWidth), contentAlignment = Alignment.CenterEnd) {
-                    LinkStatusPill(robotUiState.linkStatus)
+                    LinkStatusPill(robotUiState)
                 }
             }
         }

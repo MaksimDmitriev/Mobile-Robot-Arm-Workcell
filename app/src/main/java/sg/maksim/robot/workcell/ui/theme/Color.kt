@@ -34,6 +34,9 @@ val LinkConnected = Color(0xFF34D399)
 val LinkDisconnectedOnLight = Color(0xFF805500)
 val LinkConnectingOnLight = Color(0xFF156675)
 val LinkConnectedOnLight = Color(0xFF166534)
+val LinkConnectedOnDark = Color(0xFF86EFAC)
+val LinkConnectedSurfaceLight = Color(0xFFDCFCE7)
+val LinkConnectedSurfaceDark = Color(0xFF052E16)
 
 // Semantic
 val Red500 = Color(0xFFEF4444) // Error

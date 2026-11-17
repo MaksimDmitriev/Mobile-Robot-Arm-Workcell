@@ -13,7 +13,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-private val EMERGENCY_STOP_FAB_SIZE = 88.dp
+internal val EMERGENCY_STOP_FAB_SIZE = 88.dp
 private val EMERGENCY_STOP_FAB_ELEVATION = 10.dp
 
 @Composable

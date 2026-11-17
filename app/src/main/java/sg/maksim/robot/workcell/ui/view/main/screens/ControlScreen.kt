@@ -51,7 +51,8 @@ fun ControlScreen(
                     onStepJoint = viewModel::stepJoint,
                     onSetEndEffectorPosition = viewModel::setEndEffectorPosition,
                 )
-            OperationMode.AUTO -> AutoControlContent(controlState.robot.robotUiState)
+            OperationMode.AUTO ->
+                AutoControlContent(AutoControlPhase.forRobotState(controlState.robot.robotUiState))
         }
     }
 }
@@ -73,7 +74,8 @@ internal fun ControlContent(
     Box(Modifier.fillMaxSize()) {
         when (desiredMode) {
             OperationMode.MANUAL -> ManualControlContent(robotControlUiState)
-            OperationMode.AUTO -> AutoControlContent(robotControlUiState.robotUiState)
+            OperationMode.AUTO ->
+                AutoControlContent(AutoControlPhase.forRobotState(robotControlUiState.robotUiState))
         }
     }
 }

@@ -40,6 +40,8 @@ import sg.maksim.robot.workcell.ui.theme.LinkConnectingOnLight
 import sg.maksim.robot.workcell.ui.theme.LinkDisconnected
 import sg.maksim.robot.workcell.ui.theme.LinkDisconnectedOnLight
 import sg.maksim.robot.workcell.ui.view.LinkStatus
+import sg.maksim.robot.workcell.ui.view.RobotUiState
+import sg.maksim.robot.workcell.ui.view.linkStatus
 
 // Preserve the existing status hook for UI tests and accessibility clients.
 const val ROBOT_STATUS_FIELD_TAG = "robot_status_field"
@@ -75,11 +77,19 @@ internal fun linkStatusLabel(status: LinkStatus): String =
 
 @Composable
 internal fun LinkStatusPill(
-    status: LinkStatus,
+    robotUiState: RobotUiState,
     modifier: Modifier = Modifier,
 ) {
-    val label = linkStatusLabel(status)
-    val description = stringResource(R.string.robot_link_content_description, label)
+    val link = robotUiState.linkStatus
+    val busy = robotUiState is RobotUiState.Active
+    val inProgress = busy && link == LinkStatus.Connected
+    val label = if (inProgress) stringResource(R.string.robot_status_in_progress) else linkStatusLabel(link)
+    val description =
+        stringResource(
+            if (inProgress) R.string.robot_status_content_description else R.string.robot_link_content_description,
+            label,
+        )
+    val status = if (busy) LinkStatus.Connecting else link
     val tint =
         when (status) {
             LinkStatus.Disconnected -> LinkDisconnected
@@ -112,8 +122,8 @@ internal fun LinkStatusPill(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LINK_LABEL_SPACING),
     ) {
-        if (status == LinkStatus.Connecting) {
-            ConnectingDot(tint)
+        if (busy) {
+            AnimatedStatusDot(tint)
         } else {
             Canvas(Modifier.size(LINK_DOT_SIZE)) { drawCircle(tint) }
         }
@@ -122,8 +132,7 @@ internal fun LinkStatusPill(
 }
 
 @Composable
-private fun ConnectingDot(tint: Color) {
-    // This transition leaves composition immediately when the connection attempt ends.
+private fun AnimatedStatusDot(tint: Color) {
     val transition = rememberInfiniteTransition(label = ROBOT_LINK_LABEL)
     val scale by transition.animateFloat(
         initialValue = 1f,
