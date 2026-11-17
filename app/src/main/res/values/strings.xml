@@ -50,7 +50,6 @@
     <string name="auto_reset">Reset</string>
     <string name="auto_workcell_title">WORKCELL</string>
     <string name="auto_last_layout">Last confirmed layout</string>
-    <string name="auto_robot_arm">Robot arm</string>
     <string name="auto_station_number">%1$d</string>
     <string name="auto_station_description">Station %1$d: %2$s</string>
     <string name="auto_occupied">Occupied</string>

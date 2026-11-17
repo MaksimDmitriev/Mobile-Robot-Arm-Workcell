@@ -2,6 +2,7 @@ package sg.maksim.robot.workcell.ui.view.main.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -92,18 +93,11 @@ internal fun WorkcellMap(
                     Station(AutoTransfer.First.source, phase.firstTransfer.source, size)
                     Station(AutoTransfer.Second.source, phase.secondTransfer.source, size)
                 }
-                Column(
+                Box(
                     modifier = Modifier.weight(1f),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(Dimens.paddingTiny),
+                    contentAlignment = Alignment.Center,
                 ) {
                     size.arm.Draw(Modifier.size(size.armSize))
-                    Text(
-                        text = stringResource(R.string.auto_robot_arm),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(size.gap)) {
                     Station(AutoTransfer.First.destination, phase.firstTransfer.destination, size)
