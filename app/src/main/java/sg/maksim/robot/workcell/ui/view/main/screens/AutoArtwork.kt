@@ -19,11 +19,6 @@ internal enum class AutoArtwork(
     EmptyCube(R.drawable.auto_cube_empty, R.drawable.auto_cube_empty_dark),
     PickingCube(R.drawable.auto_cube_picking, R.drawable.auto_cube_picking_dark),
     PlacedCube(R.drawable.auto_cube_placed, R.drawable.auto_cube_placed_dark),
-    Transfer(R.drawable.auto_progress, R.drawable.auto_progress_dark),
-    PickingTransfer(R.drawable.auto_progress_picking, R.drawable.auto_progress_picking_dark),
-    PlacedTransfer(R.drawable.auto_progress_placed, R.drawable.auto_progress_placed_dark),
-    StoppingTransfer(R.drawable.auto_progress_stopping, R.drawable.auto_progress_stopping_dark),
-    InterruptedTransfer(R.drawable.auto_progress_interrupted, R.drawable.auto_progress_interrupted_dark),
     ;
 
     @Composable

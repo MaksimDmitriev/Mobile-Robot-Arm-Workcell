@@ -63,9 +63,7 @@ internal fun AutoControlContent(
             // The shared header already shows In progress while Auto is running.
             if (phase != AutoControlPhase.Running) AutoPhaseStatus(phase)
             WorkcellMap(phase, mapSize)
-            TransferProgress(phase, compact)
-            val extraGap = if (mapSize == AutoMapSize.Regular) gap else 0.dp
-            AutoActions(phase, previewActions, Modifier.padding(top = extraGap))
+            AutoActions(phase, previewActions)
         }
     }
 }
@@ -103,9 +101,8 @@ private fun autoPhaseColor(phase: AutoControlPhase) =
 private fun AutoActions(
     phase: AutoControlPhase,
     previewActions: Boolean,
-    modifier: Modifier = Modifier,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(Dimens.paddingSmall)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.paddingSmall)) {
         // Preview actions show their designed state without starting a workcell operation.
         Button(
             onClick = {},

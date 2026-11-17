@@ -69,7 +69,12 @@ internal fun WorkcellMap(
     phase: AutoControlPhase,
     size: AutoMapSize,
 ) {
-    AutoCard(Modifier.fillMaxWidth()) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(Dimens.borderThin, MaterialTheme.colorScheme.outline),
+    ) {
         val cardHeight = if (size == AutoMapSize.Regular) REGULAR_MAP_HEIGHT else 0.dp
         Column(
             Modifier.heightIn(min = cardHeight).padding(size.padding),
@@ -107,20 +112,6 @@ internal fun WorkcellMap(
             }
         }
     }
-}
-
-@Composable
-internal fun AutoCard(
-    modifier: Modifier,
-    content: @Composable () -> Unit,
-) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(Dimens.borderThin, MaterialTheme.colorScheme.outline),
-        content = content,
-    )
 }
 
 @Composable

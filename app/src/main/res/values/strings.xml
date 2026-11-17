@@ -51,16 +51,12 @@
     <string name="auto_workcell_title">WORKCELL</string>
     <string name="auto_last_layout">Last confirmed layout</string>
     <string name="auto_robot_arm">Robot arm</string>
-    <string name="auto_transfer_progress">TRANSFER PROGRESS</string>
-    <string name="auto_transfer_route">%1$d to %2$d</string>
     <string name="auto_station_number">%1$d</string>
     <string name="auto_station_description">Station %1$d: %2$s</string>
     <string name="auto_occupied">Occupied</string>
     <string name="auto_empty">Empty</string>
     <string name="auto_picking">Picking</string>
     <string name="auto_placed">Placed</string>
-    <string name="auto_stopping">Stopping</string>
-    <string name="auto_interrupted">Interrupted</string>
 
     <!-- Emergency stop -->
     <string name="emergency_stop_button_label">Stop</string>

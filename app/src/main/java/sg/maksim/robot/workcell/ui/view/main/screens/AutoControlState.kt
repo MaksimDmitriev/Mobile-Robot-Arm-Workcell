@@ -35,11 +35,10 @@ internal enum class AutoControlPhase(
     StopRequested(
         R.string.auto_stop_requested,
         R.string.auto_stop_requested_detail,
-        TransferStatus.Placed,
-        TransferStatus.Stopping,
+        firstTransfer = TransferStatus.Placed,
         isActive = true,
     ),
-    Stopped(R.string.auto_stopped, R.string.auto_stopped_detail, TransferStatus.Placed, TransferStatus.Interrupted),
+    Stopped(R.string.auto_stopped, R.string.auto_stopped_detail, firstTransfer = TransferStatus.Placed),
     ;
 
     val showsLastConfirmedLayout: Boolean
@@ -55,16 +54,10 @@ internal enum class AutoControlPhase(
     }
 }
 
-internal enum class TransferStatus(
-    val artwork: AutoArtwork,
-    val tone: AutoTone? = null,
-    @param:StringRes val label: Int? = null,
-) {
-    Pending(AutoArtwork.Transfer),
-    Picking(AutoArtwork.PickingTransfer, AutoTone.Picking),
-    Placed(AutoArtwork.PlacedTransfer, AutoTone.Success, R.string.auto_placed),
-    Stopping(AutoArtwork.StoppingTransfer, AutoTone.Warning, R.string.auto_stopping),
-    Interrupted(AutoArtwork.InterruptedTransfer, AutoTone.Error, R.string.auto_interrupted),
+internal enum class TransferStatus {
+    Pending,
+    Picking,
+    Placed,
     ;
 
     val source: StationOccupancy
