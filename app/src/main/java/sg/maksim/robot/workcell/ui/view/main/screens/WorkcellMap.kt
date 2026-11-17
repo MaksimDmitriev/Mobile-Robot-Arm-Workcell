@@ -40,8 +40,8 @@ internal enum class AutoMapSize(
 ) {
     Regular(
         AutoArtwork.Arm,
-        DpSize(148.dp, 170.dp),
-        DpSize(76.dp, 88.dp),
+        DpSize(200.dp, 229.5.dp),
+        DpSize(102.6.dp, 118.8.dp),
         20.dp,
         Dimens.paddingMedium,
         Dimens.paddingMedium,
