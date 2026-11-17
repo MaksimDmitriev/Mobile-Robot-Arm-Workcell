@@ -93,7 +93,7 @@ private fun autoPhaseColor(phase: AutoControlPhase) =
         AutoControlPhase.ReturningHome -> autoAccentColor()
         AutoControlPhase.JobComplete -> AutoTone.Success.contentColor()
         AutoControlPhase.StopRequested -> AutoTone.Warning.contentColor()
-        AutoControlPhase.Stopped -> AutoTone.Error.contentColor()
+        AutoControlPhase.NotReady, AutoControlPhase.Stopped -> AutoTone.Error.contentColor()
         else -> MaterialTheme.colorScheme.onBackground
     }
 
