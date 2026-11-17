@@ -38,14 +38,10 @@
     <string name="operation_mode_auto_label">Auto</string>
     <string name="auto_not_ready">Not ready to start</string>
     <string name="auto_ready">Ready to start</string>
-    <string name="auto_ready_detail">Two transfers, followed by a return home.</string>
     <string name="auto_returning_home">Returning home</string>
     <string name="auto_job_complete">Job complete</string>
-    <string name="auto_job_complete_detail">2 of 2 cubes placed · arm at home</string>
     <string name="auto_stop_requested">Stop requested</string>
-    <string name="auto_stop_requested_detail">1 of 2 cubes placed · stop not confirmed</string>
     <string name="auto_stopped">Stopped</string>
-    <string name="auto_stopped_detail">Reset the workcell. The next run starts at 1 → 3.</string>
     <string name="auto_start">Start</string>
     <string name="auto_reset">Reset</string>
     <string name="auto_workcell_title">WORKCELL</string>

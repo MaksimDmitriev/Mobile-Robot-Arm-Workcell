@@ -70,21 +70,11 @@ internal fun AutoControlContent(
 
 @Composable
 private fun AutoPhaseStatus(phase: AutoControlPhase) {
-    Column(verticalArrangement = Arrangement.spacedBy(Dimens.paddingTiny)) {
-        Text(
-            text = stringResource(phase.title),
-            style = MaterialTheme.typography.titleLarge,
-            color = autoPhaseColor(phase),
-        )
-        val detail = phase.detail
-        if (detail != null) {
-            Text(
-                stringResource(detail),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
+    Text(
+        text = stringResource(phase.title),
+        style = MaterialTheme.typography.titleLarge,
+        color = autoPhaseColor(phase),
+    )
 }
 
 @Composable

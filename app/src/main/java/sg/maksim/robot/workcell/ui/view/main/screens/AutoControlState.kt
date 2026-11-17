@@ -7,13 +7,12 @@ import sg.maksim.robot.workcell.ui.view.RobotUiState
 
 internal enum class AutoControlPhase(
     @param:StringRes val title: Int,
-    @param:StringRes val detail: Int? = null,
     val firstTransfer: TransferStatus = TransferStatus.Pending,
     val secondTransfer: TransferStatus = TransferStatus.Pending,
     val isActive: Boolean = false,
 ) {
     NotReady(R.string.auto_not_ready),
-    Ready(R.string.auto_ready, R.string.auto_ready_detail),
+    Ready(R.string.auto_ready),
     Running(
         R.string.robot_status_in_progress,
         firstTransfer = TransferStatus.Placed,
@@ -28,17 +27,15 @@ internal enum class AutoControlPhase(
     ),
     JobComplete(
         R.string.auto_job_complete,
-        R.string.auto_job_complete_detail,
-        TransferStatus.Placed,
-        TransferStatus.Placed,
+        firstTransfer = TransferStatus.Placed,
+        secondTransfer = TransferStatus.Placed,
     ),
     StopRequested(
         R.string.auto_stop_requested,
-        R.string.auto_stop_requested_detail,
         firstTransfer = TransferStatus.Placed,
         isActive = true,
     ),
-    Stopped(R.string.auto_stopped, R.string.auto_stopped_detail, firstTransfer = TransferStatus.Placed),
+    Stopped(R.string.auto_stopped, firstTransfer = TransferStatus.Placed),
     ;
 
     val showsLastConfirmedLayout: Boolean
