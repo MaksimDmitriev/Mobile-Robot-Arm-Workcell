@@ -32,7 +32,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -40,8 +39,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.launch
 import sg.maksim.robot.workcell.R
+import sg.maksim.robot.workcell.domain.model.AutoRunStatus
 import sg.maksim.robot.workcell.nav.AppNavHost
 import sg.maksim.robot.workcell.nav.NavRoutes
 import sg.maksim.robot.workcell.nav.ScreenDisplayArea
@@ -63,6 +62,7 @@ private const val TWO_COLUMNS_SETTINGS_WEIGHT = 0.46f
 fun WorkcellApp() {
     val viewModel: WorkcellViewModel = daggerViewModel()
     val uiState by viewModel.ui.collectAsStateWithLifecycle()
+    val autoRun by viewModel.autoRun.collectAsStateWithLifecycle()
     val robotUiState = uiState.robot.robotUiState
     val snackbarHostState = remember { SnackbarHostState() }
     RobotSnackbarEffect(viewModel.messages, snackbarHostState, viewModel::dismissMessage)
@@ -77,20 +77,21 @@ fun WorkcellApp() {
         }
     }
 
-    val navigation = WorkcellNavigation(displayedRoute, robotUiState) { route = it }
+    val canStopAuto = autoRun?.status == AutoRunStatus.Running
+    val navigation = WorkcellNavigation(displayedRoute, robotUiState, canStopAuto) { route = it }
     when (displayArea) {
         ScreenDisplayArea.SINGLE_COLUMN ->
             WorkcellScreenSingleColumn(
                 navigation = navigation,
                 snackbarHostState = snackbarHostState,
-                onEmergencyStop = viewModel::emergencyStop,
+                onStopAuto = viewModel::stopAuto,
             )
 
         ScreenDisplayArea.TWO_COLUMNS ->
             WorkcellScreenTwoColumns(
                 navigation = navigation,
                 snackbarHostState = snackbarHostState,
-                onEmergencyStop = viewModel::emergencyStop,
+                onStopAuto = viewModel::stopAuto,
             )
     }
 }
@@ -99,15 +100,15 @@ fun WorkcellApp() {
 internal fun WorkcellScreenSingleColumn(
     navigation: WorkcellNavigation,
     snackbarHostState: SnackbarHostState,
-    onEmergencyStop: () -> Unit,
+    onStopAuto: () -> Unit,
     content: @Composable () -> Unit = { AppNavHost(navigation.route) },
 ) {
     Scaffold(
         topBar = { WorkcellTopBar(navigation.robotUiState) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            if (navigation.autoActive) {
-                WorkcellEmergencyStop(onEmergencyStop, snackbarHostState)
+            if (navigation.showAutoStop) {
+                WorkcellStopAuto(onStopAuto)
             }
         },
         floatingActionButtonPosition = FabPosition.End,
@@ -164,7 +165,7 @@ private fun WorkcellScreenBottomBar(
 internal fun WorkcellScreenTwoColumns(
     navigation: WorkcellNavigation,
     snackbarHostState: SnackbarHostState,
-    onEmergencyStop: () -> Unit,
+    onStopAuto: () -> Unit,
     settings: @Composable (Boolean) -> Unit = { SettingsScreen(enabled = it) },
     content: @Composable () -> Unit = { AppNavHost(navigation.route) },
 ) {
@@ -172,8 +173,8 @@ internal fun WorkcellScreenTwoColumns(
         topBar = { WorkcellTopBar(navigation.robotUiState) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            if (navigation.autoActive) {
-                WorkcellEmergencyStop(onEmergencyStop, snackbarHostState)
+            if (navigation.showAutoStop) {
+                WorkcellStopAuto(onStopAuto)
             }
         },
         floatingActionButtonPosition = FabPosition.End,
@@ -255,20 +256,14 @@ private fun WorkcellScreenTwoColumnsContent(
 }
 
 @Composable
-private fun WorkcellEmergencyStop(
-    onEmergencyStop: () -> Unit,
-    snackbarHostState: SnackbarHostState,
-) {
-    val scope = rememberCoroutineScope()
+private fun WorkcellStopAuto(onStopAuto: () -> Unit) {
     val haptics = LocalHapticFeedback.current
-    val snackbarMessage = stringResource(R.string.emergency_stop_unavailable_snackbar)
     EmergencyStopFab(
         label = stringResource(R.string.emergency_stop_button_label).uppercase(Locale.getDefault()),
         contentDescription = stringResource(R.string.emergency_stop_button_content_description),
         onClick = {
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-            onEmergencyStop()
-            scope.launch { snackbarHostState.showSnackbar(snackbarMessage) }
+            onStopAuto()
         },
     )
 }

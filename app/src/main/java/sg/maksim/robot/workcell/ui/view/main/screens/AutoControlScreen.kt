@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import sg.maksim.robot.workcell.R
+import sg.maksim.robot.workcell.domain.model.AutoMilestone
 import sg.maksim.robot.workcell.ui.theme.AutoTone
 import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.ui.theme.autoAccentColor
@@ -32,7 +33,10 @@ private val COMPACT_ACTIVE_PANE_HEIGHT = 720.dp
 @Composable
 internal fun AutoControlContent(
     phase: AutoControlPhase,
-    previewActions: Boolean = false,
+    milestone: AutoMilestone? = null,
+    canStart: Boolean = false,
+    onStart: () -> Unit = {},
+    onReset: () -> Unit = {},
 ) {
     BoxWithConstraints(Modifier.fillMaxSize().testTag(AUTO_CONTROL_SCREEN_TAG)) {
         val short = maxHeight < SHORT_PANE_HEIGHT
@@ -60,10 +64,9 @@ internal fun AutoControlContent(
                     .padding(bottom = Dimens.paddingSmall),
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
-            // The shared header already shows In progress while Auto is running.
-            if (phase != AutoControlPhase.Running) AutoPhaseStatus(phase)
-            WorkcellMap(phase, mapSize)
-            AutoActions(phase, previewActions)
+            AutoPhaseStatus(phase)
+            WorkcellMap(phase, mapSize, milestone)
+            AutoActions(phase, canStart, onStart, onReset)
         }
     }
 }
@@ -83,27 +86,28 @@ private fun autoPhaseColor(phase: AutoControlPhase) =
         AutoControlPhase.ReturningHome -> autoAccentColor()
         AutoControlPhase.JobComplete -> AutoTone.Success.contentColor()
         AutoControlPhase.StopRequested -> AutoTone.Warning.contentColor()
-        AutoControlPhase.NotReady, AutoControlPhase.Stopped -> AutoTone.Error.contentColor()
+        AutoControlPhase.NotReady, AutoControlPhase.Stopped, AutoControlPhase.Failed -> AutoTone.Error.contentColor()
         else -> MaterialTheme.colorScheme.onBackground
     }
 
 @Composable
 private fun AutoActions(
-    phase: AutoControlPhase,
-    previewActions: Boolean,
+    autoControlPhase: AutoControlPhase,
+    canStart: Boolean,
+    onStart: () -> Unit,
+    onReset: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.paddingSmall)) {
-        // Preview actions show their designed state without starting a workcell operation.
         Button(
-            onClick = {},
-            enabled = previewActions && (phase == AutoControlPhase.Ready || phase == AutoControlPhase.JobComplete),
+            onClick = onStart,
+            enabled = canStart && autoControlPhase.allowsStart,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(stringResource(R.string.auto_start))
         }
-        if (phase == AutoControlPhase.Stopped) {
+        if (autoControlPhase == AutoControlPhase.Stopped) {
             OutlinedButton(
-                onClick = {},
+                onClick = onReset,
                 modifier = Modifier.fillMaxWidth(),
                 border = BorderStroke(Dimens.borderThin, autoAccentColor()),
             ) {

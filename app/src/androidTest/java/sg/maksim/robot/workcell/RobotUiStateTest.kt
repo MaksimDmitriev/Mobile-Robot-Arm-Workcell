@@ -20,6 +20,7 @@ import sg.maksim.robot.workcell.data.RobotCommandRejectedException
 import sg.maksim.robot.workcell.data.RobotControlRepositoryImpl
 import sg.maksim.robot.workcell.data.RobotJointDataSource
 import sg.maksim.robot.workcell.data.RobotModeDataSourceImpl
+import sg.maksim.robot.workcell.domain.model.AutoRun
 import sg.maksim.robot.workcell.domain.model.CrashReport
 import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.JointDirection
@@ -414,7 +415,7 @@ class RobotUiStateTest {
             model =
                 WorkcellViewModel(
                     AppRepositoryImpl(modeDataSource, preferences),
-                    RobotControlRepositoryImpl(modeDataSource, preferences, source),
+                    RobotControlRepositoryImpl(preferences, source),
                     crashes,
                     DefaultConnectionSettingsValidator(),
                 )
@@ -445,6 +446,15 @@ class RobotUiStateTest {
         val connectionSettings = CopyOnWriteArrayList<RobotConnectionSettings>()
         var result = CompletableDeferred<RobotState>()
         private var started = CompletableDeferred<Unit>()
+
+        override suspend fun startAuto(settings: RobotConnectionSettings): AutoRun = error("Unexpected Auto start")
+
+        override suspend fun readAuto(settings: RobotConnectionSettings): AutoRun = error("Unexpected Auto status request")
+
+        override suspend fun stopAuto(
+            settings: RobotConnectionSettings,
+            runId: String,
+        ) = error("Unexpected Auto stop")
 
         override suspend fun readRobotState(settings: RobotConnectionSettings): RobotState {
             connectionSettings += settings

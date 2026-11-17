@@ -53,42 +53,42 @@ class AutoControlTest {
             RobotUiState.ExecutingManualCommand,
         )) {
             composeRule.runOnIdle { robotUiState.value = state }
-            composeRule.onNodeWithContentDescription("Emergency stop").assertDoesNotExist()
+            composeRule.onNodeWithContentDescription("Stop Auto").assertDoesNotExist()
             navigation("Manual").assertIsEnabled()
             navigation("Settings").assertIsEnabled()
         }
         composeRule.runOnIdle { robotUiState.value = RobotUiState.ExecutingAutoCommand }
         composeRule.onNodeWithTag(ROBOT_STATUS_FIELD_TAG).assertContentDescriptionEquals("Robot status: In progress")
-        composeRule.onNodeWithContentDescription("Emergency stop").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Stop Auto").assertIsDisplayed()
         navigation("Manual").assertIsNotEnabled().performClick()
         navigation("Settings").assertIsNotEnabled().performClick()
         composeRule.runOnIdle { assertEquals(NavRoutes.AUTO_CONTROL, route.value) }
-        composeRule.onNodeWithContentDescription("Emergency stop").performClick()
+        composeRule.onNodeWithContentDescription("Stop Auto").performClick()
         composeRule.runOnIdle { assertEquals(1, stopRequests) }
-        composeRule.onNodeWithContentDescription("Emergency stop").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Stop Auto").assertIsDisplayed()
 
         composeRule.runOnIdle { robotUiState.value = RobotUiState.Connected }
-        composeRule.onNodeWithContentDescription("Emergency stop").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Stop Auto").assertDoesNotExist()
         navigation("Manual").assertIsEnabled().performClick()
         navigation("Settings").assertIsEnabled()
-        composeRule.onNodeWithContentDescription("Emergency stop").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Stop Auto").assertDoesNotExist()
     }
 
     @Test
     fun twoColumnsKeepSettingsUnavailableUntilExecutionFinishes() {
         showLayout(twoColumns = true)
-        composeRule.onNodeWithContentDescription("Emergency stop").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Stop Auto").assertDoesNotExist()
         composeRule.onNodeWithText("Robot IP Address").assertExists()
 
         composeRule.runOnIdle { robotUiState.value = RobotUiState.ExecutingAutoCommand }
         composeRule.onNodeWithTag(ROBOT_STATUS_FIELD_TAG).assertContentDescriptionEquals("Robot status: In progress")
-        composeRule.onNodeWithContentDescription("Emergency stop").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Stop Auto").assertIsDisplayed()
         navigation("Manual").assertIsNotEnabled()
         composeRule.onNodeWithText("Robot IP Address").assertDoesNotExist()
         composeRule.onNodeWithText("Settings are unavailable while Auto is active.").assertIsDisplayed()
 
         composeRule.runOnIdle { robotUiState.value = RobotUiState.Connected }
-        composeRule.onNodeWithContentDescription("Emergency stop").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Stop Auto").assertDoesNotExist()
         navigation("Manual").assertIsEnabled()
         composeRule.onNodeWithText("Robot IP Address").assertExists()
     }
@@ -128,7 +128,7 @@ class AutoControlTest {
         showPhasePreviews()
         for (phase in AutoControlPhase.entries) {
             composeRule.runOnIdle { previewPhase.value = phase }
-            val stop = composeRule.onNodeWithContentDescription("Emergency stop")
+            val stop = composeRule.onNodeWithContentDescription("Stop Auto")
             when (phase) {
                 AutoControlPhase.Running, AutoControlPhase.ReturningHome, AutoControlPhase.StopRequested -> stop.assertIsDisplayed()
                 else -> stop.assertDoesNotExist()

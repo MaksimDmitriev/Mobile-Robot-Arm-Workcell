@@ -21,6 +21,10 @@ internal class RobotOperations(private val scope: CoroutineScope) {
         errorMessages.dismiss(id)
     }
 
+    fun reportError(exception: IOException) {
+        errorMessages.add(exception)
+    }
+
     fun run(
         newState: RobotUiState.Active,
         operation: suspend () -> Unit,

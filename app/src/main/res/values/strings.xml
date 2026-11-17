@@ -27,6 +27,7 @@
     <string name="robot_status_connecting">Connecting</string>
     <string name="robot_status_connected">Connected</string>
     <string name="robot_status_in_progress">In progress</string>
+    <string name="robot_status_pick_and_place_in_progress">Pick and place in progress</string>
     <string name="robot_link_content_description">Robot link: %1$s</string>
     <string name="robot_status_content_description">Robot status: %1$s</string>
 
@@ -42,6 +43,7 @@
     <string name="auto_job_complete">Job complete</string>
     <string name="auto_stop_requested">Stop requested</string>
     <string name="auto_stopped">Stopped</string>
+    <string name="auto_failed">Auto cycle failed</string>
     <string name="auto_start">Start</string>
     <string name="auto_reset">Reset</string>
     <string name="auto_workcell_title">WORKCELL</string>
@@ -53,10 +55,9 @@
     <string name="auto_picking">Picking</string>
     <string name="auto_placed">Placed</string>
 
-    <!-- Emergency stop -->
+    <!-- Auto stop -->
     <string name="emergency_stop_button_label">Stop</string>
-    <string name="emergency_stop_button_content_description">Emergency stop</string>
-    <string name="emergency_stop_unavailable_snackbar">Emergency stop is not available yet.</string>
+    <string name="emergency_stop_button_content_description">Stop Auto</string>
 
     <!-- Settings -->
     <string name="settings_auto_active">Settings are unavailable while Auto is active.</string>

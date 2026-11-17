@@ -39,6 +39,7 @@ fun ControlScreen(
     viewModel: WorkcellViewModel = daggerViewModel(),
 ) {
     val controlState by viewModel.ui.collectAsStateWithLifecycle()
+    val autoRun by viewModel.autoRun.collectAsStateWithLifecycle()
     LaunchedEffect(desiredMode, controlState.app.selectedMode) {
         if (controlState.app.selectedMode != desiredMode) viewModel.setMode(desiredMode)
     }
@@ -51,8 +52,16 @@ fun ControlScreen(
                     onStepJoint = viewModel::stepJoint,
                     onSetEndEffectorPosition = viewModel::setEndEffectorPosition,
                 )
-            OperationMode.AUTO ->
-                AutoControlContent(AutoControlPhase.forRobotState(controlState.robot.robotUiState))
+            OperationMode.AUTO -> {
+                val robotState = controlState.robot.robotUiState
+                AutoControlContent(
+                    phase = AutoControlPhase.forRun(robotState, autoRun),
+                    milestone = autoRun?.milestone,
+                    canStart = robotState.canExecuteCommand(),
+                    onStart = viewModel::startAuto,
+                    onReset = viewModel::resetAuto,
+                )
+            }
         }
     }
 }
@@ -109,9 +118,12 @@ internal fun ManualControlContent(
         }
         // Fade only once content scrolls under the top edge; at rest it would wash out the first card.
         if (scrollState.canScrollBackward) {
+            val fade = Brush.verticalGradient(listOf(MaterialTheme.colorScheme.background, Color.Transparent))
             Box(
-                Modifier.fillMaxWidth().height(Dimens.paddingLarge)
-                    .background(Brush.verticalGradient(listOf(MaterialTheme.colorScheme.background, Color.Transparent))),
+                Modifier
+                    .fillMaxWidth()
+                    .height(Dimens.paddingLarge)
+                    .background(fade),
             )
         }
     }

@@ -13,6 +13,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import sg.maksim.robot.workcell.R
+import sg.maksim.robot.workcell.domain.model.AutoMilestone
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.nav.NavRoutes
 import sg.maksim.robot.workcell.ui.theme.WorkcellTheme
@@ -49,13 +50,20 @@ internal fun AutoControlPreview(
         }
     val navigation = WorkcellNavigation(NavRoutes.AUTO_CONTROL, robotUiState) {}
     val snackbarHost = remember { SnackbarHostState() }
-    val content: @Composable () -> Unit = { AutoControlContent(phase, previewActions = true) }
+    val milestone =
+        when (phase) {
+            AutoControlPhase.Running -> AutoMilestone.PickedFrom2
+            AutoControlPhase.ReturningHome, AutoControlPhase.JobComplete -> AutoMilestone.PlacedAt4
+            AutoControlPhase.StopRequested, AutoControlPhase.Stopped -> AutoMilestone.PlacedAt3
+            else -> null
+        }
+    val content: @Composable () -> Unit = { AutoControlContent(phase, milestone, canStart = true) }
     WorkcellTheme(darkTheme = darkTheme) {
         if (twoColumns) {
             WorkcellScreenTwoColumns(
                 navigation = navigation,
                 snackbarHostState = snackbarHost,
-                onEmergencyStop = {},
+                onStopAuto = {},
                 settings = { enabled -> PreviewSettings(enabled) },
                 content = content,
             )
@@ -63,7 +71,7 @@ internal fun AutoControlPreview(
             WorkcellScreenSingleColumn(
                 navigation = navigation,
                 snackbarHostState = snackbarHost,
-                onEmergencyStop = {},
+                onStopAuto = {},
                 content = content,
             )
         }

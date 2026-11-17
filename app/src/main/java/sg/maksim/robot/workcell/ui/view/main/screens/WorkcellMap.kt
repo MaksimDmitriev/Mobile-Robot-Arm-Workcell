@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import sg.maksim.robot.workcell.R
+import sg.maksim.robot.workcell.domain.model.AutoMilestone
 import sg.maksim.robot.workcell.ui.theme.Dimens
 
 private val REGULAR_MAP_HEIGHT = 264.dp
@@ -69,7 +70,10 @@ internal enum class AutoMapSize(
 internal fun WorkcellMap(
     phase: AutoControlPhase,
     size: AutoMapSize,
+    milestone: AutoMilestone?,
 ) {
+    val firstTransfer = AutoTransfer.First.after(milestone)
+    val secondTransfer = AutoTransfer.Second.after(milestone)
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
@@ -90,8 +94,8 @@ internal fun WorkcellMap(
             )
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(verticalArrangement = Arrangement.spacedBy(size.gap)) {
-                    Station(AutoTransfer.First.source, phase.firstTransfer.source, size)
-                    Station(AutoTransfer.Second.source, phase.secondTransfer.source, size)
+                    Station(AutoTransfer.First.source, firstTransfer.source, size)
+                    Station(AutoTransfer.Second.source, secondTransfer.source, size)
                 }
                 Box(
                     modifier = Modifier.weight(1f),
@@ -100,8 +104,8 @@ internal fun WorkcellMap(
                     size.arm.Draw(Modifier.size(size.armSize))
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(size.gap)) {
-                    Station(AutoTransfer.First.destination, phase.firstTransfer.destination, size)
-                    Station(AutoTransfer.Second.destination, phase.secondTransfer.destination, size)
+                    Station(AutoTransfer.First.destination, firstTransfer.destination, size)
+                    Station(AutoTransfer.Second.destination, secondTransfer.destination, size)
                 }
             }
         }
