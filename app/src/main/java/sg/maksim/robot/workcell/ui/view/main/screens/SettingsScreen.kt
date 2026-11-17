@@ -75,6 +75,7 @@ fun SettingsScreen(
     }
     SettingsContent(
         uiState = uiState.app,
+        connectionBusy = uiState.robot.robotUiState is RobotUiState.Active,
         onConnect = viewModel::setConnectionSettings,
         onReportClick = viewModel::reportPendingCrashReports,
         connectionValidation =
@@ -97,6 +98,7 @@ fun SettingsContent(
     onReportClick: () -> Unit,
     connectionValidation: ConnectionValidation,
     modifier: Modifier = Modifier,
+    connectionBusy: Boolean = false,
 ) {
     val scrollState = rememberScrollState()
 
@@ -110,6 +112,7 @@ fun SettingsContent(
     ) {
         ConnectionCard(
             initialSettings = uiState.connectionSettings,
+            busy = connectionBusy,
             onConnect = onConnect,
             isValidIpAddress = connectionValidation.isValidIpAddress,
             parsePort = connectionValidation.parsePort,
@@ -126,6 +129,7 @@ fun SettingsContent(
 @Composable
 private fun ConnectionCard(
     initialSettings: RobotConnectionSettings,
+    busy: Boolean,
     onConnect: (RobotConnectionSettings) -> Unit,
     isValidIpAddress: (String) -> Boolean,
     parsePort: (String) -> Int?,
@@ -148,10 +152,11 @@ private fun ConnectionCard(
     val parsedPort = parsePort(trimmedPort)
     val isPortValid = parsedPort != null
 
-    val canConnect = isIpValid && isPortValid
+    // Connect is unavailable while the robot is connecting or running a command.
+    val canConnect = isIpValid && isPortValid && !busy
     val onConnectClick = onConnectClick@{
+        if (!canConnect) return@onConnectClick
         val port = parsedPort ?: return@onConnectClick
-        if (!isIpValid) return@onConnectClick
         // In hardware keyboard mode, clearing focus refocuses the first field and reopens the IME.
         if (inputModeManager.inputMode == InputMode.Touch) focusManager.clearFocus()
         keyboardController?.hide()
