@@ -164,6 +164,7 @@ private fun StationLabel(
     label: String,
     color: Color,
 ) {
-    if (occupancy == StationOccupancy.Occupied) return
-    Text(label, style = MaterialTheme.typography.bodySmall, color = color, textAlign = TextAlign.Center)
+    if (occupancy == StationOccupancy.Picking || occupancy == StationOccupancy.Placed) {
+        Text(label, style = MaterialTheme.typography.bodySmall, color = color, textAlign = TextAlign.Center)
+    }
 }
