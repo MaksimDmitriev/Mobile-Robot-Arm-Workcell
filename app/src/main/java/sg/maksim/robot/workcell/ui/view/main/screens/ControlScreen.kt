@@ -95,7 +95,8 @@ internal fun ManualControlContent(
                     .testTag(MANUAL_CONTROL_SCREEN_TAG)
                     .fillMaxSize()
                     .verticalScroll(scrollState)
-                    .padding(top = Dimens.paddingLarge, bottom = MANUAL_CONTROL_BOTTOM_PADDING),
+                    // No top padding, so the first joint card lines up with the Settings panel.
+                    .padding(bottom = MANUAL_CONTROL_BOTTOM_PADDING),
             verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium),
         ) {
             JointAngleControls(robot, onSetJointAngles, onStepJoint)
@@ -106,9 +107,12 @@ internal fun ManualControlContent(
                 readbackRevision = robot.readings.readbackRevision,
             )
         }
-        Box(
-            Modifier.fillMaxWidth().height(Dimens.paddingLarge)
-                .background(Brush.verticalGradient(listOf(MaterialTheme.colorScheme.background, Color.Transparent))),
-        )
+        // Fade only once content scrolls under the top edge; at rest it would wash out the first card.
+        if (scrollState.canScrollBackward) {
+            Box(
+                Modifier.fillMaxWidth().height(Dimens.paddingLarge)
+                    .background(Brush.verticalGradient(listOf(MaterialTheme.colorScheme.background, Color.Transparent))),
+            )
+        }
     }
 }
