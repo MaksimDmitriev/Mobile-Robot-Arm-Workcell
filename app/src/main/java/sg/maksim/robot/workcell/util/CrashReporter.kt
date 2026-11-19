@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.os.Process
 import kotlinx.coroutines.CoroutineExceptionHandler
+import sg.maksim.robot.workcell.BuildConfig
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -59,7 +60,10 @@ object CrashReporter {
                 appendLine("=== Crash Report ===")
                 appendLine("Time: $ts")
                 appendLine("Thread: ${thread.name} (state=${thread.state}, daemon=${thread.isDaemon})")
+                appendLine("Platform: Android")
                 appendLine("App: ${context.packageName}")
+                appendLine("App version: ${BuildConfig.VERSION_NAME}")
+                appendLine("Build type: ${BuildConfig.BUILD_TYPE}")
                 appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}")
                 appendLine("SDK: ${Build.VERSION.SDK_INT} (${Build.VERSION.RELEASE})")
                 appendLine()
