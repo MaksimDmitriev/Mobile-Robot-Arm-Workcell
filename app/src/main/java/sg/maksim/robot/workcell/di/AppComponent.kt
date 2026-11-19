@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModelProvider
 import dagger.BindsInstance
 import dagger.Component
+import sg.maksim.robot.workcell.data.CrashReportStore
 import javax.inject.Singleton
 
 @Singleton
@@ -23,6 +24,7 @@ interface AppComponent {
     interface Factory {
         fun create(
             @BindsInstance context: Context,
+            @BindsInstance crashReportStore: CrashReportStore,
         ): AppComponent
     }
 }

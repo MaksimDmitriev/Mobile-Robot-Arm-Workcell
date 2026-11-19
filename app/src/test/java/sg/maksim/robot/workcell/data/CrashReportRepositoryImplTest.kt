@@ -7,13 +7,14 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import sg.maksim.robot.workcell.domain.model.CrashPlatform
 import sg.maksim.robot.workcell.domain.model.CrashReport
 
 class CrashReportRepositoryImplTest {
     @Test
     fun `observePendingCrashReports delegates to data source`() =
         runBlocking {
-            val expectedReports = listOf(CrashReport(id = "crash_1.txt", content = "stacktrace"))
+            val expectedReports = listOf(sampleReport())
             val dataSource = FakeCrashReportDataSource(initial = expectedReports)
             val repository = CrashReportRepositoryImpl(crashReportDataSource = dataSource)
 
@@ -27,7 +28,7 @@ class CrashReportRepositoryImplTest {
         runBlocking {
             val dataSource =
                 FakeCrashReportDataSource(
-                    initial = listOf(CrashReport(id = "crash_1.txt", content = "stacktrace")),
+                    initial = listOf(sampleReport()),
                 )
             val repository = CrashReportRepositoryImpl(crashReportDataSource = dataSource)
 
@@ -35,6 +36,20 @@ class CrashReportRepositoryImplTest {
 
             assertTrue(dataSource.wasReportCalled)
         }
+
+    private fun sampleReport() =
+        CrashReport(
+            clientReportId = "3f6c0d2e-8b1a-4c5d-9e7f-0a1b2c3d4e5f",
+            platform = CrashPlatform.ANDROID,
+            appId = "sg.maksim.robot.workcell",
+            appVersion = "1.0",
+            buildType = "debug",
+            deviceModel = "Google Pixel 8",
+            osVersion = "Android 16 (SDK 36)",
+            thread = "main (state=RUNNABLE, daemon=false)",
+            stackTrace = "stacktrace",
+            occurredAt = "2026-11-19T01:10:14.123Z",
+        )
 
     private class FakeCrashReportDataSource(
         initial: List<CrashReport>,
