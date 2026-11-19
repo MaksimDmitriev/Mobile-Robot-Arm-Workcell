@@ -1,6 +1,5 @@
 package sg.maksim.robot.workcell.data
 
-import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -8,8 +7,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import sg.maksim.robot.workcell.domain.model.CrashReport
 import sg.maksim.robot.workcell.util.AppLog
-import sg.maksim.robot.workcell.util.CRASH_REPORTS_DIR_NAME
-import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -19,12 +16,12 @@ private const val TAG = "CrashReportDataSource"
 class CrashReportDataSourceImpl
     @Inject
     constructor(
-        private val context: Context,
+        private val store: CrashReportStore,
     ) : CrashReportDataSource {
         private val pendingCrashReports = MutableStateFlow<List<CrashReport>>(emptyList())
 
         init {
-            pendingCrashReports.value = loadCrashReports()
+            pendingCrashReports.value = store.loadAll()
         }
 
         override fun observePendingCrashReports(): Flow<List<CrashReport>> = pendingCrashReports.asStateFlow()
@@ -38,35 +35,10 @@ class CrashReportDataSourceImpl
 
                 reports.forEach { report ->
                     // Placeholder for real backend submission.
-                    AppLog.i(TAG, "Reporting crash report: ${report.id}")
+                    AppLog.i(TAG, "Reporting crash report: ${report.clientReportId}")
                 }
-                deleteReportedFiles(reports)
-                pendingCrashReports.value = loadCrashReports()
+                store.delete(reports)
+                pendingCrashReports.value = store.loadAll()
             }
-        }
-
-        private fun crashReportsDir(): File = File(context.filesDir, CRASH_REPORTS_DIR_NAME)
-
-        private fun loadCrashReports(): List<CrashReport> {
-            val files = crashReportsDir().listFiles()?.filter { it.isFile } ?: return emptyList()
-            return files
-                .sortedByDescending { it.lastModified() }
-                .mapNotNull { file ->
-                    runCatching {
-                        CrashReport(
-                            id = file.name,
-                            content = file.readText(),
-                        )
-                    }.getOrNull()
-                }
-        }
-
-        private fun deleteReportedFiles(reports: List<CrashReport>) {
-            val reportIds = reports.asSequence().map { it.id }.toSet()
-            crashReportsDir()
-                .listFiles()
-                ?.asSequence()
-                ?.filter { it.isFile && reportIds.contains(it.name) }
-                ?.forEach { it.delete() }
         }
     }
