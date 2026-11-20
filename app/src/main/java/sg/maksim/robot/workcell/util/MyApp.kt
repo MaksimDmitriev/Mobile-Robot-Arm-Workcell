@@ -1,6 +1,10 @@
 package sg.maksim.robot.workcell.util
 
 import android.app.Application
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import sg.maksim.robot.workcell.data.CrashReportStore
 import sg.maksim.robot.workcell.data.CrashReportStoreImpl
 import sg.maksim.robot.workcell.di.AppComponent
@@ -12,6 +16,10 @@ const val TAG = "Workcell"
 class MyApp : Application() {
     lateinit var appComponent: AppComponent
 
+    // Work that belongs to the whole app rather than one screen. An unexpected error is saved as a crash report.
+    private val applicationScope =
+        CoroutineScope(SupervisorJob() + Dispatchers.IO + CrashReporter.globalCoroutineExceptionHandler)
+
     override fun onCreate() {
         super.onCreate()
         // One store for the whole app. CrashReporter gets it before Dagger exists,
@@ -19,5 +27,9 @@ class MyApp : Application() {
         val crashReportStore = CrashReportStoreImpl(File(filesDir, CrashReportStore.DIRECTORY_NAME).path)
         CrashReporter.install(this, crashReportStore)
         appComponent = DaggerAppComponent.factory().create(this, crashReportStore)
+        // Send the crashes saved before this start, including the one that ended the previous run.
+        applicationScope.launch {
+            appComponent.crashReportRepository().reportPendingCrashReports()
+        }
     }
 }

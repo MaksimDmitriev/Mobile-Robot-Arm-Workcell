@@ -2,9 +2,10 @@
 
 Kotlin Multiplatform library used by the Android app and intended for the native
 Swift iOS app. It contains robot models, input validation, the Ktor JSON client, and
-the crash report format and storage (`CrashReport`, `CrashReportStore`): one JSON file
-per crash, ready to send to the web dashboard. Catching crashes and reading device and
-build details stay in each app. The UI, Android preferences, and Dagger remain in `app/`.
+the crash report format, storage and upload (`CrashReport`, `CrashReportStore`,
+`CrashReportUploader`): one JSON file per crash, sent to the web dashboard's
+`POST /api/crashes` in batches of up to 10 and deleted once the server accepts them.
+Catching crashes and reading device and build details stay in each app. The UI, Android preferences, and Dagger remain in `app/`.
 `RobotState` holds shared readback data. Android's `RobotControlUiState` contains
 it as `readings` and adds UI operation status, without duplicating those fields.
 The ViewModel passes the repository's `RobotState` directly into the UI state.

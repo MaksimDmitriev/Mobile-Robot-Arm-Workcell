@@ -17,6 +17,7 @@ class CrashReportDataSourceImpl
     @Inject
     constructor(
         private val store: CrashReportStore,
+        private val uploader: CrashReportUploader,
     ) : CrashReportDataSource {
         private val pendingCrashReports = MutableStateFlow<List<CrashReport>>(emptyList())
 
@@ -28,16 +29,16 @@ class CrashReportDataSourceImpl
 
         override suspend fun reportPendingCrashReports() {
             withContext(Dispatchers.IO) {
-                val reports = pendingCrashReports.value
-                if (reports.isEmpty()) {
-                    return@withContext
+                val result = uploader.uploadPending()
+                if (result.error != null) {
+                    AppLog.i(
+                        TAG,
+                        "Crash upload stopped: ${result.error}. Saved ${result.saved}, " +
+                            "skipped ${result.skipped}, ${result.remaining} left for the next app start.",
+                    )
+                } else if (result.saved + result.skipped > 0) {
+                    AppLog.i(TAG, "Crash upload finished: saved ${result.saved}, skipped ${result.skipped}.")
                 }
-
-                reports.forEach { report ->
-                    // Placeholder for real backend submission.
-                    AppLog.i(TAG, "Reporting crash report: ${report.clientReportId}")
-                }
-                store.delete(reports)
                 pendingCrashReports.value = store.loadAll()
             }
         }

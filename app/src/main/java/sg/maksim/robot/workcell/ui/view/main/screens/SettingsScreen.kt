@@ -265,35 +265,24 @@ fun ReportCrashCard(
 ) {
     SettingsCard(
         title = sectionTitle(R.string.settings_report_crash_title),
-        content =
-            if (hasCrashesToReport) {
-                {
-                    CrashesToReport(onReportClick = onReportClick)
-                }
-            } else {
-                {
-                    NoCrashesToReport()
-                }
-            },
+        content = {
+            Column {
+                val message =
+                    if (hasCrashesToReport) {
+                        R.string.settings_report_crashes_message
+                    } else {
+                        R.string.settings_report_no_crashes_message
+                    }
+                SettingsBodyText(text = stringResource(message))
+                Spacer(modifier = Modifier.height(Dimens.paddingMedium))
+                SettingsButton(
+                    enabled = hasCrashesToReport,
+                    text = stringResource(R.string.settings_report),
+                    onClick = onReportClick,
+                )
+            }
+        },
     )
-}
-
-@Composable
-private fun CrashesToReport(onReportClick: () -> Unit) {
-    Column {
-        SettingsBodyText(text = stringResource(R.string.settings_report_crashes_message))
-        Spacer(modifier = Modifier.height(Dimens.paddingMedium))
-        SettingsButton(
-            enabled = true,
-            text = stringResource(R.string.settings_report),
-            onClick = onReportClick,
-        )
-    }
-}
-
-@Composable
-private fun NoCrashesToReport() {
-    SettingsBodyText(text = stringResource(R.string.settings_report_no_crashes_message))
 }
 
 @Composable

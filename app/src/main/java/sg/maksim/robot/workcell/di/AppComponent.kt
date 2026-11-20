@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import dagger.BindsInstance
 import dagger.Component
 import sg.maksim.robot.workcell.data.CrashReportStore
+import sg.maksim.robot.workcell.domain.repository.CrashReportRepository
 import javax.inject.Singleton
 
 @Singleton
@@ -19,6 +20,8 @@ import javax.inject.Singleton
 )
 interface AppComponent {
     fun viewModelFactory(): ViewModelProvider.Factory
+
+    fun crashReportRepository(): CrashReportRepository
 
     @Component.Factory
     interface Factory {

@@ -4,9 +4,13 @@ import android.content.Context
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
+import sg.maksim.robot.workcell.BuildConfig
 import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.data.AppRepositoryImpl
 import sg.maksim.robot.workcell.data.CrashReportRepositoryImpl
+import sg.maksim.robot.workcell.data.CrashReportStore
+import sg.maksim.robot.workcell.data.CrashReportUploader
+import sg.maksim.robot.workcell.data.CrashReportUploaderImpl
 import sg.maksim.robot.workcell.data.RobotControlRepositoryImpl
 import sg.maksim.robot.workcell.data.RobotJointDataSource
 import sg.maksim.robot.workcell.data.RobotJointDataSourceImpl
@@ -22,6 +26,11 @@ interface NetworkModule {
         @Singleton
         fun providesRobotJointDataSource(context: Context): RobotJointDataSource =
             RobotJointDataSourceImpl(context.getString(R.string.robot_readback_failed))
+
+        @Provides
+        @Singleton
+        fun providesCrashReportUploader(store: CrashReportStore): CrashReportUploader =
+            CrashReportUploaderImpl(store, BuildConfig.CRASH_REPORT_SERVER_URL)
     }
 
     @Binds
