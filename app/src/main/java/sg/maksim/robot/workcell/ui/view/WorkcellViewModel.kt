@@ -6,12 +6,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import sg.maksim.robot.workcell.domain.model.DashboardSettings
 import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.JointDirection
 import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.repository.AppRepository
-import sg.maksim.robot.workcell.domain.repository.CrashReportRepository
 import sg.maksim.robot.workcell.domain.repository.RobotControlRepository
 import sg.maksim.robot.workcell.domain.validation.ConnectionSettingsValidator
 import sg.maksim.robot.workcell.util.safeLaunch
@@ -22,7 +22,6 @@ class WorkcellViewModel
     constructor(
         private val appRepository: AppRepository,
         private val robotControlRepository: RobotControlRepository,
-        private val crashReportRepository: CrashReportRepository,
         private val connectionSettingsValidator: ConnectionSettingsValidator,
     ) : ViewModel() {
         private val _ui = MutableStateFlow(WorkcellUiState())
@@ -56,15 +55,15 @@ class WorkcellViewModel
                     robotControlRepository.observeRobotState(),
                     appRepository.observeMode(),
                     appRepository.observeConnectionSettings(),
-                    crashReportRepository.observePendingCrashReports(),
+                    appRepository.observeDashboardSettings(),
                     operations.state,
-                ) { robot, mode, connection, pendingCrashReports, robotUiState ->
+                ) { robot, mode, connection, dashboard, robotUiState ->
                     WorkcellUiState(
                         app =
                             AppUiState(
                                 selectedMode = mode,
                                 connectionSettings = connection,
-                                pendingCrashReportsCount = pendingCrashReports.size,
+                                dashboardSettings = dashboard,
                             ),
                         robot =
                             RobotControlUiState(
@@ -95,9 +94,9 @@ class WorkcellViewModel
             }
         }
 
-        fun reportPendingCrashReports() {
+        fun saveDashboardSettings(settings: DashboardSettings) {
             safeLaunch {
-                crashReportRepository.reportPendingCrashReports()
+                appRepository.setDashboardSettings(settings)
             }
         }
 

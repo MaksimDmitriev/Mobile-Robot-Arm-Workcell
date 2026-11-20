@@ -10,6 +10,9 @@ naming:
       - Composable
 
 style:
+  ReturnCount:
+    active: true
+    max: 3
   MagicNumber:
     active: true
     excludes: ['**/ui/theme/**']
