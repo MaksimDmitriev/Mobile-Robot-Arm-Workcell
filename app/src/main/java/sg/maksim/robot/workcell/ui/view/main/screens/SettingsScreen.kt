@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import sg.maksim.robot.workcell.BuildConfig
 import sg.maksim.robot.workcell.R
+import sg.maksim.robot.workcell.domain.model.DashboardSettings
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.ui.base.daggerViewModel
 import sg.maksim.robot.workcell.ui.theme.CARD_BORDER_ALPHA
@@ -70,6 +71,7 @@ fun SettingsScreen(
     SettingsContent(
         uiState = uiState.app,
         onConnect = viewModel::setConnectionSettings,
+        onSaveDashboard = viewModel::saveDashboardSettings,
         connectionValidation =
             ConnectionValidation(
                 isValidIpAddress = viewModel::isValidIpAddress,
@@ -87,6 +89,7 @@ fun SettingsScreen(
 fun SettingsContent(
     uiState: AppUiState,
     onConnect: (RobotConnectionSettings) -> Unit,
+    onSaveDashboard: (DashboardSettings) -> Unit,
     connectionValidation: ConnectionValidation,
     modifier: Modifier = Modifier,
 ) {
@@ -100,9 +103,29 @@ fun SettingsContent(
                 .verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium),
     ) {
-        ConnectionCard(
-            initialSettings = uiState.connectionSettings,
-            onConnect = onConnect,
+        AddressCard(
+            labels =
+                AddressCardLabels(
+                    title = R.string.settings_connection_section_title,
+                    ipAddress = R.string.settings_robot_ip_address_label,
+                    button = R.string.settings_connect_button_label,
+                ),
+            initialIpAddress = uiState.connectionSettings.ipAddress,
+            initialPort = uiState.connectionSettings.port,
+            onSubmit = { ip, port -> onConnect(RobotConnectionSettings(ipAddress = ip, port = port)) },
+            isValidIpAddress = connectionValidation.isValidIpAddress,
+            parsePort = connectionValidation.parsePort,
+        )
+        AddressCard(
+            labels =
+                AddressCardLabels(
+                    title = R.string.settings_dashboard_section_title,
+                    ipAddress = R.string.settings_dashboard_ip_address_label,
+                    button = R.string.settings_save_button_label,
+                ),
+            initialIpAddress = uiState.dashboardSettings.ipAddress,
+            initialPort = uiState.dashboardSettings.port,
+            onSubmit = { ip, port -> onSaveDashboard(DashboardSettings(ipAddress = ip, port = port)) },
             isValidIpAddress = connectionValidation.isValidIpAddress,
             parsePort = connectionValidation.parsePort,
         )
@@ -111,10 +134,20 @@ fun SettingsContent(
     }
 }
 
+private data class AddressCardLabels(
+    @StringRes val title: Int,
+    @StringRes val ipAddress: Int,
+    @StringRes val button: Int,
+)
+
+/** An IP address and port form with a submit button, used for both the robot and the dashboard. */
+@Suppress("LongParameterList")
 @Composable
-private fun ConnectionCard(
-    initialSettings: RobotConnectionSettings,
-    onConnect: (RobotConnectionSettings) -> Unit,
+private fun AddressCard(
+    labels: AddressCardLabels,
+    initialIpAddress: String,
+    initialPort: Int,
+    onSubmit: (ipAddress: String, port: Int) -> Unit,
     isValidIpAddress: (String) -> Boolean,
     parsePort: (String) -> Int?,
     modifier: Modifier = Modifier,
@@ -122,12 +155,8 @@ private fun ConnectionCard(
     val focusManager = LocalFocusManager.current
     val inputModeManager = LocalInputModeManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    var ipAddress by rememberSaveable(initialSettings.ipAddress) {
-        mutableStateOf(initialSettings.ipAddress)
-    }
-    var portText by rememberSaveable(initialSettings.port.toString()) {
-        mutableStateOf(initialSettings.port.toString())
-    }
+    var ipAddress by rememberSaveable(initialIpAddress) { mutableStateOf(initialIpAddress) }
+    var portText by rememberSaveable(initialPort.toString()) { mutableStateOf(initialPort.toString()) }
 
     val trimmedIp = remember(ipAddress) { ipAddress.trim() }
     val trimmedPort = remember(portText) { portText.trim() }
@@ -136,31 +165,32 @@ private fun ConnectionCard(
     val parsedPort = parsePort(trimmedPort)
     val isPortValid = parsedPort != null
 
-    val canConnect = isIpValid && isPortValid
-    val onConnectClick = onConnectClick@{
-        val port = parsedPort ?: return@onConnectClick
-        if (!isIpValid) return@onConnectClick
+    val canSubmit = isIpValid && isPortValid
+    val onSubmitClick = onSubmitClick@{
+        val port = parsedPort ?: return@onSubmitClick
+        if (!isIpValid) return@onSubmitClick
         // In hardware keyboard mode, clearing focus refocuses the first field and reopens the IME.
         if (inputModeManager.inputMode == InputMode.Touch) focusManager.clearFocus()
         keyboardController?.hide()
-        onConnect(RobotConnectionSettings(ipAddress = trimmedIp, port = port))
+        onSubmit(trimmedIp, port)
     }
     val formState =
         ConnectionFormState(
             ipAddress = ipAddress,
             portText = portText,
-            canConnect = canConnect,
+            canSubmit = canSubmit,
         )
 
     SettingsCard(
         modifier = modifier,
-        title = sectionTitle(R.string.settings_connection_section_title),
+        title = sectionTitle(labels.title),
         content = {
-            ConnectionCardForm(
+            AddressCardForm(
                 state = formState,
+                labels = labels,
                 onIpAddressChange = { ipAddress = it },
                 onPortTextChange = { portText = it },
-                onConnectClick = onConnectClick,
+                onSubmitClick = onSubmitClick,
             )
         },
     )
@@ -169,22 +199,23 @@ private fun ConnectionCard(
 private data class ConnectionFormState(
     val ipAddress: String,
     val portText: String,
-    val canConnect: Boolean,
+    val canSubmit: Boolean,
 )
 
 @Composable
-private fun ConnectionCardForm(
+private fun AddressCardForm(
     state: ConnectionFormState,
+    labels: AddressCardLabels,
     onIpAddressChange: (String) -> Unit,
     onPortTextChange: (String) -> Unit,
-    onConnectClick: () -> Unit,
+    onSubmitClick: () -> Unit,
 ) {
     ConnectionTextField(
         value = state.ipAddress,
         onValueChange = onIpAddressChange,
-        labelText = stringResource(R.string.settings_robot_ip_address_label),
+        labelText = stringResource(labels.ipAddress),
         keyboardType = KeyboardType.Decimal,
-        onSubmit = onConnectClick,
+        onSubmit = onSubmitClick,
     )
 
     Spacer(modifier = Modifier.height(Dimens.paddingMedium))
@@ -194,15 +225,15 @@ private fun ConnectionCardForm(
         onValueChange = onPortTextChange,
         labelText = stringResource(R.string.settings_robot_port_label),
         keyboardType = KeyboardType.Number,
-        onSubmit = onConnectClick,
+        onSubmit = onSubmitClick,
     )
 
     Spacer(modifier = Modifier.height(Dimens.paddingMedium))
 
     SettingsButton(
-        text = stringResource(R.string.settings_connect_button_label),
-        enabled = state.canConnect,
-        onClick = onConnectClick,
+        text = stringResource(labels.button),
+        enabled = state.canSubmit,
+        onClick = onSubmitClick,
     )
 }
 

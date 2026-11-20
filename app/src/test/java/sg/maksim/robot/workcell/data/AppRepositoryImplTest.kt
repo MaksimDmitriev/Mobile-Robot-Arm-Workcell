@@ -14,7 +14,8 @@ import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 class AppRepositoryImplTest {
     private val modeDataSource = mock(RobotModeDataSource::class.java)
     private val connectionPreferences = mock(ConnectionPreferences::class.java)
-    private val repository = AppRepositoryImpl(modeDataSource, connectionPreferences)
+    private val dashboardPreferences = mock(DashboardPreferences::class.java)
+    private val repository = AppRepositoryImpl(modeDataSource, connectionPreferences, dashboardPreferences)
 
     @Test
     fun `observeMode reflects changes from the mode data source`() =

@@ -53,10 +53,6 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-
-        // 10.0.2.2 is the computer running the Android emulator;
-        // the dashboard API listens on port 3001.
-        buildConfigField("String", "CRASH_REPORT_SERVER_URL", "\"http://10.0.2.2:3001\"")
     }
 
     signingConfigs {

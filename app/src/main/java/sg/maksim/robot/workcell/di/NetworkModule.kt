@@ -4,12 +4,13 @@ import android.content.Context
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
-import sg.maksim.robot.workcell.BuildConfig
+import kotlinx.coroutines.flow.first
 import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.data.AppRepositoryImpl
 import sg.maksim.robot.workcell.data.CrashReportStore
 import sg.maksim.robot.workcell.data.CrashReportUploader
 import sg.maksim.robot.workcell.data.CrashReportUploaderImpl
+import sg.maksim.robot.workcell.data.DashboardPreferences
 import sg.maksim.robot.workcell.data.RobotControlRepositoryImpl
 import sg.maksim.robot.workcell.data.RobotJointDataSource
 import sg.maksim.robot.workcell.data.RobotJointDataSourceImpl
@@ -27,8 +28,10 @@ interface NetworkModule {
 
         @Provides
         @Singleton
-        fun providesCrashReportUploader(store: CrashReportStore): CrashReportUploader =
-            CrashReportUploaderImpl(store, BuildConfig.CRASH_REPORT_SERVER_URL)
+        fun providesCrashReportUploader(
+            store: CrashReportStore,
+            dashboardPreferences: DashboardPreferences,
+        ): CrashReportUploader = CrashReportUploaderImpl(store) { dashboardPreferences.dashboard.first().baseUrl }
     }
 
     @Binds

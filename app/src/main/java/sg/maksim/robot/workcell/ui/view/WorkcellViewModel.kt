@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import sg.maksim.robot.workcell.domain.model.DashboardSettings
 import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.JointDirection
 import sg.maksim.robot.workcell.domain.model.OperationMode
@@ -54,13 +55,15 @@ class WorkcellViewModel
                     robotControlRepository.observeRobotState(),
                     appRepository.observeMode(),
                     appRepository.observeConnectionSettings(),
+                    appRepository.observeDashboardSettings(),
                     operations.state,
-                ) { robot, mode, connection, robotUiState ->
+                ) { robot, mode, connection, dashboard, robotUiState ->
                     WorkcellUiState(
                         app =
                             AppUiState(
                                 selectedMode = mode,
                                 connectionSettings = connection,
+                                dashboardSettings = dashboard,
                             ),
                         robot =
                             RobotControlUiState(
@@ -88,6 +91,12 @@ class WorkcellViewModel
             operations.run(RobotUiState.Connecting) {
                 appRepository.setConnectionSettings(settings)
                 robotControlRepository.connect()
+            }
+        }
+
+        fun saveDashboardSettings(settings: DashboardSettings) {
+            safeLaunch {
+                appRepository.setDashboardSettings(settings)
             }
         }
 

@@ -15,6 +15,7 @@ private fun SettingsContentCompactPreview() {
         SettingsContent(
             uiState = AppUiState(connectionSettings = RobotConnectionSettings(ipAddress = "192.168.0.10", port = 5000)),
             onConnect = {},
+            onSaveDashboard = {},
             connectionValidation =
                 ConnectionValidation(
                     isValidIpAddress = { true },
@@ -31,6 +32,7 @@ private fun SettingsContentExpandedPreview() {
         SettingsContent(
             uiState = AppUiState(connectionSettings = RobotConnectionSettings(ipAddress = "10.0.0.12", port = 29999)),
             onConnect = {},
+            onSaveDashboard = {},
             connectionValidation =
                 ConnectionValidation(
                     isValidIpAddress = { true },

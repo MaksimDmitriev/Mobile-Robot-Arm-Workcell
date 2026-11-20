@@ -45,6 +45,9 @@
     <string name="settings_robot_ip_address_label">Robot IP Address</string>
     <string name="settings_robot_port_label">Port</string>
     <string name="settings_connect_button_label">Connect</string>
+    <string name="settings_dashboard_section_title">Dashboard</string>
+    <string name="settings_dashboard_ip_address_label">Dashboard IP Address</string>
+    <string name="settings_save_button_label">Save</string>
     <string name="settings_about_section_title">About</string>
     <string name="settings_app_version">App Version</string>
     <string name="joint_increase_content_description">Increase %1$s angle</string>

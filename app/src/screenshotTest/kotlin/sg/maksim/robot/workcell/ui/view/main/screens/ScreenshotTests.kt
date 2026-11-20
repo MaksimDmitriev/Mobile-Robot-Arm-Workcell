@@ -28,6 +28,7 @@ class ScreenshotTests {
                         connectionSettings = RobotConnectionSettings(ipAddress = "192.168.0.120", port = 5000),
                     ),
                 onConnect = {},
+                onSaveDashboard = {},
                 connectionValidation =
                     ConnectionValidation(
                         isValidIpAddress = { true },
@@ -48,6 +49,7 @@ class ScreenshotTests {
                         connectionSettings = RobotConnectionSettings(ipAddress = "192.168.0.120", port = 5000),
                     ),
                 onConnect = {},
+                onSaveDashboard = {},
                 connectionValidation =
                     ConnectionValidation(
                         isValidIpAddress = { true },
@@ -68,6 +70,7 @@ class ScreenshotTests {
                         connectionSettings = RobotConnectionSettings(ipAddress = "10.0.0.2", port = 29999),
                     ),
                 onConnect = {},
+                onSaveDashboard = {},
                 connectionValidation =
                     ConnectionValidation(
                         isValidIpAddress = { true },
@@ -88,6 +91,7 @@ class ScreenshotTests {
                         connectionSettings = RobotConnectionSettings(ipAddress = "10.0.0.2", port = 29999),
                     ),
                 onConnect = {},
+                onSaveDashboard = {},
                 connectionValidation =
                     ConnectionValidation(
                         isValidIpAddress = { true },

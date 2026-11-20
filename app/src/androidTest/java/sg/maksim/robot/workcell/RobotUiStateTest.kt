@@ -13,11 +13,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import sg.maksim.robot.workcell.data.AppRepositoryImpl
 import sg.maksim.robot.workcell.data.ConnectionPreferences
+import sg.maksim.robot.workcell.data.DashboardPreferences
 import sg.maksim.robot.workcell.data.RobotApiException
 import sg.maksim.robot.workcell.data.RobotCommandRejectedException
 import sg.maksim.robot.workcell.data.RobotControlRepositoryImpl
 import sg.maksim.robot.workcell.data.RobotJointDataSource
 import sg.maksim.robot.workcell.data.RobotModeDataSourceImpl
+import sg.maksim.robot.workcell.domain.model.DashboardSettings
 import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.JointDirection
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
@@ -351,10 +353,18 @@ class RobotUiStateTest {
                         connection.value = settings
                     }
                 }
+            val dashboardPreferences =
+                object : DashboardPreferences {
+                    override val dashboard = MutableStateFlow(DashboardSettings.DEFAULT)
+
+                    override suspend fun setDashboard(settings: DashboardSettings) {
+                        dashboard.value = settings
+                    }
+                }
             val modeDataSource = RobotModeDataSourceImpl()
             model =
                 WorkcellViewModel(
-                    AppRepositoryImpl(modeDataSource, preferences),
+                    AppRepositoryImpl(modeDataSource, preferences, dashboardPreferences),
                     RobotControlRepositoryImpl(modeDataSource, preferences, source),
                     DefaultConnectionSettingsValidator(),
                 )

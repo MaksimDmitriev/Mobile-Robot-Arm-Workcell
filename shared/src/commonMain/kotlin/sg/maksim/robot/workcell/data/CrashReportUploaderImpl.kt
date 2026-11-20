@@ -18,24 +18,30 @@ const val MAX_CRASHES_PER_REQUEST = 10
 private const val CRASHES_PATH = "/api/crashes"
 
 /**
- * Posts saved reports to `<serverUrl>/api/crashes` as JSON arrays of up to [MAX_CRASHES_PER_REQUEST],
- * one request after another. A batch's files are deleted only after the server accepts it.
+ * Posts saved reports to `<serverUrl()>/api/crashes` as JSON arrays of up to
+ * [MAX_CRASHES_PER_REQUEST], one request after another. The address is read on every upload.
+ * A batch's files are deleted only after the server accepts it.
  * Sending stops at the first failure and the rest stay saved. Owns its HTTP client.
  */
 class CrashReportUploaderImpl internal constructor(
     private val store: CrashReportStore,
-    private val serverUrl: String,
+    private val serverUrl: suspend () -> String,
     private val client: HttpClient,
 ) : CrashReportUploader,
     AutoCloseable {
-    constructor(store: CrashReportStore, serverUrl: String) : this(store, serverUrl, createPlatformHttpClient())
+    constructor(
+        store: CrashReportStore,
+        serverUrl: suspend () -> String,
+    ) : this(store, serverUrl, createPlatformHttpClient())
 
     override suspend fun uploadPending(): CrashUploadResult {
         val batches = store.loadAll().chunked(MAX_CRASHES_PER_REQUEST)
+        if (batches.isEmpty()) return CrashUploadResult(saved = 0, skipped = 0, remaining = 0, error = null)
+        val url = serverUrl().trimEnd('/') + CRASHES_PATH
         var saved = 0
         var skipped = 0
         for ((index, batch) in batches.withIndex()) {
-            when (val outcome = send(batch)) {
+            when (val outcome = send(url, batch)) {
                 is BatchOutcome.Accepted -> {
                     saved += outcome.saved
                     skipped += outcome.skipped
@@ -53,11 +59,14 @@ class CrashReportUploaderImpl internal constructor(
         client.close()
     }
 
-    private suspend fun send(batch: List<CrashReport>): BatchOutcome {
+    private suspend fun send(
+        url: String,
+        batch: List<CrashReport>,
+    ): BatchOutcome {
         val (status, body) =
             try {
                 val response =
-                    client.post(serverUrl.trimEnd('/') + CRASHES_PATH) {
+                    client.post(url) {
                         contentType(ContentType.Application.Json)
                         setBody(robotJson.encodeToString(ListSerializer(CrashReport.serializer()), batch))
                     }
