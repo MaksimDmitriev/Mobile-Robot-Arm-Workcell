@@ -21,13 +21,22 @@ internal class RobotOperations(private val scope: CoroutineScope) {
         errorMessages.dismiss(id)
     }
 
+    fun reportError(exception: IOException) {
+        errorMessages.add(exception)
+    }
+
     fun run(
-        activeState: RobotUiState.Active,
+        newState: RobotUiState.Active,
         operation: suspend () -> Unit,
     ) {
         val currentState = robotUiState.value
-        if (currentState is RobotUiState.Active) return
-        if (!robotUiState.compareAndSet(currentState, activeState)) return
+        val canRun =
+            when (currentState) {
+                is RobotUiState.Disconnected -> newState is RobotUiState.Connecting
+                is RobotUiState.Connected -> true
+                else -> false
+            }
+        if (!canRun || !robotUiState.compareAndSet(currentState, newState)) return
         scope.launch(globalCoroutineExceptionHandler) {
             var resultingState = currentState
             try {

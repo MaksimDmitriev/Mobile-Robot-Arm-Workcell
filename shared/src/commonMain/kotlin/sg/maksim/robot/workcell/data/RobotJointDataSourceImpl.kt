@@ -19,6 +19,7 @@ import io.ktor.serialization.ContentConvertException
 import kotlinx.coroutines.delay
 import kotlinx.io.IOException
 import kotlinx.serialization.SerializationException
+import sg.maksim.robot.workcell.domain.model.AutoRun
 import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.JointAngle
 import sg.maksim.robot.workcell.domain.model.JointDirection
@@ -40,12 +41,31 @@ private val COMMAND_REJECTION_STATUSES =
     )
 
 /** Owns its HTTP client. Reuse one instance and close it when its owner is disposed. */
+@Suppress("TooManyFunctions")
 class RobotJointDataSourceImpl internal constructor(
     private val client: HttpClient,
     private val readbackFailedMessage: String = READBACK_FAILED_MESSAGE,
 ) : RobotJointDataSource,
     AutoCloseable {
     constructor(readbackFailedMessage: String) : this(createPlatformHttpClient(), readbackFailedMessage)
+
+    @Throws(CancellationException::class, IOException::class)
+    override suspend fun startAuto(settings: RobotConnectionSettings): AutoRun {
+        return request(settings, RobotApiEndpoints.AUTO, "{}")
+    }
+
+    @Throws(CancellationException::class, IOException::class)
+    override suspend fun readAuto(settings: RobotConnectionSettings): AutoRun {
+        return request(settings, RobotApiEndpoints.AUTO)
+    }
+
+    @Throws(CancellationException::class, IOException::class)
+    override suspend fun stopAuto(
+        settings: RobotConnectionSettings,
+        runId: String,
+    ) {
+        request<AutoRun>(settings, RobotApiEndpoints.AUTO_STOP, robotJson.encodeToString(mapOf("run_id" to runId)))
+    }
 
     @Throws(CancellationException::class, IOException::class, IllegalArgumentException::class)
     override suspend fun setEndEffectorPosition(

@@ -1,17 +1,22 @@
 package sg.maksim.robot.workcell.ui.view.main.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -21,9 +26,8 @@ import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.ui.base.daggerViewModel
 import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.ui.view.RobotControlUiState
-import sg.maksim.robot.workcell.ui.view.RobotUiState
 import sg.maksim.robot.workcell.ui.view.WorkcellViewModel
-import sg.maksim.robot.workcell.ui.view.main.components.RobotStatusField
+import sg.maksim.robot.workcell.ui.view.canExecuteCommand
 
 private val MANUAL_CONTROL_BOTTOM_PADDING = 120.dp
 const val MANUAL_CONTROL_SCREEN_TAG = "manual_control_screen"
@@ -35,21 +39,29 @@ fun ControlScreen(
     viewModel: WorkcellViewModel = daggerViewModel(),
 ) {
     val controlState by viewModel.ui.collectAsStateWithLifecycle()
+    val autoRun by viewModel.autoRun.collectAsStateWithLifecycle()
     LaunchedEffect(desiredMode, controlState.app.selectedMode) {
         if (controlState.app.selectedMode != desiredMode) viewModel.setMode(desiredMode)
     }
-    ControlLayout(controlState.robot.robotUiState) {
+    Box(Modifier.fillMaxSize()) {
         when (desiredMode) {
-            OperationMode.MANUAL -> {
-                val uiState by viewModel.ui.collectAsStateWithLifecycle()
+            OperationMode.MANUAL ->
                 ManualControlContent(
-                    robot = uiState.robot,
+                    robot = controlState.robot,
                     onSetJointAngles = viewModel::setJointAngles,
                     onStepJoint = viewModel::stepJoint,
                     onSetEndEffectorPosition = viewModel::setEndEffectorPosition,
                 )
+            OperationMode.AUTO -> {
+                val robotState = controlState.robot.robotUiState
+                AutoControlContent(
+                    phase = AutoControlPhase.forRun(robotState, autoRun),
+                    milestone = autoRun?.milestone,
+                    canStart = robotState.canExecuteCommand(),
+                    onStart = viewModel::startAuto,
+                    onReset = viewModel::resetAuto,
+                )
             }
-            OperationMode.AUTO -> AutoControlScreen()
         }
     }
 }
@@ -68,34 +80,13 @@ internal fun ControlContent(
         }
     }
 
-    ControlLayout(robotControlUiState.robotUiState) {
+    Box(Modifier.fillMaxSize()) {
         when (desiredMode) {
             OperationMode.MANUAL -> ManualControlContent(robotControlUiState)
-            OperationMode.AUTO -> AutoControlScreen()
+            OperationMode.AUTO ->
+                AutoControlContent(AutoControlPhase.forRobotState(robotControlUiState.robotUiState))
         }
     }
-}
-
-@Composable
-private fun ControlLayout(
-    robotUiState: RobotUiState,
-    content: @Composable () -> Unit,
-) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium),
-    ) {
-        RobotStatusField(robotUiState = robotUiState)
-        Box(Modifier.weight(1f)) { content() }
-    }
-}
-
-@Composable
-private fun AutoControlScreen() {
-    Text(
-        text = "auto",
-        modifier = Modifier.testTag(AUTO_CONTROL_SCREEN_TAG),
-    )
 }
 
 @Composable
@@ -106,21 +97,34 @@ internal fun ManualControlContent(
     onSetEndEffectorPosition: (EndEffectorPosition) -> Unit = {},
 ) {
     val scrollState = rememberScrollState()
-    Column(
-        modifier =
-            Modifier
-                .testTag(MANUAL_CONTROL_SCREEN_TAG)
-                .fillMaxSize()
-                .verticalScroll(scrollState)
-                .padding(bottom = MANUAL_CONTROL_BOTTOM_PADDING),
-        verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium),
-    ) {
-        JointAngleControls(robot, onSetJointAngles, onStepJoint)
-        EndEffectorPositionCard(
-            enabled = robot.robotUiState !is RobotUiState.Active,
-            onSubmit = onSetEndEffectorPosition,
-            reportedPosition = robot.readings.endEffectorPosition,
-            readbackRevision = robot.readings.readbackRevision,
-        )
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            modifier =
+                Modifier
+                    .testTag(MANUAL_CONTROL_SCREEN_TAG)
+                    .fillMaxSize()
+                    .verticalScroll(scrollState)
+                    // No top padding, so the first joint card lines up with the Settings panel.
+                    .padding(bottom = MANUAL_CONTROL_BOTTOM_PADDING),
+            verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium),
+        ) {
+            JointAngleControls(robot, onSetJointAngles, onStepJoint)
+            EndEffectorPositionCard(
+                enabled = robot.robotUiState.canExecuteCommand(),
+                onSubmit = onSetEndEffectorPosition,
+                reportedPosition = robot.readings.endEffectorPosition,
+                readbackRevision = robot.readings.readbackRevision,
+            )
+        }
+        // Fade only once content scrolls under the top edge; at rest it would wash out the first card.
+        if (scrollState.canScrollBackward) {
+            val fade = Brush.verticalGradient(listOf(MaterialTheme.colorScheme.background, Color.Transparent))
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(Dimens.paddingLarge)
+                    .background(fade),
+            )
+        }
     }
 }

@@ -6,7 +6,6 @@ const val CARD_BORDER_ALPHA = 0.35f
 
 // Primary (Cyan)
 val Cyan500 = Color(0xFF06B6D4)
-val Cyan400 = Color(0xFF22D3EE)
 val Cyan700 = Color(0xFF0891B2)
 val Cyan50 = Color(0xFFECFEFF) // Light theme container
 
@@ -20,7 +19,6 @@ val Slate700 = Color(0xFF222A33) // Outline variant
 val Slate600 = Color(0xFF2A3440) // Outline
 
 val Slate400 = Color(0xFF94A3B8) // Muted text
-val Slate200 = Color(0xFFB7C3D0) // Secondary text
 val Slate50 = Color(0xFFF8FAFC) // Primary text
 
 // Light theme neutrals (kept slightly off pure white)
@@ -29,11 +27,16 @@ val Slate100 = Color(0xFFF1F5F9) // Surface variant / controls
 val Slate300 = Color(0xFFCBD5E1) // Outline variant
 val Slate200Light = Color(0xFFE2E8F0) // Outline
 
-// Disabled
-val DisabledContainer = Color(0xFF2A323B)
-val DisabledContent = Color(0xFF6B7480)
+// Robot link states; red remains reserved for emergency/error actions.
+val LinkDisconnected = Color(0xFFFBBF24)
+val LinkConnecting = Color(0xFF38B2C8)
+val LinkConnected = Color(0xFF34D399)
+val LinkDisconnectedOnLight = Color(0xFF805500)
+val LinkConnectingOnLight = Color(0xFF156675)
+val LinkConnectedOnLight = Color(0xFF166534)
+val LinkConnectedOnDark = Color(0xFF86EFAC)
+val LinkConnectedSurfaceLight = Color(0xFFDCFCE7)
+val LinkConnectedSurfaceDark = Color(0xFF052E16)
 
 // Semantic
-val Green500 = Color(0xFF22C55E) // Success
 val Red500 = Color(0xFFEF4444) // Error
-val Amber500 = Color(0xFFF59E0B) // Warning

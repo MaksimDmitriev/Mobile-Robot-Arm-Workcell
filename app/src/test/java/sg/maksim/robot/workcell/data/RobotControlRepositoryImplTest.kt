@@ -9,12 +9,15 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.never
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.verifyNoInteractions
 import org.mockito.Mockito.`when`
+import sg.maksim.robot.workcell.domain.model.AutoMilestone
+import sg.maksim.robot.workcell.domain.model.AutoRun
+import sg.maksim.robot.workcell.domain.model.AutoRunStatus
 import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.JointDirection
-import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.model.RobotState
 import java.io.IOException
@@ -42,13 +45,40 @@ class RobotControlRepositoryImplTest {
         }
 
     @Test
-    fun `emergencyStop sets manual mode`() =
+    fun `auto polls to completion then publishes a fresh readback`() =
         runBlocking {
-            val modeDataSource = FakeRobotModeDataSource(initial = OperationMode.AUTO)
-            val repo = RobotControlRepositoryImpl(modeDataSource, FakeConnectionPreferences(), jointDataSource)
+            val settings = RobotConnectionSettings.DEFAULT
+            val started = AutoRun("123", AutoRunStatus.Running)
+            val completed = started.copy(status = AutoRunStatus.Completed, milestone = AutoMilestone.PlacedAt4)
+            val readback = readings(mapOf("J6" to -1.8f))
+            `when`(jointDataSource.startAuto(settings)).thenReturn(started)
+            `when`(jointDataSource.readAuto(settings)).thenReturn(completed)
+            `when`(jointDataSource.readRobotState(settings)).thenReturn(readback)
+            val repo = newRepository()
+            val statuses = mutableListOf<AutoRun>()
 
-            repo.emergencyStop()
-            assertEquals(OperationMode.MANUAL, modeDataSource.mode.first())
+            repo.runAuto { statuses.add(it) }
+
+            assertEquals(listOf(started, completed), statuses)
+            assertEquals(readback.copy(readbackRevision = 1), repo.observeRobotState().first())
+        }
+
+    @Test
+    fun `failed auto publishes the failed step and surfaces the server error`() =
+        runBlocking<Unit> {
+            val settings = RobotConnectionSettings.DEFAULT
+            val started = AutoRun("123", AutoRunStatus.Running)
+            val failed = started.copy(status = AutoRunStatus.Failed, error = "Step 3 failed")
+            `when`(jointDataSource.startAuto(settings)).thenReturn(started)
+            `when`(jointDataSource.readAuto(settings)).thenReturn(failed)
+            val repo = newRepository()
+            val statuses = mutableListOf<AutoRun>()
+
+            val result = runCatching { repo.runAuto { statuses.add(it) } }
+
+            assertEquals(listOf(started, failed), statuses)
+            assertEquals(failed.error, result.exceptionOrNull()?.message)
+            verify(jointDataSource, never()).readRobotState(settings)
         }
 
     @Test
@@ -57,7 +87,6 @@ class RobotControlRepositoryImplTest {
             val settings = RobotConnectionSettings(ipAddress = "10.0.0.8", port = 8000)
             val repo =
                 RobotControlRepositoryImpl(
-                    FakeRobotModeDataSource(),
                     FakeConnectionPreferences(settings),
                     jointDataSource,
                 )
@@ -104,7 +133,6 @@ class RobotControlRepositoryImplTest {
             val settings = RobotConnectionSettings("10.0.0.8", 8000)
             val repo =
                 RobotControlRepositoryImpl(
-                    FakeRobotModeDataSource(),
                     FakeConnectionPreferences(settings),
                     jointDataSource,
                 )
@@ -242,7 +270,6 @@ class RobotControlRepositoryImplTest {
             val settings = RobotConnectionSettings("10.0.0.8", 8000)
             val repo =
                 RobotControlRepositoryImpl(
-                    FakeRobotModeDataSource(),
                     FakeConnectionPreferences(settings),
                     jointDataSource,
                 )
@@ -337,7 +364,6 @@ class RobotControlRepositoryImplTest {
 
     private fun newRepository() =
         RobotControlRepositoryImpl(
-            FakeRobotModeDataSource(),
             FakeConnectionPreferences(),
             jointDataSource,
         )
@@ -348,18 +374,6 @@ class RobotControlRepositoryImplTest {
         `when`(jointDataSource.readRobotState(RobotConnectionSettings.DEFAULT)).thenReturn(readings(angles))
         repo.connect()
         return repo
-    }
-
-    private class FakeRobotModeDataSource(
-        initial: OperationMode = OperationMode.AUTO,
-    ) : RobotModeDataSource {
-        private val state = MutableStateFlow(initial)
-
-        override val mode: Flow<OperationMode> = state
-
-        override suspend fun setMode(mode: OperationMode) {
-            state.value = mode
-        }
     }
 
     private class FakeConnectionPreferences(

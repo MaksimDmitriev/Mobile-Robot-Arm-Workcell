@@ -156,29 +156,17 @@ class ScreenshotTests {
     }
 
     @PreviewTest
-    @Preview(name = "Control content - auto", showBackground = false, widthDp = 360, heightDp = 600)
+    @Preview(name = "Control content - auto", device = "spec:width=412dp,height=915dp,dpi=160")
     @Composable
     fun ControlContentAuto() {
-        ScreenshotRoot {
-            ControlContent(
-                desiredMode = OperationMode.AUTO,
-                selectedMode = OperationMode.AUTO,
-                onSetMode = {},
-            )
-        }
+        AutoControlPreview(AutoControlPhase.Ready)
     }
 
     @PreviewTest
-    @Preview(name = "Control content - auto (dark)", showBackground = false, widthDp = 360, heightDp = 600)
+    @Preview(name = "Control content - auto (dark)", device = "spec:width=412dp,height=915dp,dpi=160")
     @Composable
     fun ControlContentAutoDark() {
-        ScreenshotRoot(darkTheme = true) {
-            ControlContent(
-                desiredMode = OperationMode.AUTO,
-                selectedMode = OperationMode.AUTO,
-                onSetMode = {},
-            )
-        }
+        AutoControlPreview(AutoControlPhase.Ready, darkTheme = true)
     }
 }
 

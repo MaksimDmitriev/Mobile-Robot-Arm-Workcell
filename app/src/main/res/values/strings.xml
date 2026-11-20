@@ -24,9 +24,12 @@
     <string name="end_effector_send">Send position to robot</string>
     <!-- Robot status -->
     <string name="robot_status_not_connected">Not connected</string>
-    <string name="robot_status_connecting">Connecting…</string>
+    <string name="robot_status_connecting">Connecting</string>
     <string name="robot_status_connected">Connected</string>
-    <string name="robot_status_in_progress">In progress…</string>
+    <string name="robot_status_in_progress">In progress</string>
+    <string name="robot_status_pick_and_place_in_progress">Pick and place in progress</string>
+    <string name="robot_link_content_description">Robot link: %1$s</string>
+    <string name="robot_status_content_description">Robot status: %1$s</string>
 
     <!-- Robot errors -->
     <string name="robot_readback_failed">Command sent, but readback failed. Check robot state before retrying.</string>
@@ -34,13 +37,30 @@
     <!-- Operation modes -->
     <string name="operation_mode_manual_label">Manual</string>
     <string name="operation_mode_auto_label">Auto</string>
+    <string name="auto_not_ready">Not ready to start</string>
+    <string name="auto_ready">Ready to start</string>
+    <string name="auto_returning_home">Returning home</string>
+    <string name="auto_job_complete">Job complete</string>
+    <string name="auto_stop_requested">Stop requested</string>
+    <string name="auto_stopped">Stopped</string>
+    <string name="auto_failed">Auto cycle failed</string>
+    <string name="auto_start">Start</string>
+    <string name="auto_reset">Reset</string>
+    <string name="auto_workcell_title">WORKCELL</string>
+    <string name="auto_last_layout">Last confirmed layout</string>
+    <string name="auto_station_number">%1$d</string>
+    <string name="auto_station_description">Station %1$d: %2$s</string>
+    <string name="auto_occupied">Occupied</string>
+    <string name="auto_empty">Empty</string>
+    <string name="auto_picking">Picking</string>
+    <string name="auto_placed">Placed</string>
 
-    <!-- Emergency stop -->
+    <!-- Auto stop -->
     <string name="emergency_stop_button_label">Stop</string>
-    <string name="emergency_stop_button_content_description">Emergency stop</string>
-    <string name="emergency_stop_triggered_snackbar">Emergency stop triggered</string>
+    <string name="emergency_stop_button_content_description">Stop Auto</string>
 
     <!-- Settings -->
+    <string name="settings_auto_active">Settings are unavailable while Auto is active.</string>
     <string name="settings_connection_section_title">Connection</string>
     <string name="settings_robot_ip_address_label">Robot IP Address</string>
     <string name="settings_robot_port_label">Port</string>

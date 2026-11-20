@@ -51,6 +51,7 @@ import sg.maksim.robot.workcell.ui.theme.CARD_BORDER_ALPHA
 import sg.maksim.robot.workcell.ui.theme.CapsLetterSpacing
 import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.ui.view.AppUiState
+import sg.maksim.robot.workcell.ui.view.RobotUiState
 import sg.maksim.robot.workcell.ui.view.WorkcellViewModel
 import java.util.Locale
 
@@ -66,10 +67,16 @@ data class ConnectionValidation(
 fun SettingsScreen(
     modifier: Modifier = Modifier,
     viewModel: WorkcellViewModel = daggerViewModel(),
+    enabled: Boolean = true,
 ) {
     val uiState by viewModel.ui.collectAsStateWithLifecycle()
+    if (!enabled || uiState.robot.robotUiState == RobotUiState.ExecutingAutoCommand) {
+        Text(stringResource(R.string.settings_auto_active), modifier.testTag(SETTINGS_SCREEN_TAG))
+        return
+    }
     SettingsContent(
         uiState = uiState.app,
+        connectionBusy = uiState.robot.robotUiState is RobotUiState.Active,
         onConnect = viewModel::setConnectionSettings,
         onSaveDashboard = viewModel::saveDashboardSettings,
         connectionValidation =
@@ -92,6 +99,7 @@ fun SettingsContent(
     onSaveDashboard: (DashboardSettings) -> Unit,
     connectionValidation: ConnectionValidation,
     modifier: Modifier = Modifier,
+    connectionBusy: Boolean = false,
 ) {
     val scrollState = rememberScrollState()
 
@@ -115,6 +123,7 @@ fun SettingsContent(
             onSubmit = { ip, port -> onConnect(RobotConnectionSettings(ipAddress = ip, port = port)) },
             isValidIpAddress = connectionValidation.isValidIpAddress,
             parsePort = connectionValidation.parsePort,
+            busy = connectionBusy,
         )
         AddressCard(
             labels =
@@ -151,6 +160,7 @@ private fun AddressCard(
     isValidIpAddress: (String) -> Boolean,
     parsePort: (String) -> Int?,
     modifier: Modifier = Modifier,
+    busy: Boolean = false,
 ) {
     val focusManager = LocalFocusManager.current
     val inputModeManager = LocalInputModeManager.current
@@ -165,10 +175,11 @@ private fun AddressCard(
     val parsedPort = parsePort(trimmedPort)
     val isPortValid = parsedPort != null
 
-    val canSubmit = isIpValid && isPortValid
+    // Submitting is unavailable while busy, e.g. the robot is connecting or running a command.
+    val canSubmit = isIpValid && isPortValid && !busy
     val onSubmitClick = onSubmitClick@{
+        if (!canSubmit) return@onSubmitClick
         val port = parsedPort ?: return@onSubmitClick
-        if (!isIpValid) return@onSubmitClick
         // In hardware keyboard mode, clearing focus refocuses the first field and reopens the IME.
         if (inputModeManager.inputMode == InputMode.Touch) focusManager.clearFocus()
         keyboardController?.hide()

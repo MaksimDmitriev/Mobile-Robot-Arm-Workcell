@@ -50,7 +50,7 @@ import sg.maksim.robot.workcell.domain.model.RobotState
 import sg.maksim.robot.workcell.ui.theme.CARD_BORDER_ALPHA
 import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.ui.view.RobotControlUiState
-import sg.maksim.robot.workcell.ui.view.RobotUiState
+import sg.maksim.robot.workcell.ui.view.canExecuteCommand
 
 const val SEND_ALL_JOINT_ANGLES_TAG = "send_all_joint_angles"
 private const val JOINT_DEGREES_TAG_PREFIX = "joint_degrees_"
@@ -102,7 +102,7 @@ internal fun JointAngleControls(
             appliedRevision = readings.readbackRevision
         }
     }
-    val enabled = robot.robotUiState !is RobotUiState.Active
+    val enabled = robot.robotUiState.canExecuteCommand()
     val allAngles = parsedDrafts(drafts)
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium)) {
         JointControl.entries.forEach { joint ->
