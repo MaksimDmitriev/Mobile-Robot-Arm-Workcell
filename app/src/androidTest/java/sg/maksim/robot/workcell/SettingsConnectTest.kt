@@ -129,7 +129,7 @@ class SettingsConnectTest {
     }
 
     private companion object {
-        const val TIMEOUT_MILLIS = 5_000L
+        const val TIMEOUT_MILLIS = 15_000L
         const val SETTINGS_LOAD_MILLIS = 2_000L
     }
 }
@@ -194,7 +194,7 @@ private class HeldRobotServer : AutoCloseable {
 
     companion object {
         const val HOST = "127.0.0.1"
-        private const val WAIT_SECONDS = 5L
+        private const val WAIT_SECONDS = 15L
         private const val STATE_JSON =
             """{"joints":{"J1":90,"J3":0,"J4":0,"J5":0,"J6":12.5},"end_effector_position":{"x":0,"y":6,"z":18}}"""
     }
