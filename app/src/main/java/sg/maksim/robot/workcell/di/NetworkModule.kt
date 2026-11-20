@@ -7,7 +7,6 @@ import dagger.Provides
 import sg.maksim.robot.workcell.BuildConfig
 import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.data.AppRepositoryImpl
-import sg.maksim.robot.workcell.data.CrashReportRepositoryImpl
 import sg.maksim.robot.workcell.data.CrashReportStore
 import sg.maksim.robot.workcell.data.CrashReportUploader
 import sg.maksim.robot.workcell.data.CrashReportUploaderImpl
@@ -15,7 +14,6 @@ import sg.maksim.robot.workcell.data.RobotControlRepositoryImpl
 import sg.maksim.robot.workcell.data.RobotJointDataSource
 import sg.maksim.robot.workcell.data.RobotJointDataSourceImpl
 import sg.maksim.robot.workcell.domain.repository.AppRepository
-import sg.maksim.robot.workcell.domain.repository.CrashReportRepository
 import sg.maksim.robot.workcell.domain.repository.RobotControlRepository
 import javax.inject.Singleton
 
@@ -32,10 +30,6 @@ interface NetworkModule {
         fun providesCrashReportUploader(store: CrashReportStore): CrashReportUploader =
             CrashReportUploaderImpl(store, BuildConfig.CRASH_REPORT_SERVER_URL)
     }
-
-    @Binds
-    @Singleton
-    fun providesCrashReportRepository(impl: CrashReportRepositoryImpl): CrashReportRepository
 
     @Binds
     @Singleton

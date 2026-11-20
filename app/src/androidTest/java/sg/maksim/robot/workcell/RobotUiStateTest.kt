@@ -3,10 +3,8 @@ package sg.maksim.robot.workcell
 import androidx.lifecycle.ViewModelStore
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -20,12 +18,10 @@ import sg.maksim.robot.workcell.data.RobotCommandRejectedException
 import sg.maksim.robot.workcell.data.RobotControlRepositoryImpl
 import sg.maksim.robot.workcell.data.RobotJointDataSource
 import sg.maksim.robot.workcell.data.RobotModeDataSourceImpl
-import sg.maksim.robot.workcell.domain.model.CrashReport
 import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.JointDirection
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.model.RobotState
-import sg.maksim.robot.workcell.domain.repository.CrashReportRepository
 import sg.maksim.robot.workcell.domain.validation.DefaultConnectionSettingsValidator
 import sg.maksim.robot.workcell.ui.view.RobotUiState
 import sg.maksim.robot.workcell.ui.view.WorkcellViewModel
@@ -355,18 +351,11 @@ class RobotUiStateTest {
                         connection.value = settings
                     }
                 }
-            val crashes =
-                object : CrashReportRepository {
-                    override fun observePendingCrashReports(): Flow<List<CrashReport>> = flowOf(emptyList())
-
-                    override suspend fun reportPendingCrashReports() = Unit
-                }
             val modeDataSource = RobotModeDataSourceImpl()
             model =
                 WorkcellViewModel(
                     AppRepositoryImpl(modeDataSource, preferences),
                     RobotControlRepositoryImpl(modeDataSource, preferences, source),
-                    crashes,
                     DefaultConnectionSettingsValidator(),
                 )
             store.put("robot", model)

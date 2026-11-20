@@ -7,11 +7,13 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import sg.maksim.robot.workcell.data.CrashReportStore
 import sg.maksim.robot.workcell.data.CrashReportStoreImpl
+import sg.maksim.robot.workcell.data.CrashUploadResult
 import sg.maksim.robot.workcell.di.AppComponent
 import sg.maksim.robot.workcell.di.DaggerAppComponent
 import java.io.File
 
 const val TAG = "Workcell"
+private const val CRASH_UPLOAD_TAG = "CrashUpload"
 
 class MyApp : Application() {
     lateinit var appComponent: AppComponent
@@ -29,7 +31,19 @@ class MyApp : Application() {
         appComponent = DaggerAppComponent.factory().create(this, crashReportStore)
         // Send the crashes saved before this start, including the one that ended the previous run.
         applicationScope.launch {
-            appComponent.crashReportRepository().reportPendingCrashReports()
+            logCrashUpload(appComponent.crashReportUploader().uploadPending())
+        }
+    }
+
+    private fun logCrashUpload(result: CrashUploadResult) {
+        if (result.error != null) {
+            AppLog.i(
+                CRASH_UPLOAD_TAG,
+                "Crash upload stopped: ${result.error}. Saved ${result.saved}, " +
+                    "skipped ${result.skipped}, ${result.remaining} left for the next app start.",
+            )
+        } else if (result.saved + result.skipped > 0) {
+            AppLog.i(CRASH_UPLOAD_TAG, "Crash upload finished: saved ${result.saved}, skipped ${result.skipped}.")
         }
     }
 }

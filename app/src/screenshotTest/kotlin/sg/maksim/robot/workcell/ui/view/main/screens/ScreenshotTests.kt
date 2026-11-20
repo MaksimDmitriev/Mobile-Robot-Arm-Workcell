@@ -18,18 +18,16 @@ import sg.maksim.robot.workcell.ui.view.RobotUiState
 
 class ScreenshotTests {
     @PreviewTest
-    @Preview(name = "Settings content - no crashes", showBackground = false, widthDp = 360, heightDp = 800)
+    @Preview(name = "Settings content - compact", showBackground = false, widthDp = 360, heightDp = 800)
     @Composable
-    fun SettingsContentNoCrashes() {
+    fun SettingsContentCompact() {
         ScreenshotRoot {
             SettingsContent(
                 uiState =
                     AppUiState(
                         connectionSettings = RobotConnectionSettings(ipAddress = "192.168.0.120", port = 5000),
-                        pendingCrashReportsCount = 0,
                     ),
                 onConnect = {},
-                onReportClick = {},
                 connectionValidation =
                     ConnectionValidation(
                         isValidIpAddress = { true },
@@ -40,18 +38,16 @@ class ScreenshotTests {
     }
 
     @PreviewTest
-    @Preview(name = "Settings content - no crashes (dark)", showBackground = false, widthDp = 360, heightDp = 800)
+    @Preview(name = "Settings content - compact (dark)", showBackground = false, widthDp = 360, heightDp = 800)
     @Composable
-    fun SettingsContentNoCrashesDark() {
+    fun SettingsContentCompactDark() {
         ScreenshotRoot(darkTheme = true) {
             SettingsContent(
                 uiState =
                     AppUiState(
                         connectionSettings = RobotConnectionSettings(ipAddress = "192.168.0.120", port = 5000),
-                        pendingCrashReportsCount = 0,
                     ),
                 onConnect = {},
-                onReportClick = {},
                 connectionValidation =
                     ConnectionValidation(
                         isValidIpAddress = { true },
@@ -62,18 +58,16 @@ class ScreenshotTests {
     }
 
     @PreviewTest
-    @Preview(name = "Settings content - crashes pending", showBackground = false, widthDp = 840, heightDp = 900)
+    @Preview(name = "Settings content - expanded", showBackground = false, widthDp = 840, heightDp = 900)
     @Composable
-    fun SettingsContentWithPendingCrashes() {
+    fun SettingsContentExpanded() {
         ScreenshotRoot {
             SettingsContent(
                 uiState =
                     AppUiState(
                         connectionSettings = RobotConnectionSettings(ipAddress = "10.0.0.2", port = 29999),
-                        pendingCrashReportsCount = 2,
                     ),
                 onConnect = {},
-                onReportClick = {},
                 connectionValidation =
                     ConnectionValidation(
                         isValidIpAddress = { true },
@@ -84,18 +78,16 @@ class ScreenshotTests {
     }
 
     @PreviewTest
-    @Preview(name = "Settings content - crashes pending (dark)", showBackground = false, widthDp = 840, heightDp = 900)
+    @Preview(name = "Settings content - expanded (dark)", showBackground = false, widthDp = 840, heightDp = 900)
     @Composable
-    fun SettingsContentWithPendingCrashesDark() {
+    fun SettingsContentExpandedDark() {
         ScreenshotRoot(darkTheme = true) {
             SettingsContent(
                 uiState =
                     AppUiState(
                         connectionSettings = RobotConnectionSettings(ipAddress = "10.0.0.2", port = 29999),
-                        pendingCrashReportsCount = 2,
                     ),
                 onConnect = {},
-                onReportClick = {},
                 connectionValidation =
                     ConnectionValidation(
                         isValidIpAddress = { true },

@@ -70,7 +70,6 @@ fun SettingsScreen(
     SettingsContent(
         uiState = uiState.app,
         onConnect = viewModel::setConnectionSettings,
-        onReportClick = viewModel::reportPendingCrashReports,
         connectionValidation =
             ConnectionValidation(
                 isValidIpAddress = viewModel::isValidIpAddress,
@@ -88,7 +87,6 @@ fun SettingsScreen(
 fun SettingsContent(
     uiState: AppUiState,
     onConnect: (RobotConnectionSettings) -> Unit,
-    onReportClick: () -> Unit,
     connectionValidation: ConnectionValidation,
     modifier: Modifier = Modifier,
 ) {
@@ -107,10 +105,6 @@ fun SettingsContent(
             onConnect = onConnect,
             isValidIpAddress = connectionValidation.isValidIpAddress,
             parsePort = connectionValidation.parsePort,
-        )
-        ReportCrashCard(
-            hasCrashesToReport = uiState.pendingCrashReportsCount > 0,
-            onReportClick = onReportClick,
         )
         DebugCrashCard()
         AboutCard()
@@ -256,33 +250,6 @@ private fun SettingsButton(
             overflow = TextOverflow.Ellipsis,
         )
     }
-}
-
-@Composable
-fun ReportCrashCard(
-    hasCrashesToReport: Boolean,
-    onReportClick: () -> Unit,
-) {
-    SettingsCard(
-        title = sectionTitle(R.string.settings_report_crash_title),
-        content = {
-            Column {
-                val message =
-                    if (hasCrashesToReport) {
-                        R.string.settings_report_crashes_message
-                    } else {
-                        R.string.settings_report_no_crashes_message
-                    }
-                SettingsBodyText(text = stringResource(message))
-                Spacer(modifier = Modifier.height(Dimens.paddingMedium))
-                SettingsButton(
-                    enabled = hasCrashesToReport,
-                    text = stringResource(R.string.settings_report),
-                    onClick = onReportClick,
-                )
-            }
-        },
-    )
 }
 
 @Composable

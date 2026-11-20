@@ -11,7 +11,6 @@ import sg.maksim.robot.workcell.domain.model.JointDirection
 import sg.maksim.robot.workcell.domain.model.OperationMode
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.repository.AppRepository
-import sg.maksim.robot.workcell.domain.repository.CrashReportRepository
 import sg.maksim.robot.workcell.domain.repository.RobotControlRepository
 import sg.maksim.robot.workcell.domain.validation.ConnectionSettingsValidator
 import sg.maksim.robot.workcell.util.safeLaunch
@@ -22,7 +21,6 @@ class WorkcellViewModel
     constructor(
         private val appRepository: AppRepository,
         private val robotControlRepository: RobotControlRepository,
-        private val crashReportRepository: CrashReportRepository,
         private val connectionSettingsValidator: ConnectionSettingsValidator,
     ) : ViewModel() {
         private val _ui = MutableStateFlow(WorkcellUiState())
@@ -56,15 +54,13 @@ class WorkcellViewModel
                     robotControlRepository.observeRobotState(),
                     appRepository.observeMode(),
                     appRepository.observeConnectionSettings(),
-                    crashReportRepository.observePendingCrashReports(),
                     operations.state,
-                ) { robot, mode, connection, pendingCrashReports, robotUiState ->
+                ) { robot, mode, connection, robotUiState ->
                     WorkcellUiState(
                         app =
                             AppUiState(
                                 selectedMode = mode,
                                 connectionSettings = connection,
-                                pendingCrashReportsCount = pendingCrashReports.size,
                             ),
                         robot =
                             RobotControlUiState(
@@ -92,12 +88,6 @@ class WorkcellViewModel
             operations.run(RobotUiState.Connecting) {
                 appRepository.setConnectionSettings(settings)
                 robotControlRepository.connect()
-            }
-        }
-
-        fun reportPendingCrashReports() {
-            safeLaunch {
-                crashReportRepository.reportPendingCrashReports()
             }
         }
 

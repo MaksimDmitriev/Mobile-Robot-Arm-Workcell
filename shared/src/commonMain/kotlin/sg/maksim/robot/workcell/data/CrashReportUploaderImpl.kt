@@ -7,8 +7,6 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.io.IOException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -32,28 +30,24 @@ class CrashReportUploaderImpl internal constructor(
     AutoCloseable {
     constructor(store: CrashReportStore, serverUrl: String) : this(store, serverUrl, createPlatformHttpClient())
 
-    // An upload at app start and one from the Report button never run at the same time.
-    private val mutex = Mutex()
-
-    override suspend fun uploadPending(): CrashUploadResult =
-        mutex.withLock {
-            val batches = store.loadAll().chunked(MAX_CRASHES_PER_REQUEST)
-            var saved = 0
-            var skipped = 0
-            for ((index, batch) in batches.withIndex()) {
-                when (val outcome = send(batch)) {
-                    is BatchOutcome.Accepted -> {
-                        saved += outcome.saved
-                        skipped += outcome.skipped
-                    }
-                    is BatchOutcome.Failed -> {
-                        val remaining = batches.drop(index).sumOf { it.size }
-                        return@withLock CrashUploadResult(saved, skipped, remaining, outcome.error)
-                    }
+    override suspend fun uploadPending(): CrashUploadResult {
+        val batches = store.loadAll().chunked(MAX_CRASHES_PER_REQUEST)
+        var saved = 0
+        var skipped = 0
+        for ((index, batch) in batches.withIndex()) {
+            when (val outcome = send(batch)) {
+                is BatchOutcome.Accepted -> {
+                    saved += outcome.saved
+                    skipped += outcome.skipped
+                }
+                is BatchOutcome.Failed -> {
+                    val remaining = batches.drop(index).sumOf { it.size }
+                    return CrashUploadResult(saved, skipped, remaining, outcome.error)
                 }
             }
-            CrashUploadResult(saved, skipped, remaining = 0, error = null)
         }
+        return CrashUploadResult(saved, skipped, remaining = 0, error = null)
+    }
 
     override fun close() {
         client.close()
