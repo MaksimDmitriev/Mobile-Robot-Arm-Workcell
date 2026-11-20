@@ -152,8 +152,7 @@ private class HeldRobotServer : AutoCloseable {
     }
 
     /** Waits for the next request to reach the robot and returns its request line. */
-    fun awaitRequest(): String =
-        checkNotNull(requests.poll(WAIT_SECONDS, TimeUnit.SECONDS)) { "No request reached the robot" }
+    fun awaitRequest(): String = checkNotNull(requests.poll(WAIT_SECONDS, TimeUnit.SECONDS)) { "No request reached the robot" }
 
     /** Lets one held request get its response. */
     fun release() = releases.release()
