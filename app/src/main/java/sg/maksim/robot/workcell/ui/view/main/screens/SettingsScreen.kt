@@ -92,6 +92,7 @@ fun SettingsScreen(
  * Reusable settings UI that can be shown as a full screen (SingleColumn)
  * or as a side panel (TwoColumns).
  */
+@Suppress("LongParameterList")
 @Composable
 fun SettingsContent(
     uiState: AppUiState,
