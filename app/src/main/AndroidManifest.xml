@@ -17,7 +17,7 @@
         <activity
             android:name="sg.maksim.robot.workcell.ui.view.main.WorkcellActivity"
             android:exported="true"
-            android:theme="@style/Theme.MyApplication">
+            android:theme="@style/Theme.MyApplication.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
