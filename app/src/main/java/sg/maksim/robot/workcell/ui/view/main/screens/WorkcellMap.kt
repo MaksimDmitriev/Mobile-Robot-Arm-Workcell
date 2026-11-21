@@ -101,7 +101,7 @@ internal fun WorkcellMap(
                     modifier = Modifier.weight(1f),
                     contentAlignment = Alignment.Center,
                 ) {
-                    size.arm.Draw(Modifier.size(size.armSize))
+                    AutoArm(phase, milestone, size, Modifier.size(size.armSize))
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(size.gap)) {
                     Station(AutoTransfer.First.destination, firstTransfer.destination, size)
