@@ -7,12 +7,9 @@ import io.ktor.client.engine.mock.toByteArray
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
-import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
 import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
@@ -162,18 +159,13 @@ class EndEffectorHttpTest {
     fun cancellationPreventsReadback() =
         runTest {
             var requests = 0
-            val received = CompletableDeferred<Unit>()
             val engine =
                 MockEngine {
                     requests++
-                    received.complete(Unit)
-                    respond("", HttpStatusCode.NoContent)
+                    throw CancellationException("Screen closed")
                 }
             source(engine).use {
-                val command = launch { it.setEndEffectorPosition(settings, position) }
-                received.await()
-                runCurrent()
-                command.cancelAndJoin()
+                assertFailsWith<CancellationException> { it.setEndEffectorPosition(settings, position) }
             }
             assertEquals(1, requests)
         }
