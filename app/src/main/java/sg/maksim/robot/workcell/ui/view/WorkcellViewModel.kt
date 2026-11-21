@@ -16,6 +16,9 @@ import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.repository.AppRepository
 import sg.maksim.robot.workcell.domain.repository.RobotControlRepository
 import sg.maksim.robot.workcell.domain.validation.ConnectionSettingsValidator
+import sg.maksim.robot.workcell.nav.NavRoutes
+import sg.maksim.robot.workcell.util.EventContract
+import sg.maksim.robot.workcell.util.MobileEventRecorder
 import sg.maksim.robot.workcell.util.safeLaunch
 import java.io.IOException
 import javax.inject.Inject
@@ -27,6 +30,7 @@ class WorkcellViewModel
         private val appRepository: AppRepository,
         private val robotControlRepository: RobotControlRepository,
         private val connectionSettingsValidator: ConnectionSettingsValidator,
+        private val mobileEventRecorder: MobileEventRecorder,
     ) : ViewModel() {
         private val _ui = MutableStateFlow(WorkcellUiState())
         val ui: StateFlow<WorkcellUiState> = _ui.asStateFlow()
@@ -37,6 +41,28 @@ class WorkcellViewModel
         private val _autoRun = MutableStateFlow<AutoRun?>(null)
         val autoRun: StateFlow<AutoRun?> = _autoRun.asStateFlow()
         private var stopRequestInFlight = false
+
+        fun onScreenStarted(route: NavRoutes) {
+            mobileEventRecorder.record(EventContract.EVENT_SCREEN_START, mapOf("screen" to route.screenName))
+        }
+
+        fun onScreenStopped(route: NavRoutes) {
+            mobileEventRecorder.record(EventContract.EVENT_SCREEN_STOP, mapOf("screen" to route.screenName))
+        }
+
+        fun onNavigationPressed(route: NavRoutes) {
+            val event =
+                when (route) {
+                    NavRoutes.MANUAL_CONTROL -> EventContract.EVENT_MANUAL_PRESSED
+                    NavRoutes.AUTO_CONTROL -> EventContract.EVENT_AUTO_PRESSED
+                    NavRoutes.SETTINGS -> EventContract.EVENT_SETTINGS_PRESSED
+                }
+            mobileEventRecorder.record(event, emptyMap())
+        }
+
+        fun onConnectPressed() {
+            mobileEventRecorder.record(EventContract.EVENT_CONNECT_PRESSED, emptyMap())
+        }
 
         fun dismissMessage(id: Long) {
             operations.dismissMessage(id)

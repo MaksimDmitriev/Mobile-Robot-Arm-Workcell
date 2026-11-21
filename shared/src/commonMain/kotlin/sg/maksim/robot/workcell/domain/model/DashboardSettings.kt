@@ -1,11 +1,11 @@
 package sg.maksim.robot.workcell.domain.model
 
-/** Where the web dashboard's API listens. Crash reports are sent here. */
+/** Where the web dashboard's API listens for crash reports and mobile events. */
 data class DashboardSettings(
     val ipAddress: String,
     val port: Int,
 ) {
-    /** The address crash reports are posted to, without a trailing slash. */
+    /** The dashboard API address, without a trailing slash. */
     val baseUrl: String get() = "http://$ipAddress:$port"
 
     companion object {
