@@ -26,6 +26,7 @@ adaptive = "1.2.0"
 kover = "0.9.6"
 screenshot = "0.0.1-alpha13"
 coreKtx = "1.17.0"
+coreSplashscreen = "1.2.0"
 androidLint = "32.0.1"
 desugarJdkLibs = "2.1.5"
 
@@ -62,6 +63,7 @@ androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "l
 androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "coreSplashscreen" }
 mockito-core = { group = "org.mockito", name = "mockito-core", version.ref = "mockito" }
 android-tools-lint-api = { group = "com.android.tools.lint", name = "lint-api", version.ref = "androidLint" }
 android-tools-lint-checks = { group = "com.android.tools.lint", name = "lint-checks", version.ref = "androidLint" }
