@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.ui.theme.isAutoDarkTheme
@@ -22,9 +23,12 @@ internal enum class AutoArtwork(
     ;
 
     @Composable
+    fun painter(): Painter = painterResource(if (isAutoDarkTheme()) dark else light)
+
+    @Composable
     fun Draw(modifier: Modifier) {
         Image(
-            painter = painterResource(if (isAutoDarkTheme()) dark else light),
+            painter = painter(),
             contentDescription = null,
             modifier = modifier,
         )
