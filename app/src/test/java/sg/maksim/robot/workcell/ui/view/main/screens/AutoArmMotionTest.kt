@@ -4,6 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import sg.maksim.robot.workcell.domain.model.AutoMilestone
 
+private const val EXPECTED_CONTROLLER_MOVE_MILLIS = 3_000
+
 class AutoArmMotionTest {
     @Test
     fun activeRunPointsTowardTheNextStation() {
@@ -19,6 +21,7 @@ class AutoArmMotionTest {
             val motion = AutoArmMotion.forPhase(AutoControlPhase.Running, milestone)
             assertEquals(confirmed, motion.confirmedDirection)
             assertEquals(next, motion.moves.last().direction)
+            assertEquals(EXPECTED_CONTROLLER_MOVE_MILLIS, motion.moves.sumOf { it.durationMillis })
         }
     }
 
@@ -36,6 +39,7 @@ class AutoArmMotionTest {
         val returning = AutoArmMotion.forPhase(AutoControlPhase.ReturningHome, milestone)
         assertEquals(AutoArmDirection.LowerRight, returning.confirmedDirection)
         assertEquals(AutoArmDirection.Home, returning.moves.last().direction)
+        assertEquals(EXPECTED_CONTROLLER_MOVE_MILLIS, returning.moves.sumOf { it.durationMillis })
 
         for (phase in listOf(AutoControlPhase.JobComplete, AutoControlPhase.Ready, AutoControlPhase.NotReady)) {
             assertEquals(AutoArmMotion.Home, AutoArmMotion.forPhase(phase, milestone))

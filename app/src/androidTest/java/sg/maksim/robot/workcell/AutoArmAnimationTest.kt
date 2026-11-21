@@ -43,10 +43,10 @@ class AutoArmAnimationTest {
         val home = arm.captureToImage().asAndroidBitmap()
 
         composeRule.runOnIdle { phase.value = AutoControlPhase.Running }
-        composeRule.mainClock.advanceTimeBy(300)
+        composeRule.mainClock.advanceTimeBy(1_000)
         val approaching = arm.captureToImage().asAndroidBitmap()
         assertFalse(home.sameAs(approaching))
-        composeRule.mainClock.advanceTimeBy(300)
+        composeRule.mainClock.advanceTimeBy(1_000)
         assertFalse(approaching.sameAs(arm.captureToImage().asAndroidBitmap()))
 
         composeRule.runOnIdle { phase.value = AutoControlPhase.StopRequested }

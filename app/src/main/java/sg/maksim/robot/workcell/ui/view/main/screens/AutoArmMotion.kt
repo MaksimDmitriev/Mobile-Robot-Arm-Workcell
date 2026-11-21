@@ -27,24 +27,28 @@ internal enum class AutoArmDirection(val pose: AutoArmPose) {
 
 internal data class AutoArmMove(val direction: AutoArmDirection, val durationMillis: Int)
 
+// Matches MOVE_DURATION_SECONDS for each turn in the MasterPi command server.
+private const val CONTROLLER_MOVE_MILLIS = 3_000
+private const val VIA_HOME_MILLIS = CONTROLLER_MOVE_MILLIS / 2
+
 internal enum class AutoArmMotion(
     val confirmedDirection: AutoArmDirection,
     vararg val moves: AutoArmMove,
 ) {
     Home(AutoArmDirection.Home),
-    ApproachFirst(AutoArmDirection.Home, AutoArmMove(AutoArmDirection.UpperLeft, 880)),
-    CarryFirst(AutoArmDirection.UpperLeft, AutoArmMove(AutoArmDirection.UpperRight, 700)),
+    ApproachFirst(AutoArmDirection.Home, AutoArmMove(AutoArmDirection.UpperLeft, CONTROLLER_MOVE_MILLIS)),
+    CarryFirst(AutoArmDirection.UpperLeft, AutoArmMove(AutoArmDirection.UpperRight, CONTROLLER_MOVE_MILLIS)),
     ApproachSecond(
         AutoArmDirection.UpperRight,
-        AutoArmMove(AutoArmDirection.Home, 680),
-        AutoArmMove(AutoArmDirection.LowerLeft, 700),
+        AutoArmMove(AutoArmDirection.Home, VIA_HOME_MILLIS),
+        AutoArmMove(AutoArmDirection.LowerLeft, VIA_HOME_MILLIS),
     ),
     CarrySecond(
         AutoArmDirection.LowerLeft,
-        AutoArmMove(AutoArmDirection.Home, 700),
-        AutoArmMove(AutoArmDirection.LowerRight, 700),
+        AutoArmMove(AutoArmDirection.Home, VIA_HOME_MILLIS),
+        AutoArmMove(AutoArmDirection.LowerRight, VIA_HOME_MILLIS),
     ),
-    ReturnHome(AutoArmDirection.LowerRight, AutoArmMove(AutoArmDirection.Home, 1040)),
+    ReturnHome(AutoArmDirection.LowerRight, AutoArmMove(AutoArmDirection.Home, CONTROLLER_MOVE_MILLIS)),
     ;
 
     companion object {
