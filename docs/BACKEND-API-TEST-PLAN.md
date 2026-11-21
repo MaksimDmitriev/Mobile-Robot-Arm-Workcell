@@ -98,9 +98,9 @@ Enter a previously verified reachable target in the vertically stacked
 Expected:
 
 - XYZ POST returns **204** after the movement operation.
-- The shared client waits an additional **six seconds after acknowledgment**,
-  then sends `GET /state`, expecting **200**.
-- Controls remain disabled through the movement, delay, and readback.
+- The shared client sends `GET /state` immediately after acknowledgment,
+  expecting **200**.
+- Controls remain disabled through the movement and readback.
 - All joint and XYZ drafts refresh together after successful readback.
 
 Record the verified target used: X: ______ cm, Y: ______ cm, Z: ______ cm.
@@ -157,7 +157,7 @@ received no HTTP response.
 
 1. Send a previously verified reachable XYZ target.
 2. Watch the robot log until the XYZ POST returns **204**.
-3. During the client's additional six-second delay, turn off Android Wi-Fi.
+3. Turn off Android Wi-Fi immediately.
 4. Wait for the subsequent state request to fail.
 
 Expected snackbar:
@@ -366,7 +366,7 @@ and leave its checkbox unchecked.
 - [ ] S2: Single angle 204 → 200 — actual result: ________________
 - [ ] S3: All angles 204 → 200 — actual result: __________________
 - [ ] S4: Increase/decrease 204 → 200 — actual result: ____________
-- [ ] S5: Reachable XYZ 204 → delay → 200 — actual result: ________
+- [ ] S5: Reachable XYZ 204 → 200 — actual result: _______________
 - [ ] S6: Unchanged target 204 → 200 — actual result: _____________
 - [ ] F1: Upper/lower limit 409 — actual result: _________________
 - [ ] F2: Unreachable XYZ 422 — actual result: ___________________

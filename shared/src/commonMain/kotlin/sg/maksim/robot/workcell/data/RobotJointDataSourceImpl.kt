@@ -16,7 +16,6 @@ import io.ktor.http.contentType
 import io.ktor.http.encodedPath
 import io.ktor.http.isSuccess
 import io.ktor.serialization.ContentConvertException
-import kotlinx.coroutines.delay
 import kotlinx.io.IOException
 import kotlinx.serialization.SerializationException
 import sg.maksim.robot.workcell.domain.model.AutoRun
@@ -26,9 +25,7 @@ import sg.maksim.robot.workcell.domain.model.JointDirection
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.model.RobotState
 import kotlin.coroutines.cancellation.CancellationException
-import kotlin.time.Duration.Companion.milliseconds
 
-internal const val COMMAND_READBACK_DELAY_MILLIS = 6_000L
 private const val READBACK_FAILED_MESSAGE = "Command sent, but readback failed. Check robot state before retrying."
 
 // These command responses mean no movement was dispatched; controller failures (503) may be ambiguous.
@@ -77,7 +74,6 @@ class RobotJointDataSourceImpl internal constructor(
             RobotApiEndpoints.END_EFFECTOR_POSITION,
             robotJson.encodeToString(EndEffectorPositionPayload(position.x, position.y, position.z)),
         )
-        delay(COMMAND_READBACK_DELAY_MILLIS.milliseconds)
         return readAfterCommand(settings)
     }
 

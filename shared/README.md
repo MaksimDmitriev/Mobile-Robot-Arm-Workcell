@@ -166,9 +166,9 @@ dashboard `KinematicsArm.move_to` pitch defaults (-90, -90, 0), with a
 three-second movement duration and the existing shared controller board.
 
 The successful XYZ acknowledgment is **204 No Content**, with no JSON body.
-After acknowledgment, `COMMAND_READBACK_DELAY_MILLIS` waits six seconds in
-`commonMain` before reading the complete robot state. This behavior applies to Android
-and future iOS callers. Android shows X (cm), Y (cm), Z (cm) in a column below
+The robot returns it only after the SDK-reported movement duration has elapsed,
+so the shared client reads the complete robot state immediately, as it does for
+joint commands. This behavior applies to Android and future iOS callers. Android shows X (cm), Y (cm), Z (cm) in a column below
 the joint controls, with a Send position to robot button. Typing does not send
 requests. The existing busy state excludes overlapping movement commands.
 
@@ -206,8 +206,8 @@ succeeds with 204.
 ## Observed state and UI drafts
 
 Connect and all movement methods use the combined `/state` response. Each command
-returns the actual `RobotState` from one GET: angle and step readback begin immediately
-after acknowledgment, while XYZ commands retain the six-second delay. There are
+returns the actual `RobotState` from one GET immediately
+after acknowledgment. There are
 no additional coordinate GET requests and no automatic command retries.
 
 The repository publishes the complete state in one update and advances
