@@ -14,6 +14,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.io.IOException
 import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import kotlin.test.Test
@@ -96,7 +97,7 @@ class EndEffectorHttpTest {
         }
 
     @Test
-    fun waitsSixSecondsAfterAcknowledgment() =
+    fun readsStateImmediatelyAfterAcknowledgment() =
         runTest {
             var acknowledgedAt = 0L
             var readAt = 0L
@@ -112,7 +113,24 @@ class EndEffectorHttpTest {
                     }
                 }
             source(engine).use { it.setEndEffectorPosition(settings, position) }
-            assertEquals(6000L, readAt - acknowledgedAt)
+            assertEquals(0L, readAt - acknowledgedAt)
+        }
+
+    @Test
+    fun transportFailureAfterAcknowledgmentReportsReadbackFailure() =
+        runTest {
+            val message = "Localized readback failure"
+            val engine =
+                MockEngine { request ->
+                    if (request.url.encodedPath == "/state") {
+                        throw IOException("Software caused connection abort")
+                    }
+                    respond("", HttpStatusCode.NoContent)
+                }
+            RobotJointDataSourceImpl(HttpClient(engine) { configureRobotClient() }, message).use {
+                val error = assertFailsWith<IOException> { it.setEndEffectorPosition(settings, position) }
+                assertEquals(message, error.message)
+            }
         }
 
     @Test
