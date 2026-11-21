@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.domain.model.AutoRunStatus
@@ -70,6 +71,13 @@ fun WorkcellApp() {
     val displayArea = rememberScreenDisplayArea()
     val displayedRoute = if (robotUiState == RobotUiState.ExecutingAutoCommand) NavRoutes.AUTO_CONTROL else route
 
+    if (displayedRoute != NavRoutes.SETTINGS) {
+        TrackVisibleScreen(displayedRoute, viewModel)
+    }
+    if (displayedRoute == NavRoutes.SETTINGS || displayArea == ScreenDisplayArea.TWO_COLUMNS) {
+        TrackVisibleScreen(NavRoutes.SETTINGS, viewModel)
+    }
+
     // If we switch into a two-column layout, Settings becomes a side panel (not a route).
     LaunchedEffect(displayArea, route) {
         if (displayArea == ScreenDisplayArea.TWO_COLUMNS && route == NavRoutes.SETTINGS) {
@@ -78,7 +86,11 @@ fun WorkcellApp() {
     }
 
     val canStopAuto = autoRun?.status == AutoRunStatus.Running
-    val navigation = WorkcellNavigation(displayedRoute, robotUiState, canStopAuto) { route = it }
+    val navigation =
+        WorkcellNavigation(displayedRoute, robotUiState, canStopAuto) {
+            viewModel.onNavigationPressed(it)
+            route = it
+        }
     when (displayArea) {
         ScreenDisplayArea.SINGLE_COLUMN ->
             WorkcellScreenSingleColumn(
@@ -93,6 +105,19 @@ fun WorkcellApp() {
                 snackbarHostState = snackbarHostState,
                 onStopAuto = viewModel::stopAuto,
             )
+    }
+}
+
+@Composable
+private fun TrackVisibleScreen(
+    route: NavRoutes,
+    viewModel: WorkcellViewModel,
+) {
+    LifecycleStartEffect(route) {
+        viewModel.onScreenStarted(route)
+        onStopOrDispose {
+            viewModel.onScreenStopped(route)
+        }
     }
 }
 

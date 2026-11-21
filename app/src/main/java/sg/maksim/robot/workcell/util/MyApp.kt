@@ -28,7 +28,8 @@ class MyApp : Application() {
         // so crashes during Dagger setup are saved too.
         val crashReportStore = CrashReportStoreImpl(File(filesDir, CrashReportStore.DIRECTORY_NAME).path)
         CrashReporter.install(this, crashReportStore)
-        appComponent = DaggerAppComponent.factory().create(this, crashReportStore)
+        appComponent = DaggerAppComponent.factory().create(this, crashReportStore, applicationScope)
+        appComponent.mobileEventRecorder().record(EventContract.EVENT_APP_START, emptyMap())
         // Send the crashes saved before this start, including the one that ended the previous run.
         applicationScope.launch {
             logCrashUpload(appComponent.crashReportUploader().uploadPending())

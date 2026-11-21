@@ -4,8 +4,10 @@ import android.content.Context
 import androidx.lifecycle.ViewModelProvider
 import dagger.BindsInstance
 import dagger.Component
+import kotlinx.coroutines.CoroutineScope
 import sg.maksim.robot.workcell.data.CrashReportStore
 import sg.maksim.robot.workcell.data.CrashReportUploader
+import sg.maksim.robot.workcell.util.MobileEventRecorder
 import javax.inject.Singleton
 
 @Singleton
@@ -23,11 +25,14 @@ interface AppComponent {
 
     fun crashReportUploader(): CrashReportUploader
 
+    fun mobileEventRecorder(): MobileEventRecorder
+
     @Component.Factory
     interface Factory {
         fun create(
             @BindsInstance context: Context,
             @BindsInstance crashReportStore: CrashReportStore,
+            @BindsInstance applicationScope: CoroutineScope,
         ): AppComponent
     }
 }

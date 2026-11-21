@@ -4,6 +4,7 @@ import android.content.Context
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.data.AppRepositoryImpl
@@ -11,11 +12,14 @@ import sg.maksim.robot.workcell.data.CrashReportStore
 import sg.maksim.robot.workcell.data.CrashReportUploader
 import sg.maksim.robot.workcell.data.CrashReportUploaderImpl
 import sg.maksim.robot.workcell.data.DashboardPreferences
+import sg.maksim.robot.workcell.data.MobileEventUploader
 import sg.maksim.robot.workcell.data.RobotControlRepositoryImpl
 import sg.maksim.robot.workcell.data.RobotJointDataSource
 import sg.maksim.robot.workcell.data.RobotJointDataSourceImpl
 import sg.maksim.robot.workcell.domain.repository.AppRepository
 import sg.maksim.robot.workcell.domain.repository.RobotControlRepository
+import sg.maksim.robot.workcell.util.MobileEventRecorder
+import sg.maksim.robot.workcell.util.MobileInstrumentation
 import javax.inject.Singleton
 
 @Module
@@ -32,6 +36,16 @@ interface NetworkModule {
             store: CrashReportStore,
             dashboardPreferences: DashboardPreferences,
         ): CrashReportUploader = CrashReportUploaderImpl(store) { dashboardPreferences.dashboard.first().baseUrl }
+
+        @Provides
+        @Singleton
+        fun providesMobileEventRecorder(
+            applicationScope: CoroutineScope,
+            dashboardPreferences: DashboardPreferences,
+        ): MobileEventRecorder {
+            val uploader = MobileEventUploader { dashboardPreferences.dashboard.first().baseUrl }
+            return MobileInstrumentation(applicationScope, uploader::upload)
+        }
     }
 
     @Binds

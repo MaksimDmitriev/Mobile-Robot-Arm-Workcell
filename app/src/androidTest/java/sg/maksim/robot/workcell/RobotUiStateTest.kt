@@ -26,9 +26,12 @@ import sg.maksim.robot.workcell.domain.model.JointDirection
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.model.RobotState
 import sg.maksim.robot.workcell.domain.validation.DefaultConnectionSettingsValidator
+import sg.maksim.robot.workcell.nav.NavRoutes
 import sg.maksim.robot.workcell.ui.view.RobotOperations
 import sg.maksim.robot.workcell.ui.view.RobotUiState
 import sg.maksim.robot.workcell.ui.view.WorkcellViewModel
+import sg.maksim.robot.workcell.util.EventContract
+import sg.maksim.robot.workcell.util.MobileEventRecorder
 import java.io.IOException
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.time.Duration.Companion.milliseconds
@@ -36,6 +39,35 @@ import kotlin.time.Duration.Companion.milliseconds
 class RobotUiStateTest {
     private val store = ViewModelStore()
     private val source = SuspendedJointDataSource()
+
+    @Test
+    fun screenAndButtonActionsRecordMobileEvents() {
+        val events = mutableListOf<Pair<String, Map<String, String>>>()
+        val model = createModel { name, params -> events += name to params }
+
+        onMain {
+            model.onScreenStarted(NavRoutes.MANUAL_CONTROL)
+            model.onNavigationPressed(NavRoutes.AUTO_CONTROL)
+            model.onScreenStopped(NavRoutes.MANUAL_CONTROL)
+            model.onScreenStarted(NavRoutes.AUTO_CONTROL)
+            model.onNavigationPressed(NavRoutes.MANUAL_CONTROL)
+            model.onNavigationPressed(NavRoutes.SETTINGS)
+            model.onConnectPressed()
+        }
+
+        assertEquals(
+            listOf(
+                EventContract.EVENT_SCREEN_START to mapOf("screen" to "Manual"),
+                EventContract.EVENT_AUTO_PRESSED to emptyMap(),
+                EventContract.EVENT_SCREEN_STOP to mapOf("screen" to "Manual"),
+                EventContract.EVENT_SCREEN_START to mapOf("screen" to "Auto"),
+                EventContract.EVENT_MANUAL_PRESSED to emptyMap(),
+                EventContract.EVENT_SETTINGS_PRESSED to emptyMap(),
+                EventContract.EVENT_CONNECT_PRESSED to emptyMap(),
+            ),
+            events,
+        )
+    }
 
     @Test
     fun disconnectedManualCommandsAreIgnoredButConnectingEnablesThem() =
@@ -392,7 +424,7 @@ class RobotUiStateTest {
     private suspend fun awaitMessage(model: WorkcellViewModel): String =
         withTimeout(TIMEOUT_MILLIS.milliseconds) { model.messages.first { it.isNotEmpty() }.first().message }
 
-    private fun createModel(): WorkcellViewModel {
+    private fun createModel(mobileEventRecorder: MobileEventRecorder = MobileEventRecorder { _, _ -> }): WorkcellViewModel {
         lateinit var model: WorkcellViewModel
         onMain {
             val preferences =
@@ -417,6 +449,7 @@ class RobotUiStateTest {
                     AppRepositoryImpl(modeDataSource, preferences, dashboardPreferences),
                     RobotControlRepositoryImpl(preferences, source),
                     DefaultConnectionSettingsValidator(),
+                    mobileEventRecorder,
                 )
             store.put("robot", model)
         }

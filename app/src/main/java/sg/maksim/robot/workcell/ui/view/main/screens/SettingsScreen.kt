@@ -85,6 +85,7 @@ fun SettingsScreen(
                 parsePort = viewModel::parsePort,
             ),
         modifier = modifier,
+        onConnectPressed = viewModel::onConnectPressed,
     )
 }
 
@@ -101,6 +102,7 @@ fun SettingsContent(
     connectionValidation: ConnectionValidation,
     modifier: Modifier = Modifier,
     connectionBusy: Boolean = false,
+    onConnectPressed: () -> Unit = {},
 ) {
     val scrollState = rememberScrollState()
 
@@ -125,6 +127,7 @@ fun SettingsContent(
             isValidIpAddress = connectionValidation.isValidIpAddress,
             parsePort = connectionValidation.parsePort,
             busy = connectionBusy,
+            onButtonPressed = onConnectPressed,
         )
         AddressCard(
             labels =
@@ -162,6 +165,7 @@ private fun AddressCard(
     parsePort: (String) -> Int?,
     modifier: Modifier = Modifier,
     busy: Boolean = false,
+    onButtonPressed: () -> Unit = {},
 ) {
     val focusManager = LocalFocusManager.current
     val inputModeManager = LocalInputModeManager.current
@@ -188,6 +192,7 @@ private fun AddressCard(
     }
     val formState =
         ConnectionFormState(
+            labels = labels,
             ipAddress = ipAddress,
             portText = portText,
             canSubmit = canSubmit,
@@ -199,16 +204,20 @@ private fun AddressCard(
         content = {
             AddressCardForm(
                 state = formState,
-                labels = labels,
                 onIpAddressChange = { ipAddress = it },
                 onPortTextChange = { portText = it },
                 onSubmitClick = onSubmitClick,
+                onButtonClick = {
+                    onButtonPressed()
+                    onSubmitClick()
+                },
             )
         },
     )
 }
 
 private data class ConnectionFormState(
+    val labels: AddressCardLabels,
     val ipAddress: String,
     val portText: String,
     val canSubmit: Boolean,
@@ -217,15 +226,15 @@ private data class ConnectionFormState(
 @Composable
 private fun AddressCardForm(
     state: ConnectionFormState,
-    labels: AddressCardLabels,
     onIpAddressChange: (String) -> Unit,
     onPortTextChange: (String) -> Unit,
     onSubmitClick: () -> Unit,
+    onButtonClick: () -> Unit,
 ) {
     ConnectionTextField(
         value = state.ipAddress,
         onValueChange = onIpAddressChange,
-        labelText = stringResource(labels.ipAddress),
+        labelText = stringResource(state.labels.ipAddress),
         keyboardType = KeyboardType.Decimal,
         onSubmit = onSubmitClick,
     )
@@ -243,9 +252,9 @@ private fun AddressCardForm(
     Spacer(modifier = Modifier.height(Dimens.paddingMedium))
 
     SettingsButton(
-        text = stringResource(labels.button),
+        text = stringResource(state.labels.button),
         enabled = state.canSubmit,
-        onClick = onSubmitClick,
+        onClick = onButtonClick,
     )
 }
 
