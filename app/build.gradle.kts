@@ -110,6 +110,11 @@ android {
     }
 }
 
+screenshotTests {
+    // CI and macOS differed on at most 0.0027% of pixels in the same render.
+    imageDifferenceThreshold = 0.00005f // 0.005% of pixels
+}
+
 fun runGitCommand(vararg args: String): String? =
     try {
         providers.exec {
