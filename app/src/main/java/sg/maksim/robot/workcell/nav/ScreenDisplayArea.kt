@@ -6,7 +6,7 @@ import androidx.compose.runtime.remember
 import sg.maksim.robot.workcell.ui.theme.Dimens
 import sg.maksim.robot.workcell.util.AppLog
 
-private const val TAG = "ScreenDisplayArea"
+private const val DISPLAY_AREA_TAG = "DisplayArea"
 
 enum class ScreenDisplayArea {
     SINGLE_COLUMN,
@@ -31,18 +31,18 @@ fun resolveScreenDisplayArea(
     when {
         isWidthAtLeastExpanded ->
             if (isHeightAtLeastMedium) {
-                AppLog.d(TAG, "width expanded, height medium")
+                AppLog.d(DISPLAY_AREA_TAG, "width expanded, height medium")
                 ScreenDisplayArea.TWO_COLUMNS
             } else {
-                AppLog.d(TAG, "width expanded, height less than medium")
+                AppLog.d(DISPLAY_AREA_TAG, "width expanded, height less than medium")
                 ScreenDisplayArea.SINGLE_COLUMN
             }
         isWidthAtLeastMedium -> {
-            AppLog.d(TAG, "width medium")
+            AppLog.d(DISPLAY_AREA_TAG, "width medium")
             ScreenDisplayArea.TWO_COLUMNS
         }
         else -> {
-            AppLog.d(TAG, "width compact")
+            AppLog.d(DISPLAY_AREA_TAG, "width compact")
             ScreenDisplayArea.SINGLE_COLUMN
         }
     }
@@ -68,7 +68,7 @@ fun rememberScreenDisplayArea(): ScreenDisplayArea {
                 isWidthAtLeastMedium =
                     windowSizeClass.isWidthAtLeastBreakpoint(Dimens.WIDTH_BREAKPOINT_MEDIUM),
             )
-        AppLog.d(TAG, "res=$res")
+        AppLog.d(DISPLAY_AREA_TAG, "res=$res")
         res
     }
 }
