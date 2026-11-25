@@ -113,6 +113,9 @@ class WorkcellViewModel
                     )
                 }.collect { _ui.value = it }
             }
+            operations.run(RobotUiState.Connecting) {
+                robotControlRepository.connect()
+            }
         }
 
         fun setMode(mode: OperationMode) {
