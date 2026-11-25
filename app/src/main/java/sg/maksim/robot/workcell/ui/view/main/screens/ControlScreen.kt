@@ -57,7 +57,7 @@ fun ControlScreen(
                 AutoControlContent(
                     phase = AutoControlPhase.forRun(robotState, autoRun),
                     milestone = autoRun?.milestone,
-                    canStart = robotState.canExecuteCommand(),
+                    canSendCommand = robotState.canExecuteCommand(),
                     onStart = viewModel::startAuto,
                     onReset = viewModel::resetAuto,
                 )

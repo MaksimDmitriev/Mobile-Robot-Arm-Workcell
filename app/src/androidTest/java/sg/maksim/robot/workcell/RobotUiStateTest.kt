@@ -19,7 +19,9 @@ import sg.maksim.robot.workcell.data.RobotCommandRejectedException
 import sg.maksim.robot.workcell.data.RobotControlRepositoryImpl
 import sg.maksim.robot.workcell.data.RobotJointDataSource
 import sg.maksim.robot.workcell.data.RobotModeDataSourceImpl
+import sg.maksim.robot.workcell.domain.model.AutoMilestone
 import sg.maksim.robot.workcell.domain.model.AutoRun
+import sg.maksim.robot.workcell.domain.model.AutoRunStatus
 import sg.maksim.robot.workcell.domain.model.DashboardSettings
 import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.JointDirection
@@ -114,6 +116,45 @@ class RobotUiStateTest {
             operations.run(RobotUiState.ExecutingManualCommand) { requests += "manual" }
             withTimeout(TIMEOUT_MILLIS.milliseconds) { operations.state.first { it == RobotUiState.Connected } }
             assertEquals(listOf("manual"), requests)
+        }
+
+    @Test
+    fun autoResetCommandsHomeAndClearsTheStoppedRunAfterReadback() =
+        runBlocking<Unit> {
+            val model = stopAutoRun()
+            onMain { model.resetAuto() }
+            source.awaitRequest()
+            awaitState(model, RobotUiState.ExecutingAutoCommand)
+
+            onMain { model.resetAuto() }
+            assertEquals(STOPPED_RUN, model.autoRun.value)
+            assertEquals(listOf("connect", "connect", "command"), source.requests.toList())
+            assertEquals(HOME_ANGLES, source.requestedAngles)
+
+            val homeReadback = ROBOT_STATE.copy(jointAnglesDegrees = HOME_ANGLES)
+            source.result.complete(homeReadback)
+            assertEquals(RobotUiState.Connected, awaitSettled(model))
+            assertEquals(null, model.autoRun.value)
+            assertEquals(homeReadback.copy(readbackRevision = 3), model.ui.value.robot.readings)
+        }
+
+    @Test
+    fun rejectedAutoResetKeepsTheStoppedRunAvailableForRetry() =
+        runBlocking<Unit> {
+            val model = stopAutoRun()
+            onMain { model.resetAuto() }
+            source.awaitRequest()
+            awaitState(model, RobotUiState.ExecutingAutoCommand)
+            source.result.completeExceptionally(RobotCommandRejectedException("Controller rejected Home"))
+
+            assertEquals("Controller rejected Home", awaitMessage(model))
+            assertEquals(RobotUiState.Connected, awaitSettled(model))
+            assertEquals(STOPPED_RUN, model.autoRun.value)
+
+            source.prepareNextRequest()
+            onMain { model.resetAuto() }
+            source.awaitRequest()
+            assertEquals(HOME_ANGLES, source.requestedAngles)
         }
 
     @After
@@ -421,6 +462,18 @@ class RobotUiStateTest {
         return model
     }
 
+    private suspend fun stopAutoRun(): WorkcellViewModel {
+        val model = connectModel()
+        source.autoRun = STOPPED_RUN
+        onMain { model.startAuto() }
+        source.awaitRequest()
+        awaitState(model, RobotUiState.ExecutingAutoCommand)
+        source.result.complete(ROBOT_STATE)
+        awaitState(model, RobotUiState.Connected)
+        source.prepareNextRequest()
+        return model
+    }
+
     private suspend fun awaitMessage(model: WorkcellViewModel): String =
         withTimeout(TIMEOUT_MILLIS.milliseconds) { model.messages.first { it.isNotEmpty() }.first().message }
 
@@ -476,10 +529,12 @@ class RobotUiStateTest {
     private class SuspendedJointDataSource : RobotJointDataSource {
         val requests = CopyOnWriteArrayList<String>()
         val connectionSettings = CopyOnWriteArrayList<RobotConnectionSettings>()
+        var autoRun: AutoRun? = null
+        var requestedAngles: Map<String, Float>? = null
         var result = CompletableDeferred<RobotState>()
         private var started = CompletableDeferred<Unit>()
 
-        override suspend fun startAuto(settings: RobotConnectionSettings): AutoRun = error("Unexpected Auto start")
+        override suspend fun startAuto(settings: RobotConnectionSettings): AutoRun = autoRun ?: error("Unexpected Auto start")
 
         override suspend fun readAuto(settings: RobotConnectionSettings): AutoRun = error("Unexpected Auto status request")
 
@@ -502,7 +557,10 @@ class RobotUiStateTest {
         override suspend fun setJointAngles(
             settings: RobotConnectionSettings,
             angles: Map<String, Float>,
-        ): RobotState = respond("command")
+        ): RobotState {
+            requestedAngles = angles
+            return respond("command")
+        }
 
         override suspend fun setEndEffectorPosition(
             settings: RobotConnectionSettings,
@@ -532,5 +590,7 @@ class RobotUiStateTest {
         val READINGS = mapOf(JOINT_ID to 0f)
         val POSITION = EndEffectorPosition(0f, 6f, 18f)
         val ROBOT_STATE = RobotState(jointAnglesDegrees = READINGS, endEffectorPosition = POSITION)
+        val STOPPED_RUN = AutoRun("run", AutoRunStatus.Stopped, AutoMilestone.PlacedAt3)
+        val HOME_ANGLES = mapOf("J1" to 32f, "J3" to -14.76f, "J4" to 86.4f, "J5" to 2.61f, "J6" to -1.8f)
     }
 }
