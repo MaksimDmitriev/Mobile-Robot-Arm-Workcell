@@ -19,7 +19,7 @@ class MyApp : Application() {
     lateinit var appComponent: AppComponent
 
     // Work that belongs to the whole app rather than one screen. An unexpected error is saved as a crash report.
-    private val applicationScope =
+    internal val applicationScope =
         CoroutineScope(SupervisorJob() + Dispatchers.IO + CrashReporter.globalCoroutineExceptionHandler)
 
     override fun onCreate() {
