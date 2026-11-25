@@ -9,18 +9,18 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.launch
 import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.ui.theme.Dimens
-import sg.maksim.robot.workcell.util.CrashReporter
+import sg.maksim.robot.workcell.util.MyApp
 import java.util.Locale
 
 @Composable
 internal fun DebugCrashCard() {
-    val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     SettingsCard(
         title = stringResource(R.string.settings_debug_section_title).uppercase(Locale.getDefault()),
@@ -33,7 +33,8 @@ internal fun DebugCrashCard() {
                     Thread({ error("Test background-thread crash") }, "debug-crash-thread").start()
                 }
                 CrashButton(R.string.settings_handled_coroutine_exception) {
-                    coroutineScope.launch(CrashReporter.globalCoroutineExceptionHandler) {
+                    val app = context.applicationContext as MyApp
+                    app.applicationScope.launch {
                         error("Test handled coroutine exception")
                     }
                 }
