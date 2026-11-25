@@ -72,17 +72,23 @@ class RobotUiStateTest {
     }
 
     @Test
-    fun disconnectedManualCommandsAreIgnoredButConnectingEnablesThem() =
+    fun disconnectedManualCommandsAreIgnoredButManualRetryEnablesThem() =
         runBlocking<Unit> {
             val model = createModel()
+            awaitState(model, RobotUiState.Connecting)
+            source.awaitRequest()
+            source.result.completeExceptionally(IOException("offline"))
+            awaitState(model, RobotUiState.Disconnected)
+
             onMain {
                 model.setJointAngles(mapOf(JOINT_ID to 0f))
                 model.stepJoint(JOINT_ID, JointDirection.INCREASE)
                 model.setEndEffectorPosition(POSITION)
             }
-            assertEquals(emptyList<String>(), source.requests.toList())
+            assertEquals(listOf("connect"), source.requests.toList())
             assertEquals(RobotUiState.Disconnected, model.ui.value.robot.robotUiState)
 
+            source.prepareNextRequest()
             onMain { model.setConnectionSettings(RobotConnectionSettings.DEFAULT) }
             source.awaitRequest()
             source.result.complete(ROBOT_STATE)
@@ -91,7 +97,7 @@ class RobotUiStateTest {
             source.prepareNextRequest()
             onMain { model.setJointAngles(mapOf(JOINT_ID to 0f)) }
             source.awaitRequest()
-            assertEquals(listOf("connect", "command"), source.requests.toList())
+            assertEquals(listOf("connect", "connect", "command"), source.requests.toList())
             source.result.complete(ROBOT_STATE)
             awaitSettled(model)
         }
@@ -166,11 +172,12 @@ class RobotUiStateTest {
     fun connectingAndCommandExecutionExcludeOverlappingRequests() =
         runBlocking {
             val model = createModel()
-            assertEquals(RobotUiState.Disconnected, model.ui.value.robot.robotUiState)
-            onMain { model.setConnectionSettings(RobotConnectionSettings.DEFAULT) }
             assertEquals(RobotUiState.Connecting, awaitState(model, RobotUiState.Connecting))
             source.awaitRequest()
-            onMain { model.setJointAngles(mapOf(JOINT_ID to 0f)) }
+            onMain {
+                model.setConnectionSettings(CONFIGURED_CONNECTION)
+                model.setJointAngles(mapOf(JOINT_ID to 0f))
+            }
             assertEquals(listOf("connect"), source.requests)
             source.result.complete(ROBOT_STATE)
             assertEquals(RobotUiState.Connected, awaitSettled(model))
@@ -207,20 +214,21 @@ class RobotUiStateTest {
         }
 
     @Test
-    fun transportFailureDisconnectsAndRetryReconnects() =
+    fun startupTransportFailureDisconnectsAndRetryReconnects() =
         runBlocking {
             val model = createModel()
-            assertEquals(RobotUiState.Disconnected, model.ui.value.robot.robotUiState)
-            onMain { model.setConnectionSettings(RobotConnectionSettings.DEFAULT) }
             awaitState(model, RobotUiState.Connecting)
             source.awaitRequest()
             source.result.completeExceptionally(IOException("offline"))
             assertEquals(RobotUiState.Disconnected, awaitSettled(model))
+            assertEquals(RobotState.EMPTY, model.ui.value.robot.readings)
+            assertEquals("offline", awaitMessage(model))
 
             source.prepareNextRequest()
-            onMain { model.setConnectionSettings(RobotConnectionSettings.DEFAULT) }
+            onMain { model.setConnectionSettings(CONFIGURED_CONNECTION) }
             assertEquals(RobotUiState.Connecting, awaitState(model, RobotUiState.Connecting))
             source.awaitRequest()
+            assertEquals(listOf(RobotConnectionSettings.DEFAULT, CONFIGURED_CONNECTION), source.connectionSettings)
             source.result.complete(ROBOT_STATE)
             assertEquals(RobotUiState.Connected, awaitSettled(model))
         }
@@ -228,16 +236,8 @@ class RobotUiStateTest {
     @Test
     fun failedReconnectReplacesConnectedStateWithDisconnected() =
         runBlocking {
-            val model = createModel()
-            onMain { model.setConnectionSettings(RobotConnectionSettings.DEFAULT) }
-            awaitState(model, RobotUiState.Connecting)
-            source.awaitRequest()
-            source.result.complete(ROBOT_STATE)
-            assertEquals(RobotUiState.Connected, awaitSettled(model))
-            assertEquals(READINGS, model.ui.value.robot.readings.jointAnglesDegrees)
-            assertEquals(RobotConnectionSettings.DEFAULT, model.ui.value.app.connectionSettings)
+            val model = connectModel()
 
-            source.prepareNextRequest()
             onMain { model.setConnectionSettings(RobotConnectionSettings.DEFAULT) }
             assertEquals(RobotUiState.Connecting, awaitState(model, RobotUiState.Connecting))
             source.awaitRequest()
@@ -249,8 +249,6 @@ class RobotUiStateTest {
     fun cancellationReleasesConnectionStateAndAllowsReconnection() =
         runBlocking {
             val model = createModel()
-            onMain { model.setConnectionSettings(RobotConnectionSettings.DEFAULT) }
-            awaitState(model, RobotUiState.Connecting)
             source.awaitRequest()
             assertEquals(RobotUiState.Connecting, awaitState(model, RobotUiState.Connecting))
             source.result.cancel()
@@ -378,10 +376,16 @@ class RobotUiStateTest {
         }
 
     @Test
-    fun connectPublishesAnglesAndPositionTogether() =
+    fun startupReadsSavedEndpointAndPublishesAnglesAndPositionTogether() =
         runBlocking<Unit> {
-            val model = connectModel()
+            val model = createModel(initialSettings = CONFIGURED_CONNECTION)
+            awaitState(model, RobotUiState.Connecting)
+            source.awaitRequest()
+            assertEquals(CONFIGURED_CONNECTION, source.connectionSettings.single())
+            source.result.complete(ROBOT_STATE)
+            awaitState(model, RobotUiState.Connected)
             assertEquals(ROBOT_STATE.copy(readbackRevision = 1), model.ui.value.robot.readings)
+            assertEquals(listOf("connect"), source.requests.toList())
         }
 
     @Test
@@ -439,13 +443,13 @@ class RobotUiStateTest {
     @Test
     fun connectionSettingsAreSharedAcrossRepositories() =
         runBlocking<Unit> {
-            val model = createModel()
+            val model = connectModel()
             val settings = CONFIGURED_CONNECTION
             onMain { model.setConnectionSettings(settings) }
             awaitState(model, RobotUiState.Connecting)
             source.awaitRequest()
 
-            assertEquals(settings, source.connectionSettings.single())
+            assertEquals(listOf(RobotConnectionSettings.DEFAULT, settings), source.connectionSettings)
             source.result.complete(ROBOT_STATE)
             awaitSettled(model)
             assertEquals(settings, model.ui.value.app.connectionSettings)
@@ -453,7 +457,6 @@ class RobotUiStateTest {
 
     private suspend fun connectModel(): WorkcellViewModel {
         val model = createModel()
-        onMain { model.setConnectionSettings(RobotConnectionSettings.DEFAULT) }
         awaitState(model, RobotUiState.Connecting)
         source.awaitRequest()
         source.result.complete(ROBOT_STATE)
@@ -477,12 +480,15 @@ class RobotUiStateTest {
     private suspend fun awaitMessage(model: WorkcellViewModel): String =
         withTimeout(TIMEOUT_MILLIS.milliseconds) { model.messages.first { it.isNotEmpty() }.first().message }
 
-    private fun createModel(mobileEventRecorder: MobileEventRecorder = MobileEventRecorder { _, _ -> }): WorkcellViewModel {
+    private fun createModel(
+        initialSettings: RobotConnectionSettings = RobotConnectionSettings.DEFAULT,
+        mobileEventRecorder: MobileEventRecorder = MobileEventRecorder { _, _ -> },
+    ): WorkcellViewModel {
         lateinit var model: WorkcellViewModel
         onMain {
             val preferences =
                 object : ConnectionPreferences {
-                    override val connection = MutableStateFlow(RobotConnectionSettings.DEFAULT)
+                    override val connection = MutableStateFlow(initialSettings)
 
                     override suspend fun setConnection(settings: RobotConnectionSettings) {
                         connection.value = settings

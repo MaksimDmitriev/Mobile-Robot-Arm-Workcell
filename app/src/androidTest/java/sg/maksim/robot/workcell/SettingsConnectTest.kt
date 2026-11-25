@@ -60,6 +60,7 @@ class SettingsConnectTest {
             }
         }
         savedSettings = loadSavedSettings()
+        composeRule.waitUntil(TIMEOUT_MILLIS) { model.ui.value.robot.robotUiState !is RobotUiState.Active }
     }
 
     @After
