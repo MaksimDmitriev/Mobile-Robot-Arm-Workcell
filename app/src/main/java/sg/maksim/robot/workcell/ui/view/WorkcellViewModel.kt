@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import sg.maksim.robot.workcell.domain.model.AutoHomePose
 import sg.maksim.robot.workcell.domain.model.AutoRun
 import sg.maksim.robot.workcell.domain.model.AutoRunStatus
 import sg.maksim.robot.workcell.domain.model.DashboardSettings
@@ -145,7 +146,11 @@ class WorkcellViewModel
         }
 
         fun resetAuto() {
-            if (operations.state.value == RobotUiState.Connected) _autoRun.value = null
+            if (_autoRun.value?.status != AutoRunStatus.Stopped) return
+            operations.run(RobotUiState.ExecutingAutoCommand) {
+                robotControlRepository.setJointAngles(AutoHomePose.jointAnglesDegrees)
+                _autoRun.value = null
+            }
         }
 
         fun setConnectionSettings(settings: RobotConnectionSettings) {

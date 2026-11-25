@@ -34,7 +34,7 @@ private val COMPACT_ACTIVE_PANE_HEIGHT = 720.dp
 internal fun AutoControlContent(
     phase: AutoControlPhase,
     milestone: AutoMilestone? = null,
-    canStart: Boolean = false,
+    canSendCommand: Boolean = false,
     onStart: () -> Unit = {},
     onReset: () -> Unit = {},
 ) {
@@ -66,7 +66,7 @@ internal fun AutoControlContent(
         ) {
             AutoPhaseStatus(phase)
             WorkcellMap(phase, mapSize, milestone)
-            AutoActions(phase, canStart, onStart, onReset)
+            AutoActions(phase, canSendCommand, onStart, onReset)
         }
     }
 }
@@ -93,14 +93,14 @@ private fun autoPhaseColor(phase: AutoControlPhase) =
 @Composable
 private fun AutoActions(
     autoControlPhase: AutoControlPhase,
-    canStart: Boolean,
+    canSendCommand: Boolean,
     onStart: () -> Unit,
     onReset: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.paddingSmall)) {
         Button(
             onClick = onStart,
-            enabled = canStart && autoControlPhase.allowsStart,
+            enabled = canSendCommand && autoControlPhase.allowsStart,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(stringResource(R.string.auto_start))
@@ -108,6 +108,7 @@ private fun AutoActions(
         if (autoControlPhase == AutoControlPhase.Stopped) {
             OutlinedButton(
                 onClick = onReset,
+                enabled = canSendCommand,
                 modifier = Modifier.fillMaxWidth(),
                 border = BorderStroke(Dimens.borderThin, autoAccentColor()),
             ) {

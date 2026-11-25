@@ -57,7 +57,7 @@ internal fun AutoControlPreview(
             AutoControlPhase.StopRequested, AutoControlPhase.Stopped -> AutoMilestone.PlacedAt3
             else -> null
         }
-    val content: @Composable () -> Unit = { AutoControlContent(phase, milestone, canStart = true) }
+    val content: @Composable () -> Unit = { AutoControlContent(phase, milestone, canSendCommand = true) }
     WorkcellTheme(darkTheme = darkTheme) {
         if (twoColumns) {
             WorkcellScreenTwoColumns(
