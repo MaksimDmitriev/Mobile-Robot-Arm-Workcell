@@ -20,6 +20,7 @@ import sg.maksim.robot.workcell.domain.repository.AppRepository
 import sg.maksim.robot.workcell.domain.repository.RobotControlRepository
 import sg.maksim.robot.workcell.util.MobileEventRecorder
 import sg.maksim.robot.workcell.util.MobileInstrumentation
+import sg.maksim.robot.workcell.util.RobotHttpInstrumentation
 import javax.inject.Singleton
 
 @Module
@@ -27,8 +28,14 @@ interface NetworkModule {
     companion object {
         @Provides
         @Singleton
-        fun providesRobotJointDataSource(context: Context): RobotJointDataSource =
-            RobotJointDataSourceImpl(context.getString(R.string.robot_readback_failed))
+        fun providesRobotJointDataSource(
+            context: Context,
+            recorder: MobileEventRecorder,
+        ): RobotJointDataSource =
+            RobotJointDataSourceImpl(
+                context.getString(R.string.robot_readback_failed),
+                RobotHttpInstrumentation(recorder),
+            )
 
         @Provides
         @Singleton

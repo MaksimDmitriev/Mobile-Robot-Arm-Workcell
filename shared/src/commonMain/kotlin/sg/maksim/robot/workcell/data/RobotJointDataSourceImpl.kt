@@ -27,6 +27,7 @@ import sg.maksim.robot.workcell.domain.model.RobotState
 import kotlin.coroutines.cancellation.CancellationException
 
 private const val READBACK_FAILED_MESSAGE = "Command sent, but readback failed. Check robot state before retrying."
+private const val REQUEST_ID_HEADER = "X-Request-ID"
 
 // These command responses mean no movement was dispatched; controller failures (503) may be ambiguous.
 private val COMMAND_REJECTION_STATUSES =
@@ -42,9 +43,13 @@ private val COMMAND_REJECTION_STATUSES =
 class RobotJointDataSourceImpl internal constructor(
     private val client: HttpClient,
     private val readbackFailedMessage: String = READBACK_FAILED_MESSAGE,
+    private val httpEvents: RobotHttpEventListener? = null,
 ) : RobotJointDataSource,
     AutoCloseable {
     constructor(readbackFailedMessage: String) : this(createPlatformHttpClient(), readbackFailedMessage)
+
+    constructor(readbackFailedMessage: String, httpEvents: RobotHttpEventListener) :
+        this(createPlatformHttpClient(), readbackFailedMessage, httpEvents)
 
     @Throws(CancellationException::class, IOException::class)
     override suspend fun startAuto(settings: RobotConnectionSettings): AutoRun {
@@ -165,28 +170,19 @@ class RobotJointDataSourceImpl internal constructor(
     private suspend fun sendRequest(
         settings: RobotConnectionSettings,
         path: String,
-        body: String? = null,
+        body: String?,
     ): HttpResponse {
-        val response =
-            client.request {
-                url {
-                    protocol = URLProtocol.HTTP
-                    host = settings.ipAddress
-                    port = settings.port
-                    encodedPath = path
-                }
-                accept(ContentType.Application.Json)
-                if (body != null) {
-                    method = HttpMethod.Post
-                    contentType(ContentType.Application.Json)
-                    setBody(body)
-                }
-            }
+        val response = exchange(settings, path, body)
+        val responseBody = if (httpEvents != null || !response.status.isSuccess()) response.bodyAsText() else ""
+        httpEvents?.onResponse(
+            response.headers[REQUEST_ID_HEADER],
+            response.status.value,
+            responseBody.ifEmpty { null },
+        )
         if (!response.status.isSuccess()) {
-            val errorBody = response.bodyAsText()
             val message =
                 try {
-                    robotJson.decodeFromString<RobotErrorResponse>(errorBody).error
+                    robotJson.decodeFromString<RobotErrorResponse>(responseBody).error
                 } catch (_: SerializationException) {
                     null
                 }
@@ -197,6 +193,36 @@ class RobotJointDataSourceImpl internal constructor(
             throw RobotApiException(errorMessage)
         }
         return response
+    }
+
+    private suspend fun exchange(
+        settings: RobotConnectionSettings,
+        path: String,
+        body: String?,
+    ): HttpResponse {
+        var requestId: String? = null
+        // The robot assigns the request ID and sends it back in the response headers.
+        try {
+            val response =
+                client.request {
+                    url {
+                        protocol = URLProtocol.HTTP
+                        host = settings.ipAddress
+                        port = settings.port
+                        encodedPath = path
+                    }
+                    accept(ContentType.Application.Json)
+                    if (body != null) {
+                        method = HttpMethod.Post
+                        contentType(ContentType.Application.Json)
+                        setBody(body)
+                    }
+                }
+            requestId = response.headers[REQUEST_ID_HEADER]
+            return response
+        } finally {
+            httpEvents?.onRequest(requestId, path, body)
+        }
     }
 
     private fun invalidResponse(cause: Exception): IOException =

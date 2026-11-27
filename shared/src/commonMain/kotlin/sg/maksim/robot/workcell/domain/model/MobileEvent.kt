@@ -8,5 +8,5 @@ data class MobileEvent(
     val clientEventId: String,
     val occurredAt: String,
     val event: String,
-    val params: Map<String, String>,
+    val params: Map<String, String?>,
 )

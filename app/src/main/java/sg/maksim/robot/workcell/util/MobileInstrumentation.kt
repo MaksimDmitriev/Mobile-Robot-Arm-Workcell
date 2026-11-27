@@ -14,7 +14,7 @@ private const val EVENT_TAG = "MobileInstrumentation"
 fun interface MobileEventRecorder {
     fun record(
         @EventContract.EventName name: String,
-        params: Map<String, String>,
+        params: Map<String, String?>,
     )
 }
 
@@ -41,7 +41,7 @@ internal class MobileInstrumentation(
 
     override fun record(
         @EventContract.EventName name: String,
-        params: Map<String, String>,
+        params: Map<String, String?>,
     ) {
         val event =
             MobileEvent(
