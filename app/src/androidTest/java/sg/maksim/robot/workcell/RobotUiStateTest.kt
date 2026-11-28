@@ -44,7 +44,7 @@ class RobotUiStateTest {
 
     @Test
     fun screenAndButtonActionsRecordMobileEvents() {
-        val events = mutableListOf<Pair<String, Map<String, String>>>()
+        val events = mutableListOf<Pair<String, Map<String, String?>>>()
         val model = createModel { name, params -> events += name to params }
 
         onMain {
