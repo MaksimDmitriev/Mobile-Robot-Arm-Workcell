@@ -22,6 +22,7 @@ import org.junit.Rule
 import org.junit.Test
 import sg.maksim.robot.workcell.domain.model.JointDirection
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
+import sg.maksim.robot.workcell.domain.model.RobotState
 import sg.maksim.robot.workcell.ui.base.LocalViewModelFactory
 import sg.maksim.robot.workcell.ui.base.daggerViewModel
 import sg.maksim.robot.workcell.ui.theme.WorkcellTheme
@@ -33,7 +34,6 @@ import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.util.concurrent.LinkedBlockingQueue
-import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
@@ -88,6 +88,31 @@ class SettingsConnectTest {
     }
 
     @Test
+    fun httpErrorKeepsCommandsUnavailableUntilRetrySucceeds() {
+        enterRobotAddress()
+        connectButton().performClick()
+        assertEquals("GET /state HTTP/1.1", robot.awaitRequest())
+        robot.release("503 Service Unavailable", """{"error":"Controller is busy"}""")
+
+        assertFailedConnectionAndRetry("Controller is busy")
+    }
+
+    @Test
+    fun invalidStateOnReconnectKeepsCommandsUnavailableUntilRetrySucceeds() {
+        enterRobotAddress()
+        connectButton().performClick()
+        assertEquals("GET /state HTTP/1.1", robot.awaitRequest())
+        robot.release()
+        awaitConnected()
+
+        connectButton().performClick()
+        assertEquals("GET /state HTTP/1.1", robot.awaitRequest())
+        robot.release("200 OK", """{"joints":{},"end_effector_position":{"x":0,"y":6,"z":18}}""")
+
+        assertFailedConnectionAndRetry("Robot returned invalid joint readings for J1.")
+    }
+
+    @Test
     fun connectIsDisabledWhileManualCommandRuns() {
         enterRobotAddress()
         connectButton().performClick()
@@ -123,6 +148,19 @@ class SettingsConnectTest {
         composeRule.waitUntil(TIMEOUT_MILLIS) { model.ui.value.robot.robotUiState == RobotUiState.Connected }
     }
 
+    private fun assertFailedConnectionAndRetry(message: String) {
+        composeRule.waitUntil(TIMEOUT_MILLIS) {
+            model.ui.value.robot.robotUiState !is RobotUiState.Active && model.messages.value.any { it.message == message }
+        }
+        assertEquals(RobotUiState.Disconnected, model.ui.value.robot.robotUiState)
+        assertEquals(RobotState.EMPTY, model.ui.value.robot.readings)
+
+        connectButton().assertIsEnabled().performClick()
+        assertEquals("GET /state HTTP/1.1", robot.awaitRequest())
+        robot.release()
+        awaitConnected()
+    }
+
     private fun loadSavedSettings(): RobotConnectionSettings {
         // The first UI state is a placeholder until the saved settings load, so wait briefly for them.
         runBlocking { withTimeoutOrNull(SETTINGS_LOAD_MILLIS) { model.ui.drop(1).first() } }
@@ -139,7 +177,7 @@ class SettingsConnectTest {
 private class HeldRobotServer : AutoCloseable {
     private val server = ServerSocket(0, 0, InetAddress.getByName(HOST))
     private val requests = LinkedBlockingQueue<String>()
-    private val releases = Semaphore(0)
+    private val replies = LinkedBlockingQueue<Reply>()
 
     val port: Int get() = server.localPort
 
@@ -156,12 +194,17 @@ private class HeldRobotServer : AutoCloseable {
     fun awaitRequest(): String = checkNotNull(requests.poll(WAIT_SECONDS, TimeUnit.SECONDS)) { "No request reached the robot" }
 
     /** Lets one held request get its response. */
-    fun release() = releases.release()
+    fun release(
+        status: String? = null,
+        body: String = "",
+    ) {
+        replies.add(Reply(status, body))
+    }
 
-    /** Stops accepting requests and answers any that are still held. */
+    /** Stops accepting requests and releases a pending request. */
     override fun close() {
         server.close()
-        releases.release(Int.MAX_VALUE / 2)
+        release()
     }
 
     private fun answer(socket: Socket) {
@@ -177,10 +220,15 @@ private class HeldRobotServer : AutoCloseable {
         }
         repeat(length) { reader.read() }
         requests += requestLine
-        if (!releases.tryAcquire(WAIT_SECONDS, TimeUnit.SECONDS)) return
+        val reply = replies.poll(WAIT_SECONDS, TimeUnit.SECONDS) ?: return
 
         // Commands are acknowledged with 204; state reads return a full readback.
-        val (status, body) = if (requestLine.startsWith("POST")) "204 No Content" to "" else "200 OK" to STATE_JSON
+        val (status, body) =
+            when {
+                reply.status != null -> reply.status to reply.body
+                requestLine.startsWith("POST") -> "204 No Content" to ""
+                else -> "200 OK" to STATE_JSON
+            }
         val bytes = body.toByteArray()
         val headers =
             "HTTP/1.1 $status\r\nContent-Type: application/json\r\n" +
@@ -191,6 +239,8 @@ private class HeldRobotServer : AutoCloseable {
             flush()
         }
     }
+
+    private data class Reply(val status: String?, val body: String)
 
     companion object {
         const val HOST = "127.0.0.1"
