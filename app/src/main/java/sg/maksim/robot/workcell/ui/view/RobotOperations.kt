@@ -38,14 +38,14 @@ internal class RobotOperations(private val scope: CoroutineScope) {
             }
         if (!canRun || !robotUiState.compareAndSet(currentState, newState)) return
         scope.launch(globalCoroutineExceptionHandler) {
-            var resultingState = currentState
+            // A connection attempt needs fresh readback even if the previous endpoint was connected.
+            var resultingState = if (newState == RobotUiState.Connecting) RobotUiState.Disconnected else currentState
             try {
                 operation()
                 resultingState = RobotUiState.Connected
             } catch (exception: IllegalArgumentException) {
                 errorMessages.add(exception)
             } catch (exception: RobotApiException) {
-                resultingState = RobotUiState.Connected
                 errorMessages.add(exception)
             } catch (exception: IOException) {
                 resultingState = RobotUiState.Disconnected
