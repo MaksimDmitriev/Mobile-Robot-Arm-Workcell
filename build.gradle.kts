@@ -57,25 +57,27 @@ val regularBuildCheckTasks =
         "buildHealth",
     )
 
+val cleanBeforeRegularBuild =
+    tasks.register("cleanBeforeRegularBuild") {
+        description = "Clean all the project modules before running a build"
+        dependsOn(allprojects.map { project -> project.tasks.matching { it.name == "clean" } })
+    }
+
 tasks.register("regularBuild") {
     group = "verification"
     description = "Regular build: clean module outputs first, then run verification checks."
     dependsOn(
-        ":app:clean",
-        ":contracts:clean",
+        cleanBeforeRegularBuild,
         regularBuildCheckTasks,
     )
 }
 
-gradle.projectsEvaluated {
-    regularBuildCheckTasks.forEach { taskNameOrPath ->
-        val path =
-            if (taskNameOrPath.startsWith(":")) {
-                taskNameOrPath
-            } else {
-                ":$taskNameOrPath"
-            }
-        tasks.findByPath(path)?.mustRunAfter(":app:clean", ":contracts:clean")
+allprojects {
+    tasks.configureEach {
+        // Wait for cleanup before running checks or any of their prerequisites.
+        if (!name.startsWith("clean")) {
+            mustRunAfter(cleanBeforeRegularBuild)
+        }
     }
 }
 
