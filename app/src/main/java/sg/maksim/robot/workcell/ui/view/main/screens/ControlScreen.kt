@@ -37,6 +37,7 @@ const val AUTO_CONTROL_SCREEN_TAG = "auto_control_screen"
 fun ControlScreen(
     desiredMode: OperationMode,
     viewModel: WorkcellViewModel = daggerViewModel(),
+    showAutoStop: Boolean = false,
 ) {
     val controlState by viewModel.ui.collectAsStateWithLifecycle()
     val autoRun by viewModel.autoRun.collectAsStateWithLifecycle()
@@ -60,6 +61,7 @@ fun ControlScreen(
                     canSendCommand = robotState.canExecuteCommand(),
                     onStart = viewModel::startAuto,
                     onReset = viewModel::resetAuto,
+                    showAutoStop = showAutoStop,
                 )
             }
         }

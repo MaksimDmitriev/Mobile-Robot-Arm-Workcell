@@ -126,7 +126,7 @@ internal fun WorkcellScreenSingleColumn(
     navigation: WorkcellNavigation,
     snackbarHostState: SnackbarHostState,
     onStopAuto: () -> Unit,
-    content: @Composable () -> Unit = { AppNavHost(navigation.route) },
+    content: @Composable () -> Unit = { AppNavHost(navigation.route, navigation.showAutoStop) },
 ) {
     Scaffold(
         topBar = { WorkcellTopBar(navigation.robotUiState) },
@@ -192,7 +192,7 @@ internal fun WorkcellScreenTwoColumns(
     snackbarHostState: SnackbarHostState,
     onStopAuto: () -> Unit,
     settings: @Composable (Boolean) -> Unit = { SettingsScreen(enabled = it) },
-    content: @Composable () -> Unit = { AppNavHost(navigation.route) },
+    content: @Composable () -> Unit = { AppNavHost(navigation.route, navigation.showAutoStop) },
 ) {
     Scaffold(
         topBar = { WorkcellTopBar(navigation.robotUiState) },

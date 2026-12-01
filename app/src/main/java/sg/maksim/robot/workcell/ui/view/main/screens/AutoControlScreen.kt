@@ -30,6 +30,7 @@ private val LARGE_MAP_PANE = 360.dp
 private val SHORT_PANE_HEIGHT = 400.dp
 private val COMPACT_ACTIVE_PANE_HEIGHT = 720.dp
 
+@Suppress("LongParameterList")
 @Composable
 internal fun AutoControlContent(
     phase: AutoControlPhase,
@@ -37,6 +38,7 @@ internal fun AutoControlContent(
     canSendCommand: Boolean = false,
     onStart: () -> Unit = {},
     onReset: () -> Unit = {},
+    showAutoStop: Boolean = false,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize().testTag(AUTO_CONTROL_SCREEN_TAG)) {
         val short = maxHeight < SHORT_PANE_HEIGHT
@@ -58,10 +60,11 @@ internal fun AutoControlContent(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    // Keep the scroll viewport above the fixed STOP button.
-                    .padding(bottom = if (phase.isActive) EMERGENCY_STOP_FAB_SIZE else 0.dp)
                     .verticalScroll(rememberScrollState())
-                    .padding(bottom = Dimens.paddingSmall),
+                    // Leave room to scroll the last action clear of the STOP button.
+                    .padding(
+                        bottom = Dimens.paddingSmall + if (showAutoStop) EMERGENCY_STOP_FAB_SIZE else 0.dp,
+                    ),
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
             AutoPhaseStatus(phase)
