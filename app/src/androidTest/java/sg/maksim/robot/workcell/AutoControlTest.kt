@@ -1,12 +1,19 @@
 package sg.maksim.robot.workcell
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -15,8 +22,11 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import sg.maksim.robot.workcell.nav.NavRoutes
@@ -124,6 +134,16 @@ class AutoControlTest {
     }
 
     @Test
+    fun singleColumnScrollsBehindStop() {
+        assertAutoScrollsBehindStop(twoColumns = false)
+    }
+
+    @Test
+    fun twoColumnsScrollBehindStop() {
+        assertAutoScrollsBehindStop(twoColumns = true)
+    }
+
+    @Test
     fun onlyActivePreviewsShowStop() {
         showPhasePreviews()
         for (phase in AutoControlPhase.entries) {
@@ -183,6 +203,35 @@ class AutoControlTest {
     }
 
     private fun navigation(label: String) = composeRule.onNode(isSelectable() and hasText(label))
+
+    private fun assertAutoScrollsBehindStop(twoColumns: Boolean) {
+        composeRule.setContent {
+            // The phone layout needs space for its bottom navigation bar as well as the overlay.
+            val height = if (twoColumns) 360.dp else 440.dp
+            Box(Modifier.fillMaxWidth().height(height)) {
+                AutoControlPreview(AutoControlPhase.Running, twoColumns = twoColumns)
+            }
+        }
+
+        val viewport = composeRule.onNode(hasScrollAction())
+        val stop = composeRule.onNodeWithContentDescription("Stop Auto")
+        val stopBounds = stop.fetchSemanticsNode().boundsInRoot
+        val scrollNode = viewport.fetchSemanticsNode()
+        assertTrue(scrollNode.boundsInRoot.overlaps(stopBounds))
+
+        val scrollRange = scrollNode.config[SemanticsProperties.VerticalScrollAxisRange]
+        val maxScroll = scrollRange.maxValue()
+        assertTrue(maxScroll > 0f)
+        viewport.performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy ->
+            scrollBy(0f, maxScroll)
+        }
+        composeRule.waitUntil { scrollRange.value() == scrollRange.maxValue() }
+
+        val start = composeRule.onNodeWithText("Start").assertIsDisplayed()
+        val startBounds = start.fetchSemanticsNode().boundsInRoot
+        assertTrue("Start should scroll above STOP", startBounds.bottom <= stopBounds.top)
+        assertEquals(stopBounds, stop.fetchSemanticsNode().boundsInRoot)
+    }
 
     private fun assertHeaderStaysInPlace(twoColumns: Boolean) {
         route.value = NavRoutes.MANUAL_CONTROL
