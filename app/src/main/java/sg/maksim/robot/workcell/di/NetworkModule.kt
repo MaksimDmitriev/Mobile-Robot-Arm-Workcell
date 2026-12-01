@@ -33,8 +33,8 @@ interface NetworkModule {
             recorder: MobileEventRecorder,
         ): RobotJointDataSource =
             RobotJointDataSourceImpl(
-                context.getString(R.string.robot_readback_failed),
-                RobotHttpInstrumentation(recorder),
+                readbackFailedMessage = context.getString(R.string.robot_readback_failed),
+                httpEvents = RobotHttpInstrumentation(recorder),
             )
 
         @Provides

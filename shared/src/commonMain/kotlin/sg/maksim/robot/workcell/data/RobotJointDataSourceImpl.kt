@@ -40,16 +40,14 @@ private val COMMAND_REJECTION_STATUSES =
 
 /** Owns its HTTP client. Reuse one instance and close it when its owner is disposed. */
 @Suppress("TooManyFunctions")
-class RobotJointDataSourceImpl internal constructor(
-    private val client: HttpClient,
+class RobotJointDataSourceImpl(
+    private val client: HttpClient = createPlatformHttpClient(),
     private val readbackFailedMessage: String = READBACK_FAILED_MESSAGE,
     private val httpEvents: RobotHttpEventListener? = null,
 ) : RobotJointDataSource,
     AutoCloseable {
+    // Swift callers cannot omit Kotlin default arguments.
     constructor(readbackFailedMessage: String) : this(createPlatformHttpClient(), readbackFailedMessage)
-
-    constructor(readbackFailedMessage: String, httpEvents: RobotHttpEventListener) :
-        this(createPlatformHttpClient(), readbackFailedMessage, httpEvents)
 
     @Throws(CancellationException::class, IOException::class)
     override suspend fun startAuto(settings: RobotConnectionSettings): AutoRun {
