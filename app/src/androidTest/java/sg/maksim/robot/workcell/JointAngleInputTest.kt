@@ -13,8 +13,11 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import sg.maksim.robot.workcell.domain.model.JointAngle
@@ -188,6 +191,37 @@ class JointAngleInputTest {
     }
 
     @Test
+    fun longPressStaysActiveDuringTheCommandAndEndsWhenTheOriginalFingerLifts() {
+        lateinit var isHeld: () -> Boolean
+        showControls { joint, direction, held ->
+            assertEquals("J6", joint)
+            assertEquals(JointDirection.INCREASE, direction)
+            isHeld = held
+            robot.value = robot.value.copy(robotUiState = RobotUiState.ExecutingManualCommand)
+        }
+        val button = composeRule.onNodeWithTag(jointStepTestTag("J6", JointDirection.INCREASE)).performScrollTo()
+
+        button.performTouchInput {
+            down(center)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 100)
+            move()
+        }
+        composeRule.runOnIdle { assertTrue(isHeld()) }
+        composeRule.onNodeWithTag(jointStepTestTag("J6", JointDirection.DECREASE)).assertIsNotEnabled()
+
+        button.performTouchInput {
+            down(1, center + center / 2f)
+            up(0)
+        }
+        composeRule.runOnIdle {
+            assertFalse(isHeld())
+            assertTrue(steps.isEmpty())
+        }
+        button.assertIsNotEnabled()
+        button.performTouchInput { up(1) }
+    }
+
+    @Test
     fun stepDoesNotSubmitTypedAngleDraft() {
         showControls()
         field("J6").performTextReplacement("30")
@@ -197,13 +231,14 @@ class JointAngleInputTest {
 
     private fun field(id: String) = composeRule.onNodeWithTag(jointDegreesTestTag(id)).performScrollTo()
 
-    private fun showControls() {
+    private fun showControls(onHoldJointStep: ((String, JointDirection, () -> Boolean) -> Unit)? = null) {
         composeRule.setContent {
             WorkcellTheme {
                 ManualControlContent(
                     robot.value,
                     onSetJointAngles = { submissions += it },
                     onStepJoint = { joint, direction -> steps += joint to direction },
+                    onHoldJointStep = onHoldJointStep,
                 )
             }
         }

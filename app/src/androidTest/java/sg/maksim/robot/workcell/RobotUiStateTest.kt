@@ -10,6 +10,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import sg.maksim.robot.workcell.data.AppRepositoryImpl
 import sg.maksim.robot.workcell.data.ConnectionPreferences
@@ -122,6 +123,55 @@ class RobotUiStateTest {
             operations.run(RobotUiState.ExecutingManualCommand) { requests += "manual" }
             withTimeout(TIMEOUT_MILLIS.milliseconds) { operations.state.first { it == RobotUiState.Connected } }
             assertEquals(listOf("manual"), requests)
+        }
+
+    @Test
+    fun heldJointWaitsForReadbackAndFinishesTheInFlightStepOnRelease() =
+        runBlocking<Unit> {
+            val model = createModel()
+            source.awaitRequest()
+            source.result.complete(ROBOT_STATE)
+            awaitState(model, RobotUiState.Connected)
+
+            var held = true
+            source.prepareNextRequest()
+            onMain { model.holdJointStep(JOINT_ID, JointDirection.INCREASE) { held } }
+            source.awaitRequest()
+            awaitState(model, RobotUiState.ExecutingManualCommand)
+            onMain { model.stepJoint(JOINT_ID, JointDirection.DECREASE) }
+            assertEquals(listOf("connect", "step"), source.requests.toList())
+
+            val firstStep = source.result
+            source.prepareNextRequest()
+            firstStep.complete(ROBOT_STATE)
+            source.awaitRequest()
+            assertEquals(listOf("connect", "step", "step"), source.requests.toList())
+
+            onMain { held = false }
+            assertFalse(source.result.isCompleted)
+            source.result.complete(ROBOT_STATE)
+            awaitState(model, RobotUiState.Connected)
+            assertEquals(listOf("connect", "step", "step"), source.requests.toList())
+            assertEquals(3L, model.ui.value.robot.readings.readbackRevision)
+        }
+
+    @Test
+    fun heldJointStopsOnLimitEvenWhileStillPressed() =
+        runBlocking<Unit> {
+            val model = createModel()
+            source.awaitRequest()
+            source.result.complete(ROBOT_STATE)
+            awaitState(model, RobotUiState.Connected)
+
+            source.prepareNextRequest()
+            onMain { model.holdJointStep(JOINT_ID, JointDirection.INCREASE) { true } }
+            source.awaitRequest()
+            awaitState(model, RobotUiState.ExecutingManualCommand)
+            source.result.completeExceptionally(RobotCommandRejectedException("Joint angle limit reached"))
+
+            assertEquals("Joint angle limit reached", awaitMessage(model))
+            awaitState(model, RobotUiState.Connected)
+            assertEquals(listOf("connect", "step"), source.requests.toList())
         }
 
     @Test

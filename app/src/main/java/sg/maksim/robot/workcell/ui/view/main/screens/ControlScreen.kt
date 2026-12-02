@@ -52,6 +52,7 @@ fun ControlScreen(
                     onSetJointAngles = viewModel::setJointAngles,
                     onStepJoint = viewModel::stepJoint,
                     onSetEndEffectorPosition = viewModel::setEndEffectorPosition,
+                    onHoldJointStep = viewModel::holdJointStep,
                 )
             OperationMode.AUTO -> {
                 val robotState = controlState.robot.robotUiState
@@ -97,6 +98,7 @@ internal fun ManualControlContent(
     onSetJointAngles: (Map<String, Float>) -> Unit = {},
     onStepJoint: (String, JointDirection) -> Unit = { _, _ -> },
     onSetEndEffectorPosition: (EndEffectorPosition) -> Unit = {},
+    onHoldJointStep: ((String, JointDirection, () -> Boolean) -> Unit)? = null,
 ) {
     val scrollState = rememberScrollState()
     Box(Modifier.fillMaxSize()) {
@@ -110,7 +112,7 @@ internal fun ManualControlContent(
                     .padding(bottom = MANUAL_CONTROL_BOTTOM_PADDING),
             verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium),
         ) {
-            JointAngleControls(robot, onSetJointAngles, onStepJoint)
+            JointAngleControls(robot, onSetJointAngles, onStepJoint, onHoldJointStep)
             EndEffectorPositionCard(
                 enabled = robot.robotUiState.canExecuteCommand(),
                 onSubmit = onSetEndEffectorPosition,
