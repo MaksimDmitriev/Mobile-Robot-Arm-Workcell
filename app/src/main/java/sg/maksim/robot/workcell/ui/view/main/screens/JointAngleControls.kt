@@ -2,9 +2,6 @@ package sg.maksim.robot.workcell.ui.view.main.screens
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -27,7 +24,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.mapSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -38,21 +34,15 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerInputChange
-import androidx.compose.ui.input.pointer.isOutOfBounds
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import sg.maksim.robot.workcell.R
 import sg.maksim.robot.workcell.domain.model.JointAngle
 import sg.maksim.robot.workcell.domain.model.JointDirection
@@ -100,7 +90,6 @@ internal fun JointAngleControls(
     robot: RobotControlUiState,
     onSubmit: (Map<String, Float>) -> Unit,
     onStep: (String, JointDirection) -> Unit = { _, _ -> },
-    onHoldStep: ((String, JointDirection, () -> Boolean) -> Unit)? = null,
 ) {
     val readings = robot.readings
     var drafts by rememberSaveable(stateSaver = JointDraftsSaver) { mutableStateOf(reportedDrafts(readings)) }
@@ -124,7 +113,6 @@ internal fun JointAngleControls(
                 onEdit = { drafts = drafts + (joint.id to it) },
                 onSubmit = { if (enabled) onSubmit(mapOf(joint.id to it)) },
                 onStep = { if (enabled) onStep(joint.id, it) },
-                onHoldStep = onHoldStep?.let { hold -> { direction, isHeld -> hold(joint.id, direction, isHeld) } },
             )
         }
         Button(
@@ -153,7 +141,6 @@ private fun JointControlRow(
     onEdit: (String) -> Unit,
     onSubmit: (Float) -> Unit,
     onStep: (JointDirection) -> Unit,
-    onHoldStep: ((JointDirection, () -> Boolean) -> Unit)?,
 ) {
     val decreaseDescription = stringResource(R.string.joint_decrease_content_description, joint.id)
     val increaseDescription = stringResource(R.string.joint_increase_content_description, joint.id)
@@ -196,7 +183,6 @@ private fun JointControlRow(
                         Modifier.size(buttonSize)
                             .testTag(jointStepTestTag(joint.id, JointDirection.DECREASE))
                             .semantics { contentDescription = decreaseDescription },
-                        onHold = onHoldStep?.let { hold -> { isHeld -> hold(JointDirection.DECREASE, isHeld) } },
                     )
                     JointStepButton(
                         JOINT_INCREASE_SYMBOL,
@@ -205,7 +191,6 @@ private fun JointControlRow(
                         Modifier.size(buttonSize)
                             .testTag(jointStepTestTag(joint.id, JointDirection.INCREASE))
                             .semantics { contentDescription = increaseDescription },
-                        onHold = onHoldStep?.let { hold -> { isHeld -> hold(JointDirection.INCREASE, isHeld) } },
                     )
                 }
             }
@@ -260,26 +245,11 @@ private fun JointStepButton(
     enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier,
-    onHold: ((() -> Boolean) -> Unit)?,
 ) {
-    var press by remember { mutableStateOf<PointerInputChange?>(null) }
-    var heldPress by remember { mutableStateOf<PointerInputChange?>(null) }
-    LifecycleResumeEffect(Unit) {
-        onPauseOrDispose {
-            press = null
-            heldPress = null
-        }
-    }
-    val pressModifier =
-        if (onHold == null) {
-            Modifier
-        } else {
-            Modifier.trackJointPress { down ->
-                press = down
-                if (down == null) heldPress = null
-            }
-        }
     Surface(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier,
         shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
         color = MaterialTheme.colorScheme.surfaceVariant,
         border =
@@ -288,44 +258,8 @@ private fun JointStepButton(
                 MaterialTheme.colorScheme.outlineVariant.copy(alpha = CARD_BORDER_ALPHA),
             ),
     ) {
-        Box(
-            modifier =
-                modifier.then(pressModifier).combinedClickable(
-                    // Keep tracking the active press while its command disables the other controls.
-                    enabled = enabled || heldPress != null,
-                    role = Role.Button,
-                    onClick = { if (enabled) onClick() },
-                    onLongClick =
-                        onHold?.let { hold ->
-                            {
-                                val currentPress = press
-                                if (enabled && currentPress != null) {
-                                    heldPress = currentPress
-                                    hold { heldPress === currentPress }
-                                }
-                            }
-                        },
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
+        Box(contentAlignment = Alignment.Center) {
             Text(symbol, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
         }
     }
 }
-
-private fun Modifier.trackJointPress(onPressChanged: (PointerInputChange?) -> Unit): Modifier =
-    pointerInput(Unit) {
-        awaitEachGesture {
-            // Observe the original finger without consuming the clickable's events.
-            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            onPressChanged(down)
-            try {
-                do {
-                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                    val pointer = event.changes.firstOrNull { it.id == down.id }
-                } while (pointer?.pressed == true && !pointer.isOutOfBounds(size, extendedTouchPadding))
-            } finally {
-                onPressChanged(null)
-            }
-        }
-    }

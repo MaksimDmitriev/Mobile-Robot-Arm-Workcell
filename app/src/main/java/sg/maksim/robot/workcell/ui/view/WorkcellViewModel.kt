@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.yield
 import sg.maksim.robot.workcell.domain.model.AutoHomePose
 import sg.maksim.robot.workcell.domain.model.AutoRun
 import sg.maksim.robot.workcell.domain.model.AutoRunStatus
@@ -84,26 +83,10 @@ class WorkcellViewModel
         fun stepJoint(
             jointId: String,
             direction: JointDirection,
-        ) = runJointSteps(jointId, direction)
-
-        internal fun holdJointStep(
-            jointId: String,
-            direction: JointDirection,
-            isHeld: () -> Boolean,
-        ) = runJointSteps(jointId, direction, isHeld)
-
-        private fun runJointSteps(
-            jointId: String,
-            direction: JointDirection,
-            isHeld: (() -> Boolean)? = null,
         ) {
             operations.run(RobotUiState.ExecutingManualCommand) {
-                if (isHeld?.invoke() == false) return@run
                 _autoRun.value = null
-                do {
-                    robotControlRepository.stepJoint(jointId, direction)
-                    if (isHeld != null) yield()
-                } while (isHeld?.invoke() == true)
+                robotControlRepository.stepJoint(jointId, direction)
             }
         }
 
