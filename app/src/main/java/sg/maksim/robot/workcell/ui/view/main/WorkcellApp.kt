@@ -62,6 +62,10 @@ private const val TWO_COLUMNS_SETTINGS_WEIGHT = 0.46f
 @Composable
 fun WorkcellApp() {
     val viewModel: WorkcellViewModel = daggerViewModel()
+    LifecycleStartEffect(viewModel) {
+        viewModel.setForeground(true)
+        onStopOrDispose { viewModel.setForeground(false) }
+    }
     val uiState by viewModel.ui.collectAsStateWithLifecycle()
     val autoRun by viewModel.autoRun.collectAsStateWithLifecycle()
     val robotUiState = uiState.robot.robotUiState

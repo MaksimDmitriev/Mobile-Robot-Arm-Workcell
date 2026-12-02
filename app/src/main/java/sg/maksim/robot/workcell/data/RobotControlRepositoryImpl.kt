@@ -50,6 +50,11 @@ class RobotControlRepositoryImpl
             publishReadback(robotJointDataSource.readRobotState(settings))
         }
 
+        override suspend fun checkConnection() {
+            val settings = connectionPreferences.connection.first()
+            robotJointDataSource.readRobotState(settings)
+        }
+
         override suspend fun stepJoint(
             jointId: String,
             direction: JointDirection,
