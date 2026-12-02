@@ -11,6 +11,9 @@ interface RobotControlRepository {
 
     suspend fun connect()
 
+    /** Checks the configured robot for valid state without publishing new readings. */
+    suspend fun checkConnection()
+
     suspend fun setEndEffectorPosition(position: EndEffectorPosition)
 
     suspend fun stepJoint(

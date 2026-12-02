@@ -36,12 +36,16 @@ class WorkcellViewModel
         private val _ui = MutableStateFlow(WorkcellUiState())
         val ui: StateFlow<WorkcellUiState> = _ui.asStateFlow()
 
-        private val operations = RobotOperations(viewModelScope)
+        private val operations = RobotOperations(viewModelScope, robotControlRepository::checkConnection)
         val messages: StateFlow<List<RobotMessage>> = operations.messages
 
         private val _autoRun = MutableStateFlow<AutoRun?>(null)
         val autoRun: StateFlow<AutoRun?> = _autoRun.asStateFlow()
         private var stopRequestInFlight = false
+
+        internal fun setForeground(foreground: Boolean) {
+            operations.setForeground(foreground)
+        }
 
         fun onScreenStarted(route: NavRoutes) {
             mobileEventRecorder.record(EventContract.EVENT_SCREEN_START, mapOf("screen" to route.screenName))

@@ -105,7 +105,7 @@ class RobotUiStateTest {
     @Test
     fun autoExecutionBlocksOtherOperationsUntilCompletion() =
         runBlocking<Unit> {
-            val operations = RobotOperations(this)
+            val operations = RobotOperations(this, checkConnection = { error("Unexpected heartbeat") })
             operations.run(RobotUiState.Connecting) {}
             withTimeout(TIMEOUT_MILLIS.milliseconds) { operations.state.first { it == RobotUiState.Connected } }
 

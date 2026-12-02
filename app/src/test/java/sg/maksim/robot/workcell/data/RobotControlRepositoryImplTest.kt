@@ -10,6 +10,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.never
+import org.mockito.Mockito.times
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.verifyNoInteractions
 import org.mockito.Mockito.`when`
@@ -42,6 +43,22 @@ class RobotControlRepositoryImplTest {
             val robotState = repo.observeRobotState().first()
 
             assertEquals(RobotState.EMPTY, robotState)
+        }
+
+    @Test
+    fun `connection check reads the configured endpoint without changing published readings`() =
+        runBlocking {
+            val settings = RobotConnectionSettings(ipAddress = "10.0.0.8", port = 8000)
+            val repo = RobotControlRepositoryImpl(FakeConnectionPreferences(settings), jointDataSource)
+            `when`(jointDataSource.readRobotState(settings))
+                .thenReturn(readings(mapOf("J6" to 12.5f)), readings(mapOf("J6" to 13f)))
+            repo.connect()
+            val connectedReadings = repo.observeRobotState().first()
+
+            repo.checkConnection()
+
+            verify(jointDataSource, times(2)).readRobotState(settings)
+            assertEquals(connectedReadings, repo.observeRobotState().first())
         }
 
     @Test
