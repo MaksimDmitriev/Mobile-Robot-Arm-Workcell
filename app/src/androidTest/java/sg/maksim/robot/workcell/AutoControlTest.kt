@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
@@ -214,22 +215,28 @@ class AutoControlTest {
         }
 
         val viewport = composeRule.onNode(hasScrollAction())
-        val stop = composeRule.onNodeWithContentDescription("Stop Auto")
+        val stop = composeRule.onNodeWithContentDescription("Stop Auto").assertIsDisplayed()
         val stopBounds = stop.fetchSemanticsNode().boundsInRoot
         val scrollNode = viewport.fetchSemanticsNode()
         assertTrue(scrollNode.boundsInRoot.overlaps(stopBounds))
 
-        val scrollRange = scrollNode.config[SemanticsProperties.VerticalScrollAxisRange]
-        val maxScroll = scrollRange.maxValue()
+        val start = composeRule.onNodeWithText("Start")
+        val initialStartTop = start.getUnclippedBoundsInRoot().top
+        val stopTop = stop.getUnclippedBoundsInRoot().top
+        val maxScroll = scrollNode.config[SemanticsProperties.VerticalScrollAxisRange].maxValue()
         assertTrue(maxScroll > 0f)
         viewport.performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy ->
             scrollBy(0f, maxScroll)
         }
-        composeRule.waitUntil { scrollRange.value() == scrollRange.maxValue() }
+        composeRule.waitUntil(
+            conditionDescription = "Start scrolls fully above Stop",
+            timeoutMillis = 5_000,
+        ) {
+            val startBounds = start.getUnclippedBoundsInRoot()
+            startBounds.top < initialStartTop && startBounds.bottom <= stopTop
+        }
 
-        val start = composeRule.onNodeWithText("Start").assertIsDisplayed()
-        val startBounds = start.fetchSemanticsNode().boundsInRoot
-        assertTrue("Start should scroll above STOP", startBounds.bottom <= stopBounds.top)
+        start.assertIsDisplayed()
         assertEquals(stopBounds, stop.fetchSemanticsNode().boundsInRoot)
     }
 
