@@ -3,6 +3,7 @@ package sg.maksim.robot.workcell.data
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import sg.maksim.robot.workcell.domain.model.JointDirection
+import sg.maksim.robot.workcell.domain.model.JointJogAction
 
 @Serializable
 internal data class EndEffectorPositionPayload(val x: Float, val y: Float, val z: Float)
@@ -20,3 +21,10 @@ internal data class RobotStateResponse(
 
 @Serializable
 internal data class JointStepRequest(val direction: JointDirection)
+
+@Serializable
+internal data class JointJogRequest(
+    val action: JointJogAction,
+    @SerialName("jog_id") val jogId: String,
+    val direction: JointDirection? = null,
+)

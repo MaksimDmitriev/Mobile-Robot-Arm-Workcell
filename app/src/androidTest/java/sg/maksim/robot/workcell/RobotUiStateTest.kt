@@ -25,6 +25,7 @@ import sg.maksim.robot.workcell.domain.model.AutoRunStatus
 import sg.maksim.robot.workcell.domain.model.DashboardSettings
 import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.JointDirection
+import sg.maksim.robot.workcell.domain.model.JointJogAction
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.model.RobotState
 import sg.maksim.robot.workcell.domain.validation.DefaultConnectionSettingsValidator
@@ -559,6 +560,16 @@ class RobotUiStateTest {
             jointId: String,
             direction: JointDirection,
         ): RobotState = respond("step")
+
+        override suspend fun updateJointJog(
+            settings: RobotConnectionSettings,
+            jointId: String,
+            jogId: String,
+            action: JointJogAction,
+            direction: JointDirection?,
+        ) {
+            error("Unexpected jog request")
+        }
 
         override suspend fun setJointAngles(
             settings: RobotConnectionSettings,

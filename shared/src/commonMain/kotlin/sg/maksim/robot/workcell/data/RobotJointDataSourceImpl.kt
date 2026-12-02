@@ -22,6 +22,7 @@ import sg.maksim.robot.workcell.domain.model.AutoRun
 import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.JointAngle
 import sg.maksim.robot.workcell.domain.model.JointDirection
+import sg.maksim.robot.workcell.domain.model.JointJogAction
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.model.RobotState
 import kotlin.coroutines.cancellation.CancellationException
@@ -103,6 +104,19 @@ class RobotJointDataSourceImpl(
             robotJson.encodeToString(JointStepRequest(direction)),
         )
         return readAfterCommand(settings)
+    }
+
+    @Throws(CancellationException::class, IOException::class, IllegalArgumentException::class)
+    override suspend fun updateJointJog(
+        settings: RobotConnectionSettings,
+        jointId: String,
+        jogId: String,
+        action: JointJogAction,
+        direction: JointDirection?,
+    ) {
+        JointAngle.validateJointId(jointId)
+        val body = robotJson.encodeToString(JointJogRequest(action, jogId, direction))
+        sendCommand(settings, RobotApiEndpoints.jointJog(jointId), body)
     }
 
     private suspend fun sendCommand(

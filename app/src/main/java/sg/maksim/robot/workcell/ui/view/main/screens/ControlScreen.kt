@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Deferred
 import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.JointDirection
 import sg.maksim.robot.workcell.domain.model.OperationMode
@@ -51,6 +52,7 @@ fun ControlScreen(
                     robot = controlState.robot,
                     onSetJointAngles = viewModel::setJointAngles,
                     onStepJoint = viewModel::stepJoint,
+                    onJogJoint = viewModel::jogJoint,
                     onSetEndEffectorPosition = viewModel::setEndEffectorPosition,
                 )
             OperationMode.AUTO -> {
@@ -97,6 +99,7 @@ internal fun ManualControlContent(
     onSetJointAngles: (Map<String, Float>) -> Unit = {},
     onStepJoint: (String, JointDirection) -> Unit = { _, _ -> },
     onSetEndEffectorPosition: (EndEffectorPosition) -> Unit = {},
+    onJogJoint: (String, JointDirection, Deferred<Unit>) -> Unit = { _, _, _ -> Unit },
 ) {
     val scrollState = rememberScrollState()
     Box(Modifier.fillMaxSize()) {
@@ -110,7 +113,7 @@ internal fun ManualControlContent(
                     .padding(bottom = MANUAL_CONTROL_BOTTOM_PADDING),
             verticalArrangement = Arrangement.spacedBy(Dimens.paddingMedium),
         ) {
-            JointAngleControls(robot, onSetJointAngles, onStepJoint)
+            JointAngleControls(robot, onSetJointAngles, onStepJoint, onJogJoint)
             EndEffectorPositionCard(
                 enabled = robot.robotUiState.canExecuteCommand(),
                 onSubmit = onSetEndEffectorPosition,

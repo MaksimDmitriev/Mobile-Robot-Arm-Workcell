@@ -4,6 +4,7 @@ import kotlinx.io.IOException
 import sg.maksim.robot.workcell.domain.model.AutoRun
 import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.JointDirection
+import sg.maksim.robot.workcell.domain.model.JointJogAction
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.model.RobotState
 import kotlin.coroutines.cancellation.CancellationException
@@ -36,6 +37,15 @@ interface RobotJointDataSource {
         jointId: String,
         direction: JointDirection,
     ): RobotState
+
+    @Throws(CancellationException::class, IOException::class, IllegalArgumentException::class)
+    suspend fun updateJointJog(
+        settings: RobotConnectionSettings,
+        jointId: String,
+        jogId: String,
+        action: JointJogAction,
+        direction: JointDirection? = null,
+    )
 
     @Throws(CancellationException::class, IOException::class, IllegalArgumentException::class)
     suspend fun setJointAngles(

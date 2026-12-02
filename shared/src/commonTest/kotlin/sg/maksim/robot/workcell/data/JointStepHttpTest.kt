@@ -10,6 +10,7 @@ import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.JointDirection
+import sg.maksim.robot.workcell.domain.model.JointJogAction
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.model.RobotState
 import kotlin.test.Test
@@ -146,6 +147,30 @@ class JointStepHttpTest {
                 }
             source(engine).use { it.stepJoint(settings, "J6", JointDirection.INCREASE) }
             assertEquals(0L, testScheduler.currentTime)
+        }
+
+    @Test
+    fun jogActionsSendTheSameIdAndOnlyStartIncludesDirection() =
+        runTest {
+            val requests = mutableListOf<Pair<String, String>>()
+            val engine =
+                MockEngine {
+                    requests += "${it.method.value} ${it.url.encodedPath}" to it.body.toByteArray().decodeToString()
+                    respond("", HttpStatusCode.NoContent)
+                }
+            source(engine).use {
+                it.updateJointJog(settings, "J6", "test-jog", JointJogAction.START, JointDirection.INCREASE)
+                it.updateJointJog(settings, "J6", "test-jog", JointJogAction.KEEPALIVE)
+                it.updateJointJog(settings, "J6", "test-jog", JointJogAction.STOP)
+            }
+            assertEquals(
+                listOf(
+                    "POST /joints/J6/jog" to """{"action":"start","jog_id":"test-jog","direction":"increase"}""",
+                    "POST /joints/J6/jog" to """{"action":"keepalive","jog_id":"test-jog"}""",
+                    "POST /joints/J6/jog" to """{"action":"stop","jog_id":"test-jog"}""",
+                ),
+                requests,
+            )
         }
 
     private fun source(engine: MockEngine) = RobotJointDataSourceImpl(HttpClient(engine) { configureRobotClient() })
