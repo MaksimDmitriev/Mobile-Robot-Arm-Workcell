@@ -13,8 +13,12 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
+import kotlinx.coroutines.Deferred
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import sg.maksim.robot.workcell.domain.model.JointAngle
@@ -195,15 +199,43 @@ class JointAngleInputTest {
         composeRule.runOnIdle { assertEquals(emptyList<Map<String, Float>>(), submissions) }
     }
 
+    @Test
+    fun liftingTheOriginalFingerSignalsJogReleaseWithoutSendingATap() {
+        lateinit var released: Deferred<Unit>
+        showControls { joint, direction, release ->
+            assertEquals("J6", joint)
+            assertEquals(JointDirection.INCREASE, direction)
+            released = release
+            robot.value = robot.value.copy(robotUiState = RobotUiState.ExecutingManualCommand)
+        }
+        val button = composeRule.onNodeWithTag(jointStepTestTag("J6", JointDirection.INCREASE)).performScrollTo()
+        button.performTouchInput {
+            down(center)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 100)
+            move()
+        }
+        composeRule.runOnIdle { assertFalse(released.isCompleted) }
+        button.performTouchInput {
+            down(1, center + center / 2f)
+            up(0)
+        }
+        composeRule.runOnIdle {
+            assertTrue(released.isCompleted)
+            assertTrue(steps.isEmpty())
+        }
+        button.performTouchInput { up(1) }
+    }
+
     private fun field(id: String) = composeRule.onNodeWithTag(jointDegreesTestTag(id)).performScrollTo()
 
-    private fun showControls() {
+    private fun showControls(onJogJoint: (String, JointDirection, Deferred<Unit>) -> Unit = { _, _, _ -> Unit }) {
         composeRule.setContent {
             WorkcellTheme {
                 ManualControlContent(
                     robot.value,
                     onSetJointAngles = { submissions += it },
                     onStepJoint = { joint, direction -> steps += joint to direction },
+                    onJogJoint = onJogJoint,
                 )
             }
         }

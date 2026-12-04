@@ -2,6 +2,7 @@ package sg.maksim.robot.workcell.ui.view
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -87,6 +88,18 @@ class WorkcellViewModel
             operations.run(RobotUiState.ExecutingManualCommand) {
                 _autoRun.value = null
                 robotControlRepository.stepJoint(jointId, direction)
+            }
+        }
+
+        internal fun jogJoint(
+            jointId: String,
+            direction: JointDirection,
+            released: Deferred<Unit>,
+        ) {
+            operations.run(RobotUiState.ExecutingManualCommand) {
+                if (released.isCompleted) return@run
+                _autoRun.value = null
+                robotControlRepository.jogJoint(jointId, direction, released)
             }
         }
 

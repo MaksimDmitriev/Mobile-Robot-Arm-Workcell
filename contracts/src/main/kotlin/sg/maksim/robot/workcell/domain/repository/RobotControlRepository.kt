@@ -1,5 +1,6 @@
 package sg.maksim.robot.workcell.domain.repository
 
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.Flow
 import sg.maksim.robot.workcell.domain.model.AutoRun
 import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
@@ -19,6 +20,12 @@ interface RobotControlRepository {
     suspend fun stepJoint(
         jointId: String,
         direction: JointDirection,
+    )
+
+    suspend fun jogJoint(
+        jointId: String,
+        direction: JointDirection,
+        released: Deferred<Unit>,
     )
 
     suspend fun setJointAngles(angles: Map<String, Float>)

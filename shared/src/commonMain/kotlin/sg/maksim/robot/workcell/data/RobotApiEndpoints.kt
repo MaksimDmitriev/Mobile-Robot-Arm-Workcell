@@ -5,8 +5,12 @@ internal object RobotApiEndpoints {
     const val AUTO = "/auto"
     const val AUTO_STOP = "/auto/stop"
     const val JOINT_ANGLES = "/joints/angles"
-    const val JOINT_STEP = "/joints/{jointId}/step"
+    private const val JOINT_STEP = "/joints/{jointId}/step"
     const val END_EFFECTOR_POSITION = "/end-effector/position"
+
+    private const val JOINT_JOG = "/joints/{jointId}/jog"
+
+    fun jointJog(jointId: String): String = JOINT_JOG.replace("{jointId}", jointId)
 
     fun jointStep(jointId: String): String = JOINT_STEP.replace("{jointId}", jointId)
 }

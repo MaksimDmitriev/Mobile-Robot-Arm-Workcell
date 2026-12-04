@@ -1,14 +1,21 @@
 package sg.maksim.robot.workcell.data
 
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.mockingDetails
 import org.mockito.Mockito.never
 import org.mockito.Mockito.times
 import org.mockito.Mockito.verify
@@ -19,6 +26,7 @@ import sg.maksim.robot.workcell.domain.model.AutoRun
 import sg.maksim.robot.workcell.domain.model.AutoRunStatus
 import sg.maksim.robot.workcell.domain.model.EndEffectorPosition
 import sg.maksim.robot.workcell.domain.model.JointDirection
+import sg.maksim.robot.workcell.domain.model.JointJogAction
 import sg.maksim.robot.workcell.domain.model.RobotConnectionSettings
 import sg.maksim.robot.workcell.domain.model.RobotState
 import java.io.IOException
@@ -59,6 +67,34 @@ class RobotControlRepositoryImplTest {
 
             verify(jointDataSource, times(2)).readRobotState(settings)
             assertEquals(connectedReadings, repo.observeRobotState().first())
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `jog renews while held then stops and reads the final state`() =
+        runTest {
+            val settings = RobotConnectionSettings.DEFAULT
+            val readback = readings(mapOf("J6" to 22.5f))
+            `when`(jointDataSource.readRobotState(settings)).thenReturn(readback)
+            val repo = newRepository()
+            val release = CompletableDeferred<Unit>()
+            val job = launch { repo.jogJoint("J6", JointDirection.INCREASE, release) }
+
+            advanceTimeBy(550)
+            assertEquals(RobotState.EMPTY, repo.observeRobotState().first())
+            release.complete(Unit)
+            runCurrent()
+            job.join()
+
+            val calls = mockingDetails(jointDataSource).invocations.toList()
+            val jogCalls = calls.filter { it.method.name == "updateJointJog" }
+            assertEquals(
+                listOf(JointJogAction.START, JointJogAction.KEEPALIVE, JointJogAction.KEEPALIVE, JointJogAction.STOP),
+                jogCalls.map { it.arguments[3] },
+            )
+            assertEquals(1, jogCalls.map { it.arguments[2] }.distinct().size)
+            assertEquals("readRobotState", calls.last().method.name)
+            assertEquals(readback.copy(readbackRevision = 1), repo.observeRobotState().first())
         }
 
     @Test
