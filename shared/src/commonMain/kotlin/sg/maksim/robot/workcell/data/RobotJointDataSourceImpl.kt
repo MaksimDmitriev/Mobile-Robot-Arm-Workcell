@@ -218,7 +218,7 @@ class RobotJointDataSourceImpl(
             val response =
                 client.request {
                     url {
-                        protocol = URLProtocol.HTTP
+                        protocol = URLProtocol.HTTPS
                         host = settings.ipAddress
                         port = settings.port
                         encodedPath = path

@@ -41,7 +41,7 @@ class EndEffectorReadbackTest {
                     respond(positionJson, headers = jsonHeaders)
                 }
             source(engine).use { it.readRobotState(settings) }
-            assertEquals("GET http://10.0.0.8:8123/state", request)
+            assertEquals("GET https://10.0.0.8:8123/state", request)
         }
 
     @Test

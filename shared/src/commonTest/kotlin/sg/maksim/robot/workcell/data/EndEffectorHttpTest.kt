@@ -60,7 +60,7 @@ class EndEffectorHttpTest {
                     }
                 }
             source(engine).use { it.setEndEffectorPosition(settings, position) }
-            assertEquals(listOf("POST http://10.0.0.8:8123/end-effector/position", "GET http://10.0.0.8:8123/state"), requests)
+            assertEquals(listOf("POST https://10.0.0.8:8123/end-effector/position", "GET https://10.0.0.8:8123/state"), requests)
         }
 
     @Test

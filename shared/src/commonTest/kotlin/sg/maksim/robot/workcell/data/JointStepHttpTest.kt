@@ -42,8 +42,8 @@ class JointStepHttpTest {
             source(engine).use { it.stepJoint(settings, "J6", JointDirection.INCREASE) }
             assertEquals(
                 listOf(
-                    "POST http://10.0.0.8:8123/joints/J6/step" to """{"direction":"increase"}""",
-                    "GET http://10.0.0.8:8123/state" to "",
+                    "POST https://10.0.0.8:8123/joints/J6/step" to """{"direction":"increase"}""",
+                    "GET https://10.0.0.8:8123/state" to "",
                 ),
                 requests,
             )
