@@ -46,7 +46,7 @@ class RobotJointDataSourceImplTest {
                     respond(stateJson, headers = jsonHeaders)
                 }
             source(engine).use { it.readRobotState(settings) }
-            assertEquals("GET http://10.0.0.8:8123/state", path)
+            assertEquals("GET https://10.0.0.8:8123/state", path)
         }
 
     @Test
