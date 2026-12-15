@@ -33,7 +33,7 @@ class DashboardPreferencesImplTest {
 
     @Test
     fun `baseUrl combines address and port`() {
-        assertEquals("http://10.0.2.2:3001", DashboardSettings.DEFAULT.baseUrl)
+        assertEquals("https://192.168.1.100:8443", DashboardSettings.DEFAULT.baseUrl)
     }
 
     private fun newDataStore(name: String): DataStore<Preferences> {

@@ -6,12 +6,11 @@ data class DashboardSettings(
     val port: Int,
 ) {
     /** The dashboard API address, without a trailing slash. */
-    val baseUrl: String get() = "http://$ipAddress:$port"
+    val baseUrl: String get() = "https://$ipAddress:$port"
 
     companion object {
-        // 10.0.2.2 is the computer running the Android emulator; the dashboard API listens on port 3001.
-        const val DEFAULT_IP_ADDRESS = "10.0.2.2"
-        const val DEFAULT_PORT = 3001
+        const val DEFAULT_IP_ADDRESS = "192.168.1.100"
+        const val DEFAULT_PORT = 8443
 
         val DEFAULT = DashboardSettings(ipAddress = DEFAULT_IP_ADDRESS, port = DEFAULT_PORT)
     }

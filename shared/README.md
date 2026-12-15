@@ -5,6 +5,8 @@ Swift iOS app. It contains robot models, input validation, the Ktor JSON client,
 the crash report format, storage and upload (`CrashReport`, `CrashReportStore`,
 `CrashReportUploader`): one JSON file per crash, sent to the web dashboard's
 `POST /api/crashes` in batches of up to 10 and deleted once the server accepts them.
+See [dashboard telemetry over HTTPS](../README.md#dashboard-telemetry-over-https)
+for Android endpoint and certificate trust settings.
 Catching crashes and reading device and build details stay in each app. The UI, Android preferences, and Dagger remain in `app/`.
 `RobotState` holds shared readback data. Android's `RobotControlUiState` contains
 it as `readings` and adds UI operation status, without duplicating those fields.

@@ -3,6 +3,7 @@
     <base-config cleartextTrafficPermitted="false" />
     <domain-config>
         <domain includeSubdomains="false">192.168.1.107</domain>
+        <domain includeSubdomains="false">192.168.1.100</domain>
         <trust-anchors>
             <certificates src="@raw/robot_ca" />
         </trust-anchors>

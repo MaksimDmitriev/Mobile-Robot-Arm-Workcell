@@ -4,6 +4,20 @@ Android robot workcell app with a Kotlin Multiplatform robot client.
 See [the shared module documentation](shared/README.md) for client architecture,
 platform targets, and verification commands.
 
+## Dashboard telemetry over HTTPS
+
+In the app's dashboard settings, enter the dashboard computer's LAN IP and HTTPS
+port. This setup defaults to `192.168.1.100:8443`. If the app previously saved
+port `3001`, update that setting to `8443`.
+
+The app sends crash reports and events to Nginx over HTTPS. Nginx forwards the
+requests to the API on the dashboard computer. The Android app trusts the bundled
+CA for `192.168.1.100`. If the dashboard moves to a different IP, issue a server
+certificate for that IP and update
+[Android's network security configuration](app/src/main/res/xml/network_security_config.xml)
+to match before rebuilding. See [dashboard issue #16](https://github.com/MaksimDmitriev/Web-dashboard-Robot-Arm-Workcell/issues/16)
+for the server-side deployment.
+
 ## Robot Wi-Fi and state readback
 
 Update, 10 November 2026: follow-up testing traced the command timeouts and missing
