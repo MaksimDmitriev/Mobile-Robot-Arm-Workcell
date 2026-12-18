@@ -56,12 +56,17 @@ class RobotControlRepositoryImpl
         override suspend fun connect() {
             robotState.value = RobotState.EMPTY
             val settings = connectionPreferences.connection.first()
-            publishReadback(robotJointDataSource.readRobotState(settings))
+            robotJointDataSource.claimControl(settings)
+            val readings = robotJointDataSource.readRobotState(settings)
+            publishReadback(readings)
+            if (readings.hasControl == false) throw RobotControlLostException()
         }
 
         override suspend fun checkConnection() {
             val settings = connectionPreferences.connection.first()
-            robotJointDataSource.readRobotState(settings)
+            val ownsControl =
+                robotJointDataSource.hasControl(settings) ?: robotJointDataSource.readRobotState(settings).hasControl
+            if (ownsControl == false) throw RobotControlLostException()
         }
 
         override suspend fun stepJoint(

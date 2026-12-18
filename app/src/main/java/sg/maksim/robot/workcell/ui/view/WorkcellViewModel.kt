@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import sg.maksim.robot.workcell.data.RobotPairingStore
 import sg.maksim.robot.workcell.domain.model.AutoHomePose
 import sg.maksim.robot.workcell.domain.model.AutoRun
 import sg.maksim.robot.workcell.domain.model.AutoRunStatus
@@ -33,6 +34,7 @@ class WorkcellViewModel
         private val robotControlRepository: RobotControlRepository,
         private val connectionSettingsValidator: ConnectionSettingsValidator,
         private val mobileEventRecorder: MobileEventRecorder,
+        private val pairingStore: RobotPairingStore,
     ) : ViewModel() {
         private val _ui = MutableStateFlow(WorkcellUiState())
         val ui: StateFlow<WorkcellUiState> = _ui.asStateFlow()
@@ -68,6 +70,19 @@ class WorkcellViewModel
 
         fun onConnectPressed() {
             mobileEventRecorder.record(EventContract.EVENT_CONNECT_PRESSED, emptyMap())
+        }
+
+        private val _pairingDigest = MutableStateFlow<String?>(null)
+        val pairingDigest = _pairingDigest.asStateFlow()
+
+        fun loadPairingDigest() {
+            safeLaunch {
+                try {
+                    _pairingDigest.value = pairingStore.digest()
+                } catch (exception: IOException) {
+                    operations.reportError(exception)
+                }
+            }
         }
 
         fun dismissMessage(id: Long) {

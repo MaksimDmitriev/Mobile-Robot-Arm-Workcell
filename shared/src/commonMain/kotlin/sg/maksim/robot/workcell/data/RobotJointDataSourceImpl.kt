@@ -4,6 +4,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.NoTransformationFoundException
 import io.ktor.client.call.body
 import io.ktor.client.request.accept
+import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.request
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
@@ -45,10 +46,20 @@ class RobotJointDataSourceImpl(
     private val client: HttpClient = createPlatformHttpClient(),
     private val readbackFailedMessage: String = READBACK_FAILED_MESSAGE,
     private val httpEvents: RobotHttpEventListener? = null,
+    private val pairingToken: (suspend () -> String)? = null,
 ) : RobotJointDataSource,
     AutoCloseable {
     // Swift callers cannot omit Kotlin default arguments.
     constructor(readbackFailedMessage: String) : this(createPlatformHttpClient(), readbackFailedMessage)
+
+    @Throws(CancellationException::class, IOException::class)
+    override suspend fun claimControl(settings: RobotConnectionSettings) {
+        sendCommand(settings, RobotApiEndpoints.CLAIM_CONTROL, "{}")
+    }
+
+    @Throws(CancellationException::class, IOException::class)
+    override suspend fun hasControl(settings: RobotConnectionSettings): Boolean =
+        request<RobotControlResponse>(settings, RobotApiEndpoints.CONTROL).hasControl
 
     @Throws(CancellationException::class, IOException::class)
     override suspend fun startAuto(settings: RobotConnectionSettings): AutoRun {
@@ -133,6 +144,8 @@ class RobotJointDataSourceImpl(
     private suspend fun readAfterCommand(settings: RobotConnectionSettings): RobotState =
         try {
             readRobotState(settings)
+        } catch (exception: RobotControlLostException) {
+            throw exception
         } catch (exception: RobotApiException) {
             throw RobotApiException(readbackFailedMessage, exception)
         } catch (exception: IOException) {
@@ -157,6 +170,7 @@ class RobotJointDataSourceImpl(
         return RobotState(
             jointAnglesDegrees = angles,
             endEffectorPosition = EndEffectorPosition(position.x, position.y, position.z),
+            hasControl = response.hasControl,
         )
     }
 
@@ -185,24 +199,26 @@ class RobotJointDataSourceImpl(
         body: String?,
     ): HttpResponse {
         val response = exchange(settings, path, body)
-        val responseBody = if (httpEvents != null || !response.status.isSuccess()) response.bodyAsText() else ""
+        val status = response.status
+        val responseBody = if (httpEvents != null || !status.isSuccess()) response.bodyAsText() else ""
         httpEvents?.onResponse(
             response.headers[REQUEST_ID_HEADER],
-            response.status.value,
+            status.value,
             responseBody.ifEmpty { null },
         )
-        if (!response.status.isSuccess()) {
+        if (!status.isSuccess()) {
             val message =
                 try {
                     robotJson.decodeFromString<RobotErrorResponse>(responseBody).error
                 } catch (_: SerializationException) {
                     null
                 }
-            val errorMessage = message ?: "Robot request failed (HTTP ${response.status.value})"
-            if (body != null && response.status in COMMAND_REJECTION_STATUSES) {
-                throw RobotCommandRejectedException(errorMessage)
+            val errorMessage = message ?: "Robot request failed (HTTP ${status.value})"
+            throw when {
+                status == HttpStatusCode.Forbidden -> RobotControlLostException(errorMessage)
+                body != null && status in COMMAND_REJECTION_STATUSES -> RobotCommandRejectedException(errorMessage)
+                else -> RobotApiException(errorMessage)
             }
-            throw RobotApiException(errorMessage)
         }
         return response
     }
@@ -212,6 +228,7 @@ class RobotJointDataSourceImpl(
         path: String,
         body: String?,
     ): HttpResponse {
+        val token = pairingToken?.invoke()
         var requestId: String? = null
         // The robot assigns the request ID and sends it back in the response headers.
         try {
@@ -224,6 +241,7 @@ class RobotJointDataSourceImpl(
                         encodedPath = path
                     }
                     accept(ContentType.Application.Json)
+                    if (token != null) bearerAuth(token)
                     if (body != null) {
                         method = HttpMethod.Post
                         contentType(ContentType.Application.Json)

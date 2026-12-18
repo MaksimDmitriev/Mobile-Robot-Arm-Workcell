@@ -16,6 +16,7 @@ import sg.maksim.robot.workcell.data.MobileEventUploader
 import sg.maksim.robot.workcell.data.RobotControlRepositoryImpl
 import sg.maksim.robot.workcell.data.RobotJointDataSource
 import sg.maksim.robot.workcell.data.RobotJointDataSourceImpl
+import sg.maksim.robot.workcell.data.RobotPairingStore
 import sg.maksim.robot.workcell.domain.repository.AppRepository
 import sg.maksim.robot.workcell.domain.repository.RobotControlRepository
 import sg.maksim.robot.workcell.util.MobileEventRecorder
@@ -31,10 +32,12 @@ interface NetworkModule {
         fun providesRobotJointDataSource(
             context: Context,
             recorder: MobileEventRecorder,
+            pairingStore: RobotPairingStore,
         ): RobotJointDataSource =
             RobotJointDataSourceImpl(
                 readbackFailedMessage = context.getString(R.string.robot_readback_failed),
                 httpEvents = RobotHttpInstrumentation(recorder),
+                pairingToken = pairingStore::token,
             )
 
         @Provides

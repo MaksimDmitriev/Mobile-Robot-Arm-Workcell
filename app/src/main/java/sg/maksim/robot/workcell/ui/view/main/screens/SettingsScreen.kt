@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +21,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -74,6 +76,8 @@ fun SettingsScreen(
         Text(stringResource(R.string.settings_auto_active), modifier.testTag(SETTINGS_SCREEN_TAG))
         return
     }
+    val pairingDigest by viewModel.pairingDigest.collectAsStateWithLifecycle()
+    LaunchedEffect(viewModel) { viewModel.loadPairingDigest() }
     SettingsContent(
         uiState = uiState.app,
         connectionBusy = uiState.robot.robotUiState is RobotUiState.Active,
@@ -86,6 +90,7 @@ fun SettingsScreen(
             ),
         modifier = modifier,
         onConnectPressed = viewModel::onConnectPressed,
+        pairingDigest = pairingDigest,
     )
 }
 
@@ -103,6 +108,7 @@ fun SettingsContent(
     modifier: Modifier = Modifier,
     connectionBusy: Boolean = false,
     onConnectPressed: () -> Unit = {},
+    pairingDigest: String? = null,
 ) {
     val scrollState = rememberScrollState()
 
@@ -142,6 +148,13 @@ fun SettingsContent(
             isValidIpAddress = connectionValidation.isValidIpAddress,
             parsePort = connectionValidation.parsePort,
         )
+        if (pairingDigest != null) {
+            SettingsCard(title = sectionTitle(R.string.settings_pairing_title), content = {
+                SettingsBodyText(stringResource(R.string.settings_pairing_description))
+                Spacer(Modifier.height(Dimens.paddingMedium))
+                SelectionContainer { SettingsBodyText(pairingDigest) }
+            })
+        }
         DebugCrashCard()
         AboutCard()
     }

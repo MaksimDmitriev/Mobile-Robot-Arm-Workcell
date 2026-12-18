@@ -11,6 +11,12 @@ import kotlin.coroutines.cancellation.CancellationException
 
 interface RobotJointDataSource {
     @Throws(CancellationException::class, IOException::class)
+    suspend fun claimControl(settings: RobotConnectionSettings) = Unit
+
+    @Throws(CancellationException::class, IOException::class)
+    suspend fun hasControl(settings: RobotConnectionSettings): Boolean? = null
+
+    @Throws(CancellationException::class, IOException::class)
     suspend fun startAuto(settings: RobotConnectionSettings): AutoRun
 
     @Throws(CancellationException::class, IOException::class)

@@ -1,6 +1,8 @@
 package sg.maksim.robot.workcell.data
 
 internal object RobotApiEndpoints {
+    const val CONTROL = "/control"
+    const val CLAIM_CONTROL = "/control/claim"
     const val STATE = "/state"
     const val AUTO = "/auto"
     const val AUTO_STOP = "/auto/stop"
