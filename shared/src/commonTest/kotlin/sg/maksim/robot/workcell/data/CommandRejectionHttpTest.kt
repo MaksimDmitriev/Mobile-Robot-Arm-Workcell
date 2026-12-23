@@ -4,6 +4,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
@@ -61,6 +62,66 @@ class CommandRejectionHttpTest {
             source(engine).use {
                 val error = runCatching { it.setJointAngles(settings, mapOf("J6" to 0f)) }.exceptionOrNull()
                 assertEquals(RobotApiException::class, error?.let { exception -> exception::class })
+            }
+        }
+
+    @Test
+    fun claimSendsBearerTokenAndReportsBusy() =
+        runTest {
+            val token = "a".repeat(64)
+            val engine =
+                MockEngine { request ->
+                    assertEquals(HttpMethod.Post, request.method)
+                    assertEquals("/control/claim", request.url.encodedPath)
+                    assertEquals("Bearer $token", request.headers[HttpHeaders.Authorization])
+                    respond("""{"error":"Robot is busy"}""", HttpStatusCode.Conflict, headers)
+                }
+            RobotJointDataSourceImpl(
+                client = HttpClient(engine) { configureRobotClient() },
+                pairingToken = { token },
+            ).use {
+                val failure = assertFailsWith<RobotCommandRejectedException> { it.claimControl(settings) }
+                assertEquals("Robot is busy", failure.message)
+            }
+        }
+
+    @Test
+    fun forbiddenMovementReportsControlLost() =
+        runTest {
+            val engine = MockEngine { respond("""{"error":"Control lost"}""", HttpStatusCode.Forbidden, headers) }
+            source(engine).use {
+                assertFailsWith<RobotControlLostException> { it.setJointAngles(settings, mapOf("J6" to 0f)) }
+            }
+        }
+
+    @Test
+    fun forbiddenHeartbeatReportsControlLost() =
+        runTest {
+            val engine =
+                MockEngine { request ->
+                    assertEquals(HttpMethod.Get, request.method)
+                    assertEquals("/control", request.url.encodedPath)
+                    respond("""{"error":"Control lost"}""", HttpStatusCode.Forbidden, headers)
+                }
+            source(engine).use {
+                assertFailsWith<RobotControlLostException> { it.hasControl(settings) }
+            }
+        }
+
+    @Test
+    fun forbiddenReadbackAfterAcknowledgmentReportsControlLost() =
+        runTest {
+            val engine =
+                MockEngine { request ->
+                    if (request.method == HttpMethod.Post) {
+                        respond("", HttpStatusCode.NoContent)
+                    } else {
+                        assertEquals("/state", request.url.encodedPath)
+                        respond("""{"error":"Control lost"}""", HttpStatusCode.Forbidden, headers)
+                    }
+                }
+            source(engine).use {
+                assertFailsWith<RobotControlLostException> { it.setJointAngles(settings, mapOf("J6" to 0f)) }
             }
         }
 

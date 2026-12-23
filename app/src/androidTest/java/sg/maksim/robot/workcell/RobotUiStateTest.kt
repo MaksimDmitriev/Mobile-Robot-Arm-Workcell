@@ -19,6 +19,7 @@ import sg.maksim.robot.workcell.data.RobotCommandRejectedException
 import sg.maksim.robot.workcell.data.RobotControlRepositoryImpl
 import sg.maksim.robot.workcell.data.RobotJointDataSource
 import sg.maksim.robot.workcell.data.RobotModeDataSourceImpl
+import sg.maksim.robot.workcell.data.RobotPairingStore
 import sg.maksim.robot.workcell.domain.model.AutoMilestone
 import sg.maksim.robot.workcell.domain.model.AutoRun
 import sg.maksim.robot.workcell.domain.model.AutoRunStatus
@@ -510,6 +511,7 @@ class RobotUiStateTest {
                     RobotControlRepositoryImpl(preferences, source),
                     DefaultConnectionSettingsValidator(),
                     mobileEventRecorder,
+                    RobotPairingStore(InstrumentationRegistry.getInstrumentation().targetContext),
                 )
             store.put("robot", model)
         }

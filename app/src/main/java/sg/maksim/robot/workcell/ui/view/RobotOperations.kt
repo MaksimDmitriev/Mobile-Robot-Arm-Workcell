@@ -12,6 +12,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import sg.maksim.robot.workcell.data.RobotApiException
+import sg.maksim.robot.workcell.data.RobotControlLostException
 import sg.maksim.robot.workcell.util.CrashReporter.globalCoroutineExceptionHandler
 import java.io.IOException
 import kotlin.time.Duration
@@ -74,6 +75,9 @@ internal class RobotOperations(
                 resultingState = RobotUiState.Connected
             } catch (exception: IllegalArgumentException) {
                 errorMessages.add(exception)
+            } catch (exception: RobotControlLostException) {
+                resultingState = RobotUiState.Disconnected
+                errorMessages.add(exception)
             } catch (exception: RobotApiException) {
                 errorMessages.add(exception)
             } catch (exception: IOException) {
@@ -95,7 +99,15 @@ internal class RobotOperations(
                 while (failures < HEARTBEAT_FAILURE_LIMIT) {
                     delay(nextDelay)
                     val checkStarted = timeSource.markNow()
-                    val reachable = probeConnection()
+                    val reachable =
+                        try {
+                            probeConnection()
+                        } catch (exception: RobotControlLostException) {
+                            ensureActive()
+                            robotUiState.value = RobotUiState.Disconnected
+                            errorMessages.add(exception)
+                            return@launch
+                        }
                     ensureActive()
                     failures = if (reachable) 0 else failures + 1
                     nextDelay = HEARTBEAT_INTERVAL - checkStarted.elapsedNow()
@@ -112,6 +124,8 @@ internal class RobotOperations(
     private suspend fun probeConnection(): Boolean =
         try {
             withTimeoutOrNull(HEARTBEAT_TIMEOUT) { checkConnection() } != null
+        } catch (exception: RobotControlLostException) {
+            throw exception
         } catch (_: IOException) {
             false
         }

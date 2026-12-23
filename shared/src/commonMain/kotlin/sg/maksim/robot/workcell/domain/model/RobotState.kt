@@ -7,6 +7,7 @@ data class RobotState(
     val readbackRevision: Long = 0,
     /** Controller-derived gripper position in cm, or EMPTY when unavailable. */
     val endEffectorPosition: EndEffectorPosition = EndEffectorPosition.EMPTY,
+    val hasControl: Boolean? = null,
 ) {
     companion object {
         val EMPTY = RobotState()

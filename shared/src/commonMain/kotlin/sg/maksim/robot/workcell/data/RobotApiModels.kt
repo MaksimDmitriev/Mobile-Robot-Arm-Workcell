@@ -14,9 +14,15 @@ internal data class RobotErrorResponse(
 )
 
 @Serializable
+internal data class RobotControlResponse(
+    @SerialName("has_control") val hasControl: Boolean,
+)
+
+@Serializable
 internal data class RobotStateResponse(
     val joints: Map<String, Float>,
     @SerialName("end_effector_position") val endEffectorPosition: EndEffectorPositionPayload,
+    @SerialName("has_control") val hasControl: Boolean? = null,
 )
 
 @Serializable

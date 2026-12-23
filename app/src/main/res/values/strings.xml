@@ -72,4 +72,6 @@
     <string name="settings_app_version">App Version</string>
     <string name="joint_increase_content_description">Increase %1$s angle</string>
     <string name="joint_decrease_content_description">Decrease %1$s angle</string>
+    <string name="settings_pairing_title">Robot pairing</string>
+    <string name="settings_pairing_description">Copy this SHA-256 hash into the robot’s pairing file to authorize this phone.</string>
 </resources>

@@ -4,6 +4,19 @@ Android robot workcell app with a Kotlin Multiplatform robot client.
 See [the shared module documentation](shared/README.md) for client architecture,
 platform targets, and verification commands.
 
+## Pair an Android phone with the robot
+
+In **Settings → Robot pairing**, copy the displayed SHA-256 hash into the
+robot's pairing file under a label for this phone. See the
+[robot server setup](https://github.com/MaksimDmitriev/MasterPi-Hiwonder-Robot-Arm-Workcell#start-the-https-server)
+for the file location and format.
+
+Opening the app or tapping **Connect** requests control. While the robot is
+idle, the last successful connection takes over. The previous phone loses
+access to status and commands and shows **Disconnected** when it next checks
+the robot. During movement or Auto, the app shows a busy message and the
+current phone retains control. Try **Connect** again once the robot stops.
+
 ## Dashboard telemetry over HTTPS
 
 In the app's dashboard settings, enter the dashboard computer's LAN IP and HTTPS

@@ -11,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import sg.maksim.robot.workcell.data.RobotApiException
+import sg.maksim.robot.workcell.data.RobotControlLostException
 import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -45,6 +46,19 @@ class RobotOperationsTest {
             assertEquals(RobotUiState.Disconnected, operations.state.value)
             tick(10_000)
             assertEquals(4, checks)
+        }
+
+    @Test
+    fun `control lost on the first heartbeat disconnects immediately`() =
+        runTest {
+            val operations = operations { throw RobotControlLostException() }
+            operations.setForeground(true)
+            connect(operations)
+            assertEquals(RobotUiState.Connected, operations.state.value)
+
+            tick(5_000)
+
+            assertEquals(RobotUiState.Disconnected, operations.state.value)
         }
 
     @Test

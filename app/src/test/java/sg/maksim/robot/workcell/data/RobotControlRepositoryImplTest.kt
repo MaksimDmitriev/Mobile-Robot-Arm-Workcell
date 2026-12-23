@@ -54,18 +54,22 @@ class RobotControlRepositoryImplTest {
         }
 
     @Test
-    fun `connection check reads the configured endpoint without changing published readings`() =
+    fun `connection check verifies ownership without claiming again or changing published readings`() =
         runBlocking {
             val settings = RobotConnectionSettings(ipAddress = "10.0.0.8", port = 8000)
             val repo = RobotControlRepositoryImpl(FakeConnectionPreferences(settings), jointDataSource)
             `when`(jointDataSource.readRobotState(settings))
-                .thenReturn(readings(mapOf("J6" to 12.5f)), readings(mapOf("J6" to 13f)))
+                .thenReturn(readings(mapOf("J6" to 12.5f)))
+            `when`(jointDataSource.hasControl(settings)).thenReturn(true, false)
             repo.connect()
             val connectedReadings = repo.observeRobotState().first()
 
             repo.checkConnection()
 
-            verify(jointDataSource, times(2)).readRobotState(settings)
+            val failure = runCatching { repo.checkConnection() }.exceptionOrNull()
+            assertEquals(RobotControlLostException::class.java, failure?.javaClass)
+            verify(jointDataSource).claimControl(settings)
+            verify(jointDataSource).readRobotState(settings)
             assertEquals(connectedReadings, repo.observeRobotState().first())
         }
 
